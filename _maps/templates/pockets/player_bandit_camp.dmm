@@ -126,6 +126,12 @@
 	},
 /turf/open/floor/ruinedwood/darker,
 /area/pocket_dimension/bandit_camp)
+"hF" = (
+/obj/structure/flora/grass/crawlvines,
+/obj/item/natural/stone,
+/obj/structure/resurrection_rune/antag,
+/turf/open/floor/naturalstone,
+/area/pocket_dimension/bandit_camp)
 "hQ" = (
 /obj/machinery/light/fueled/firebowl/stump,
 /turf/open/floor/mushroom,
@@ -1346,7 +1352,7 @@ js
 js
 RN
 RN
-NZ
+hF
 ua
 yh
 yh
