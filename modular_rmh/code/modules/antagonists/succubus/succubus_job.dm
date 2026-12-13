@@ -33,6 +33,36 @@ GLOBAL_LIST_EMPTY(succubus_sewer_insertions)
 	display_order = JDO_SUCCUBUS
 	rune_linked = RUNE_LINK_ANTAG
 
+/datum/job/succubus/after_spawn(mob/living/carbon/human/spawned, client/player_client)
+	// Set before the parent call so the lobby's actor list records a mortal occupation.
+	if(ishuman(spawned))
+		spawned.disguise_title_override = get_succubus_default_cover_title(spawned.gender, spawned.pronouns)
+	return ..()
+
+/// Non-antagonist jobs a Succubus may claim. `department` narrows the pool to one department flag.
+/proc/get_succubus_cover_jobs(department = NONE)
+	var/list/cover_jobs = list()
+	for(var/datum/job/cover_job as anything in SSjob.joinable_occupations)
+		if(cover_job.antag_job || !cover_job.can_disguise_as)
+			continue
+		// A second holder of a one-person or closed role would give the disguise away. -1 is unlimited.
+		if(cover_job.total_positions >= 0 && cover_job.total_positions <= 1)
+			continue
+		if(department && !(cover_job.department_flag & department))
+			continue
+		cover_jobs += cover_job
+	return cover_jobs
+
+/// A random adventurer class, so an unassigned face blends in with the many travellers.
+/proc/get_succubus_default_cover_title(gender, pronouns)
+	var/list/cover_jobs = get_succubus_cover_jobs(ADVENTURERS)
+	if(!length(cover_jobs))
+		cover_jobs = get_succubus_cover_jobs()
+	if(!length(cover_jobs))
+		return null
+	var/datum/job/cover_job = pick(cover_jobs)
+	return cover_job.get_gendered_title(gender, pronouns)
+
 /datum/job/succubus/proc/can_take_succubus_job(player_ckey)
 	if(!player_ckey)
 		return FALSE

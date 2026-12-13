@@ -84,6 +84,8 @@
 	/// Field lists for every appearance feature on the source, rebuilt by restore_appearance_features().
 	/// A species change wipes and re-rolls these features, so apply() always restores the captured set.
 	var/list/appearance_features
+	/// Occupation this face claims on examine while worn as a disguise. Not captured; disguise owners set it.
+	var/cover_title
 
 /datum/identity_snapshot/Destroy()
 	QDEL_NULL(dna)

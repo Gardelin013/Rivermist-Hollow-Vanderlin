@@ -30,6 +30,7 @@
 	if(!starting_form.capture(body))
 		QDEL_NULL(starting_form)
 		return FALSE
+	starting_form.cover_title = get_mortal_role_title(body) || get_succubus_default_cover_title(starting_form.gender, starting_form.pronouns)
 	// ROLE_SUCCUBUS remains the persistent role ID; this instance name is presentation only.
 	name = starting_form.gender == MALE ? SUCCUBUS_MALE_TITLE : ROLE_SUCCUBUS
 
@@ -115,12 +116,61 @@
 	var/mob/living/carbon/human/body = owner?.current
 	if(!ishuman(body) || !starting_form)
 		return FALSE
-	if(body.disguise_title_override == name)
-		body.disguise_title_override = null
 	if(!starting_form.apply(body))
 		return FALSE
 	current_form_key = null
+	// A body still holding an antagonist job keeps its mortal cover; any other shows its own job again.
+	var/datum/job/body_job = SSjob.GetJob(body.job)
+	body.disguise_title_override = body_job?.antag_job ? starting_form.cover_title : null
 	return TRUE
+
+/// A human's visible occupation, or null when it would name an antagonist job.
+/datum/antagonist/succubus/proc/get_mortal_role_title(mob/living/carbon/human/target)
+	var/datum/job/target_job = SSjob.GetJob(target?.job)
+	if(!target_job)
+		return null
+	if(target_job.antag_job && !target.disguise_title_override)
+		return null
+	return target.get_role_title()
+
+/// Occupation titles a face may claim, gendered for that face. Keeps a harvested title outside the pool.
+/datum/antagonist/succubus/proc/get_cover_title_choices(datum/identity_snapshot/snap)
+	var/list/choices = list()
+	for(var/datum/job/cover_job as anything in get_succubus_cover_jobs())
+		var/cover_title = cover_job.get_gendered_title(snap.gender, snap.pronouns)
+		if(cover_title)
+			choices |= cover_title
+	if(snap.cover_title)
+		choices |= snap.cover_title
+	return sortList(choices)
+
+/// Stores a face's occupation. Before deployment the starting face also rewrites the lobby actor list.
+/datum/antagonist/succubus/proc/set_cover_title(form_key, cover_title)
+	var/datum/identity_snapshot/snap = get_disguise_snapshot(form_key)
+	if(!snap || !cover_title)
+		return FALSE
+	snap.cover_title = cover_title
+	var/mob/living/carbon/human/body = owner?.current
+	if(form_key == SUCCUBUS_FORM_KEY_STARTING && !has_entered_mortal_world && ishuman(body))
+		var/list/actor = GLOB.actors_list[body.mobid]
+		if(actor)
+			actor["title"] = cover_title
+	if(form_key == current_form_key)
+		refresh_worn_title()
+	return TRUE
+
+/// Examine title follows the worn face; the bare Demon form shows the infernal title.
+/datum/antagonist/succubus/proc/refresh_worn_title()
+	var/mob/living/carbon/human/body = owner?.current
+	if(!ishuman(body))
+		return
+	if(isnull(current_form_key))
+		body.disguise_title_override = name
+		return
+	var/datum/identity_snapshot/worn_form = get_disguise_snapshot(current_form_key, include_locked = TRUE)
+	if(worn_form && !worn_form.cover_title)
+		worn_form.cover_title = get_succubus_default_cover_title(worn_form.gender, worn_form.pronouns)
+	body.disguise_title_override = worn_form?.cover_title || name
 
 /datum/antagonist/succubus/proc/store_partner_form(mob/living/carbon/human/partner)
 	if(!istype(partner) || !partner.mind)
@@ -133,6 +183,7 @@
 		return
 	var/datum/identity_snapshot/snap = new
 	snap.capture(partner)
+	snap.cover_title = get_mortal_role_title(partner)
 	stolen_forms[partner.mind] = snap
 	if(owner?.current)
 		to_chat(owner.current, span_love("I memorize [partner.real_name]'s face for my own use."))
@@ -164,6 +215,7 @@
 	if(!preparing)
 		COOLDOWN_START(src, disguise_swap_cooldown, SUCCUBUS_DISGUISE_SWAP_COOLDOWN)
 	current_form_key = form_key
+	refresh_worn_title()
 	refresh_succubus_form_actions()
 	body.visible_message(span_warning("[body]'s features ripple for a heartbeat."), span_love("My flesh flows into the borrowed shape."))
 	return TRUE
@@ -178,6 +230,7 @@
 	if(!base_form.apply(body))
 		return FALSE
 	current_form_key = null
+	refresh_worn_title()
 	if(reveal_cost)
 		adjust_essence(-reveal_cost)
 	if(forced)
@@ -274,6 +327,20 @@
 	var/form_key = disguise_choices[picked_name]
 	var/datum/identity_snapshot/snap = succubus_antag.get_disguise_snapshot(form_key)
 	if(!snap)
+		return
+	var/list/cover_choices = succubus_antag.get_cover_title_choices(snap)
+	var/default_cover = snap.cover_title || get_succubus_default_cover_title(snap.gender, snap.pronouns)
+	var/picked_cover = tgui_input_list(src, "Whom shall they take me for?", "Weave Disguise", cover_choices, default_cover)
+	if(!picked_cover || !(picked_cover in cover_choices))
+		return
+	if(QDELETED(src) || IS_SUCCUBUS(src) != succubus_antag || stat != CONSCIOUS)
+		return
+	if(succubus_antag.get_disguise_snapshot(form_key) != snap)
+		return
+	succubus_antag.set_cover_title(form_key, picked_cover)
+	// Changing only the occupation of the worn face needs no reshaping.
+	if(form_key == succubus_antag.current_form_key)
+		to_chat(src, span_love("Those who know this face will take me for the [picked_cover]."))
 		return
 	succubus_antag.wear_form(snap, form_key)
 

@@ -133,6 +133,7 @@ GLOBAL_LIST_EMPTY(active_succubus_rifts)
 		return FALSE
 
 	current_form_key = null
+	refresh_worn_title()
 	if(!restored_body.forceMove(home_turf))
 		log_world("Failed to move [key_name(restored_body)] to the Succubus lair after a Rift defeat.")
 		refresh_succubus_form_actions()

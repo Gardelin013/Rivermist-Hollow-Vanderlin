@@ -1,4 +1,6 @@
+import { createRequire } from 'node:module';
 import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { defineConfig } from '@rspack/cli';
 import rspack, { type StatsOptions } from '@rspack/core';
@@ -21,6 +23,24 @@ export function createStats(verbose: boolean): StatsOptions {
 }
 
 const dirname = path.resolve();
+const require = createRequire(import.meta.url);
+
+// Rspack's resolver follows bun's node_modules symlinks to their real path. On a mapped
+// network drive that is a `\\?\UNC\` path, which loaders and Sass cannot load. Node keeps
+// the drive form, so `~package` Sass imports are resolved with it.
+const tildeSassImporter = {
+  findFileUrl(url: string, context: { containingUrl: URL | null }) {
+    if (!url.startsWith('~')) return null;
+    const from = context.containingUrl
+      ? path.dirname(fileURLToPath(context.containingUrl))
+      : dirname;
+    try {
+      return pathToFileURL(require.resolve(url.slice(1), { paths: [from] }));
+    } catch {
+      return null;
+    }
+  },
+};
 
 export default defineConfig({
   context: dirname,
@@ -65,6 +85,10 @@ export default defineConfig({
             options: {
               api: 'modern-compiler',
               implementation: 'sass-embedded',
+              webpackImporter: false,
+              sassOptions: {
+                importers: [tildeSassImporter],
+              },
             },
           },
         ],
@@ -125,6 +149,9 @@ export default defineConfig({
       contextRegExp: /__mocks__/,
     }),
   ],
+  resolveLoader: {
+    symlinks: false,
+  },
   resolve: {
     extensions: ['.tsx', '.ts', '.js', '.jsx'],
     alias: {

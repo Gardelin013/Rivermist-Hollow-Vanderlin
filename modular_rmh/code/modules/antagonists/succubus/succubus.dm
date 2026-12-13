@@ -26,7 +26,7 @@
 
 /datum/antagonist/succubus/greet()
 	to_chat(owner.current, span_userdanger("I hunger, and this town is a banquet. I must feed on their lust — carefully, sweetly, unseen."))
-	to_chat(owner.current, span_notice("My wardrobe of faces waits under RoleUnique: Weave Disguise wears a stored identity, Shed Disguise lets it fall away, Create Disguise shapes a new one, and Harem Whisper speaks to my thralls. Preferences → Demon Form Customization shapes my true flesh."))
+	to_chat(owner.current, span_notice("My wardrobe of faces waits under RoleUnique: Weave Disguise wears a stored identity and the occupation it claims, Shed Disguise lets it fall away, Create Disguise shapes a new one, and Harem Whisper speaks to my thralls. Preferences → Demon Form Customization shapes my true flesh."))
 	owner.announce_objectives()
 	return ..()
 

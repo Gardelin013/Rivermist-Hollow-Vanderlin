@@ -8,17 +8,14 @@
  */
 
 import fs from 'node:fs';
+import path from 'node:path';
 import Bun from 'bun';
 import Juke from './juke/index.js';
 import { bun, bunRoot } from './lib/bun';
 import { DreamDaemon, DreamMaker, NamedVersionFile } from './lib/byond';
 import { downloadFile } from './lib/download';
 import { formatDeps } from './lib/helpers';
-import {
-  buildTguiInLocalMirror,
-  isNetworkPath,
-  preferMappedDrive,
-} from './lib/network_drive';
+import { preferMappedDrive } from './lib/network_drive';
 import { prependDefines } from './lib/tgs';
 
 export const TGS_MODE = process.env.CBT_BUILD_MODE === 'TGS';
@@ -260,6 +257,34 @@ export const TguiForceCleanTarget = new Juke.Target({
   },
 });
 
+/**
+ * Under Bun's runtime rspack's native addon receives `undefined` where it needs a string and
+ * CSS extraction fails. `bun run` hands the rspack script to the first node on PATH, so the
+ * bootstrap's cached Node is added when PATH has none.
+ */
+function ensureNodeOnPath() {
+  if (Bun.which('node')) {
+    return;
+  }
+  const cache = 'tools/bootstrap/.cache';
+  const nodeDir = fs.existsSync(cache)
+    ? fs
+        .readdirSync(cache)
+        .filter((name) => name.startsWith('node-v'))
+        .sort()
+        .at(-1)
+    : undefined;
+  if (!nodeDir) {
+    Juke.logger.warn('Node.js not found; rspack runs under Bun and may fail.');
+    return;
+  }
+  const dir = path.resolve(cache, nodeDir);
+  const bin = fs.existsSync(path.join(dir, 'bin'))
+    ? path.join(dir, 'bin')
+    : dir;
+  process.env.PATH = `${bin}${path.delimiter}${process.env.PATH}`;
+}
+
 export const TguiTarget = new Juke.Target({
   parameters: [ForceTguiParameter],
   dependsOn: ({ get }) => [
@@ -280,8 +305,10 @@ export const TguiTarget = new Juke.Target({
     'tgui/public/tgui-say.bundle.css',
     'tgui/public/tgui-say.bundle.js',
   ],
-  executes: () =>
-    isNetworkPath('tgui') ? buildTguiInLocalMirror() : bun('tgui:build'),
+  executes: () => {
+    ensureNodeOnPath();
+    return bun('tgui:build');
+  },
 });
 
 export const TguiTscTarget = new Juke.Target({

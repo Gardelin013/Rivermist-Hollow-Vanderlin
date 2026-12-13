@@ -32,6 +32,8 @@ export const ListInputWindow = () => {
       {timeout && <Loader value={timeout} />}
       <Window.Content>
         <ListInputModal
+          // A reused window must not carry the last prompt's selection into this one.
+          key={`${message}\n${init_value}\n${items.join('\n')}`}
           items={items}
           default_item={init_value}
           message={message}
