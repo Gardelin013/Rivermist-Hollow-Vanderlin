@@ -104,8 +104,6 @@ GLOBAL_PROTECT(round_log_last_text)
 	if(length(GLOB.round_log) > ROUND_LOG_LIMIT + ROUND_LOG_TRIM)
 		GLOB.round_log.Cut(1, ROUND_LOG_TRIM + 1)
 		GLOB.round_log_search.Cut(1, ROUND_LOG_TRIM + 1)
-	for(var/client/admin as anything in GLOB.admins)
-		admin?.holder?.admin_menu?.queue_log_refresh()
 
 /// For the plain log_*() procs: keeps the line only when a player caused it (usr has a client).
 /proc/round_log_add_from_player(category, text)
