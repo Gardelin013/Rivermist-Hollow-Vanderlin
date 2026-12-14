@@ -68,4 +68,5 @@
 	icon_state = "psyblindfold"
 	item_state = "psyblindfold"
 	tint = 1
+	blocks_light_stress = TRUE
 	misc_flags = CRAFTING_TEST_EXCLUDE

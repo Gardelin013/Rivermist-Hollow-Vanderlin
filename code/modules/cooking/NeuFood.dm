@@ -269,6 +269,9 @@
 		to_chat(user, span_warning("[src] is empty!"))
 		return ITEM_INTERACT_BLOCKING
 
+	if(user.refuses_swallow(reagents, user))
+		return ITEM_INTERACT_BLOCKING
+
 	if(!do_after(user, 1 SECONDS, src))
 		return ITEM_INTERACT_BLOCKING
 

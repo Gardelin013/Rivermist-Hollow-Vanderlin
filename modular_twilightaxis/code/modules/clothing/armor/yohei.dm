@@ -27,7 +27,6 @@
 	var/picked = FALSE
 	dyeable = TRUE
 	ported_clothing = TRUE
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/armor/brigandine/harayoroi/attack_hand_secondary(mob/user, list/modifiers)
 	. = ..()

@@ -469,6 +469,28 @@
 	name = "Iron Right Leg (+1 Cog)"
 	created_item = /obj/item/bodypart/r_leg/prosthetic/iron
 
+// --------- COPPER PROSTHETICS -----------
+
+/datum/artificer_recipe/prosthetics/copper
+	name = "Copper Left Arm (+1 Cog)"
+	created_item = /obj/item/bodypart/l_arm/prosthetic/copper
+	required_item = /obj/item/ingot/copper
+	additional_items = list(/obj/item/gear/metal = 1)
+	hammers_per_item = 4
+	craftdiff = 2
+
+/datum/artificer_recipe/prosthetics/copper/arm_right
+	name = "Copper Right Arm (+1 Cog)"
+	created_item = /obj/item/bodypart/r_arm/prosthetic/copper
+
+/datum/artificer_recipe/prosthetics/copper/leg_left
+	name = "Copper Left Leg (+1 Cog)"
+	created_item = /obj/item/bodypart/l_leg/prosthetic/copper
+
+/datum/artificer_recipe/prosthetics/copper/leg_right
+	name = "Copper Right Leg (+1 Cog)"
+	created_item = /obj/item/bodypart/r_leg/prosthetic/copper
+
 // --------- Psycross -----------
 
 /datum/artificer_recipe/psycross

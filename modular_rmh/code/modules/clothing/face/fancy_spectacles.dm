@@ -9,6 +9,7 @@
 	icon = 'modular_rmh/icons/clothing/fancy_spectacles.dmi'
 	mob_overlay_icon = 'modular_rmh/icons/clothing/onmob/fancy_spectacles.dmi'
 	icon_state = "glasses_dark"
+	blocks_light_stress = TRUE
 
 /datum/repeatable_crafting_recipe/sewing/fancy_spectacles
 	name = "fancy spectacles"

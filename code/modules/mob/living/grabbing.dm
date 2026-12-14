@@ -229,6 +229,11 @@
 		headbutt(user)
 		return
 
+	// Twisting a grabbed prosthetic unstraps it instead; this grab ends when it comes off.
+	if(istype(user.used_intent, /datum/intent/grab/twist) && grab_state > GRAB_PASSIVE && limb_grabbed?.owner == M && limb_grabbed.is_strappable())
+		limb_grabbed.unstrap(user)
+		return TRUE
+
 	// Apply positioning modifiers
 	var/positioning_mod = user.get_positioning_modifier(M)
 
@@ -458,6 +463,8 @@
 	var/damage = user.get_punch_dmg()
 	playsound(C, "genblunt", 100, FALSE, -1)
 	C.next_attack_msg.Cut()
+	// Rolled before this twist's damage, so the neck takes priority over the head's own dislocation.
+	try_twist_neck_dislocation(user, C)
 	C.apply_damage(damage, BRUTE, limb_grabbed, armor_block)
 	limb_grabbed.bodypart_attacked_by(BCLASS_TWIST, damage, user, sublimb_grabbed, crit_message = TRUE)
 	C.visible_message(span_danger("[user] twists [C]'s [parse_zone(sublimb_grabbed)]![C.next_attack_msg.Join()]"), \
@@ -469,6 +476,37 @@
 		var/mob/living/carbon/human/dullahan = C
 		var/datum/species/dullahan/dullahan_species = dullahan.dna.species
 		INVOKE_ASYNC(dullahan_species, TYPE_PROC_REF(/datum/species/dullahan, try_twist_off_head), user, src)
+
+#define NECK_TWIST_HEAD_DAMAGE_RATIO 0.6
+#define NECK_TWIST_MIN_STRENGTH_GAP 3
+
+/// Head twist critical: head at 60% damage, Strength 3+ over Constitution, then 3d6 at or under twice the gap.
+/obj/item/grabbing/proc/try_twist_neck_dislocation(mob/living/user, mob/living/carbon/victim)
+	var/obj/item/bodypart/head/head = limb_grabbed
+	if(!istype(head) || head.owner != victim || isdullahan(victim))
+		return FALSE
+	if(head.get_damage() < head.max_damage * NECK_TWIST_HEAD_DAMAGE_RATIO)
+		return FALSE
+	var/strength_gap = GET_MOB_ATTRIBUTE_VALUE(user, STAT_STRENGTH) - GET_MOB_ATTRIBUTE_VALUE(victim, STAT_CONSTITUTION)
+	if(strength_gap < NECK_TWIST_MIN_STRENGTH_GAP)
+		return FALSE
+	// The same things that stop any critical hit stop this one.
+	if(ispath(user.rmb_intent?.type, /datum/rmb_intent/weak))
+		return FALSE
+	if(ishuman(victim))
+		var/mob/living/carbon/human/human_victim = victim
+		if(human_victim.check_crit_armor(sublimb_grabbed, BCLASS_TWIST))
+			return FALSE
+	if(roll(3, 6) > strength_gap * 2)
+		return FALSE
+	if(!head.add_wound(/datum/wound/dislocation/neck, crit_message = TRUE))
+		return FALSE
+	if(user.client)
+		record_round_statistic(STATS_CRITS_MADE)
+	return TRUE
+
+#undef NECK_TWIST_HEAD_DAMAGE_RATIO
+#undef NECK_TWIST_MIN_STRENGTH_GAP
 
 /obj/item/grabbing/proc/headbutt(mob/living/carbon/human/H)
 	var/mob/living/carbon/C = grabbed

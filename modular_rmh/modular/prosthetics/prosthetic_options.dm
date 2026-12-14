@@ -85,6 +85,20 @@ GLOBAL_LIST_INIT(prosthetic_options, build_prosthetic_options())
 		PROSTHETIC_SLOT_R_LEG = /obj/item/bodypart/r_leg/prosthetic/wood,
 	)
 
+/datum/prosthetic_option/limb/copper
+	id = "limb_copper"
+	name = "Copper"
+	desc = "Cheap and light, with a full hand. Weak, and it dents easily."
+	point_value = 0
+	tint = "#b4583a"
+	stats = list("Grip" = 3, "Sturdiness" = 1, "Weight" = 2)
+	part_types = list(
+		PROSTHETIC_SLOT_L_ARM = /obj/item/bodypart/l_arm/prosthetic/copper,
+		PROSTHETIC_SLOT_R_ARM = /obj/item/bodypart/r_arm/prosthetic/copper,
+		PROSTHETIC_SLOT_L_LEG = /obj/item/bodypart/l_leg/prosthetic/copper,
+		PROSTHETIC_SLOT_R_LEG = /obj/item/bodypart/r_leg/prosthetic/copper,
+	)
+
 /datum/prosthetic_option/limb/iron
 	id = "limb_iron"
 	name = "Iron"

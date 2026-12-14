@@ -249,6 +249,8 @@
 			injury.heal_damage(amount_healed)
 		C.update_damage_overlays()
 
+	if(!affecting) //RMH EDITED - no limb in the chosen zone
+		return
 	for(var/obj/item/organ/possible_organ as anything in affecting.getorganlist(/obj/item/organ))
 		if(ORGAN_SLOT_ARTERY in possible_organ.organ_efficiency)
 			possible_organ.applyOrganDamage(-amount_healed * wound_modifier)

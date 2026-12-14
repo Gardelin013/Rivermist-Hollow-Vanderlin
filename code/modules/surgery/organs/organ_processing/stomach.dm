@@ -55,6 +55,8 @@
 	else if(owner.overeatduration > 0)
 		owner.overeatduration = max(owner.overeatduration - (2 SECONDS * delta_time), 0)
 
+	owner.update_fullness_status()
+
 	switch(owner.nutrition)
 		if(NUTRITION_LEVEL_FED to INFINITY)
 			owner.remove_status_effect(/datum/status_effect/debuff/hungryt1)

@@ -228,7 +228,11 @@
 		for(var/datum/injury/existing_injury as anything in injuries)
 			if(!existing_injury.can_worsen(wounding_type, dam))
 				continue
-			existing_injury.open_injury(dam)
+			// Prosthetic armour can stop a small hit outright; then nothing reopens.
+			var/reopen_damage = prosthetic_armour_reduce(wounding_type, dam)
+			if(reopen_damage <= 0)
+				break
+			existing_injury.open_injury(reopen_damage)
 			last_injury = existing_injury
 			injury = existing_injury
 			break

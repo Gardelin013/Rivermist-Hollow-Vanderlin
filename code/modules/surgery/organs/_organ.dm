@@ -111,7 +111,7 @@
 	var/list/healing_items
 	/// The above, but for tool behaviors
 	var/list/healing_tools = list(TOOL_SUTURE)
-	/// Damage thresholds that natural healing cannot cross without an organ-regeneration effect.
+	/// Damage thresholds that natural healing cannot cross while awake without an organ-regeneration effect.
 	var/list/self_heal_thresholds = list(0.3, 0.6, 0.9)
 	/// This chemical effect allows natural healing to cross damage thresholds.
 	var/self_healing_effect = CE_ORGAN_REGEN
@@ -635,7 +635,7 @@
 	if(owner.satiety > 0)
 		healing_amount += healing_factor * (owner.satiety / MAX_SATIETY)
 
-	if(self_healing_effect && !owner.get_chem_effect(self_healing_effect))
+	if(self_healing_effect && !owner.get_chem_effect(self_healing_effect) && owner.stat < UNCONSCIOUS) //RMH EDITED - sleep heals past the stops
 		var/threshold_healing_cap
 		for(var/threshold in self_heal_thresholds)
 			var/damage_limit = threshold * maxHealth

@@ -1121,6 +1121,8 @@
 			human.funeral = FALSE
 			human.update_eyes()
 
+		cure_corpse_rot() //RMH EDITED
+
 		if(excess_healing)
 			INVOKE_ASYNC(src, PROC_REF(emote), "breathgasp")
 			log_combat(src, src, "revived")
@@ -1227,7 +1229,7 @@
 /mob/living/carbon/human/can_be_revived(full_heal_flags = NONE)
 	. = ..()
 	var/obj/item/bodypart/head/H = get_bodypart(BODY_ZONE_HEAD)
-	if(!istype(H) || HAS_TRAIT(H, TRAIT_ROTTEN) || H.skeletonized)
+	if(!istype(H) || H.skeletonized) //RMH EDITED - a rotten head heals on revival
 		return FALSE
 	var/obj/item/organ/brain/B = getorganslot(ORGAN_SLOT_BRAIN)
 	if(!istype(B) || B.brain_death)

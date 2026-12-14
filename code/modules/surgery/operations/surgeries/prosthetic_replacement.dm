@@ -18,6 +18,9 @@
 	desc = "Replace a patient's limb with a prosthetic."
 
 	skill_used = /datum/attribute/skill/craft/engineering
+	// No skill floor and no failure roll; engineering only shortens the time.
+	skill_min = SKILL_LEVEL_NONE
+	dice_requirement = 100
 
 	required_replacement = BODYPART_ROBOTIC
 
@@ -42,6 +45,11 @@
 	if(patient.get_bodypart(operated_zone))
 		return FALSE
 
+	// An arm fits only the arm or hand zone of its side, a leg only its leg or foot.
+	var/obj/item/bodypart/limb = tool
+	if(istype(limb) && check_zone(operated_zone) != limb.body_zone)
+		return FALSE
+
 	return TRUE
 
 /datum/surgery_operation/limb_replacement/on_preop(atom/movable/operating_on, mob/living/surgeon, tool, list/operation_args)
@@ -62,7 +70,7 @@
 		span_notice("[surgeon] successfully transplants [operating_on]'s [parse_zone(operation_args[OPERATION_TARGET_ZONE])]!"),
 	)
 
+	// Leave the surgeon's hand first, or the hand keeps a ghost of the limb.
+	surgeon.temporarilyRemoveItemFromInventory(tool, TRUE)
 	if(tool.attach_limb(operating_on) && tool.attach_wound)
 		tool.add_wound(tool.attach_wound)
-
-	surgeon.update_inv_hands() // attach_limb moves to nullspace

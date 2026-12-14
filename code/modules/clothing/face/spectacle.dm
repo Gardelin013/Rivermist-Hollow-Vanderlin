@@ -46,12 +46,14 @@
 	desc = "Spectacles evoking the stained glass of imposing cathedrals."
 	icon_state = "bglasses"
 	anvilrepair = /datum/attribute/skill/craft/armorsmithing
+	blocks_light_stress = TRUE
 
 /obj/item/clothing/face/spectacles/sglasses
 	name = "smokey onyxa spectacles"
 	desc = "Death has come to your little town, Sheriff. Now, you can either ignore it, or you can help me to stop it."
 	icon_state = "sglasses"
 	anvilrepair = /datum/attribute/skill/craft/armorsmithing
+	blocks_light_stress = TRUE
 
 /obj/item/clothing/face/spectacles/inq
 	name = "inquisitorial spectacles"
@@ -66,12 +68,18 @@
 	slot_flags = ITEM_SLOT_MASK|ITEM_SLOT_HEAD
 	anvilrepair = /datum/attribute/skill/craft/armor_repair
 	var/lensmoved = TRUE // starts with the lenses out of the way, night vision being off.
+	blocks_light_stress = TRUE
 
 /obj/item/clothing/face/spectacles/inq/examine(mob/user) // informs inquisition members of the night vision functionality.
 	. = ..()
 	if(HAS_TRAIT(user, TRAIT_INQUISITION))
 		. += span_info("These spectacles posess photosensitive lenses. The user may slide them into place for short-range dark-vision.")
 		. += span_warning("Use the Middle Mouse Button on the glasses, with your jump, bite, etc.. intents OFF to (de)activate nightvision.")
+
+/obj/item/clothing/face/spectacles/inq/shields_eyes_from_light()
+	if(lensmoved)
+		return FALSE
+	return ..()
 
 /obj/item/clothing/face/spectacles/inq/spawnpair
 	lensmoved = TRUE

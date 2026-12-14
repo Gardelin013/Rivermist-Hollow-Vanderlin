@@ -705,6 +705,8 @@
 		return
 	if(water_volume < 10)
 		return TRUE
+	if(user.refuses_reagent(water_reagent))
+		return TRUE
 	playsound(user, pick('sound/foley/waterwash (1).ogg','sound/foley/waterwash (2).ogg'), 100, FALSE)
 	user.visible_message(span_info("[user] starts to drink from [src]."))
 	if(!do_after(user, 2.5 SECONDS, src))

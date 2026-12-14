@@ -141,9 +141,10 @@
 						return /datum/injury/bruise/monumental/mechanical
 					if(50 to 80)
 						return /datum/injury/bruise/huge/mechanical
-					if(30 to 50)
+					// Same bands as flesh; a 20-30 gap here left mid-sized blunt hits with no injury.
+					if(25 to 50)
 						return /datum/injury/bruise/large/mechanical
-					if(10 to 20)
+					if(10 to 25)
 						return /datum/injury/bruise/moderate/mechanical
 					if(0 to 10)
 						return /datum/injury/bruise/small/mechanical

@@ -229,3 +229,71 @@
 	metalizer_result = /obj/item/bodypart/l_leg/prosthetic/iron
 /obj/item/bodypart/r_leg/prosthetic/wood
 	metalizer_result = /obj/item/bodypart/r_leg/prosthetic/iron
+
+// ---- Copper limbs: cheap and light, a full hand, but weak; they take 20% more damage. ----
+
+/obj/item/bodypart/l_arm/prosthetic/copper
+	name = "copper left arm"
+	desc = "A cheap, light left arm of copper. It dents easily."
+	icon = 'icons/roguetown/items/prosthetics_rmh.dmi'
+	icon_state = "copper_arm"
+	resistance_flags = FIRE_PROOF
+	w_class = WEIGHT_CLASS_SMALL
+	max_damage = 70
+	damage_multiplier = 1.2
+	sellprice = 15
+	fingers = TRUE
+	anvilrepair = /datum/attribute/skill/craft/engineering
+	smeltresult = /obj/item/ingot/copper
+	melting_material = /datum/material/copper
+	melt_amount = 100
+	prosthetic_tint = "#b4583a"
+
+/obj/item/bodypart/r_arm/prosthetic/copper
+	name = "copper right arm"
+	desc = "A cheap, light right arm of copper. It dents easily."
+	icon = 'icons/roguetown/items/prosthetics_rmh.dmi'
+	icon_state = "copper_arm"
+	resistance_flags = FIRE_PROOF
+	w_class = WEIGHT_CLASS_SMALL
+	max_damage = 70
+	damage_multiplier = 1.2
+	sellprice = 15
+	fingers = TRUE
+	anvilrepair = /datum/attribute/skill/craft/engineering
+	smeltresult = /obj/item/ingot/copper
+	melting_material = /datum/material/copper
+	melt_amount = 100
+	prosthetic_tint = "#b4583a"
+
+/obj/item/bodypart/l_leg/prosthetic/copper
+	name = "copper left leg"
+	desc = "A cheap, light left leg of copper. It dents easily."
+	icon = 'icons/roguetown/items/prosthetics_rmh.dmi'
+	icon_state = "copper_leg"
+	resistance_flags = FIRE_PROOF
+	w_class = WEIGHT_CLASS_SMALL
+	max_damage = 70
+	damage_multiplier = 1.2
+	sellprice = 15
+	anvilrepair = /datum/attribute/skill/craft/engineering
+	smeltresult = /obj/item/ingot/copper
+	melting_material = /datum/material/copper
+	melt_amount = 100
+	prosthetic_tint = "#b4583a"
+
+/obj/item/bodypart/r_leg/prosthetic/copper
+	name = "copper right leg"
+	desc = "A cheap, light right leg of copper. It dents easily."
+	icon = 'icons/roguetown/items/prosthetics_rmh.dmi'
+	icon_state = "copper_leg"
+	resistance_flags = FIRE_PROOF
+	w_class = WEIGHT_CLASS_SMALL
+	max_damage = 70
+	damage_multiplier = 1.2
+	sellprice = 15
+	anvilrepair = /datum/attribute/skill/craft/engineering
+	smeltresult = /obj/item/ingot/copper
+	melting_material = /datum/material/copper
+	melt_amount = 100
+	prosthetic_tint = "#b4583a"

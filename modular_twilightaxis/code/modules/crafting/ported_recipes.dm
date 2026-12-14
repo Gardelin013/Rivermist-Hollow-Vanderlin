@@ -47,6 +47,20 @@
 	created_item = /obj/item/clothing/gloves/angle/twilight_elven
 	craftdiff = 1
 
+/datum/anvil_recipe/armor/ported/iron_jack_of_plate
+	name = "\"Jack-Of-Plate\" Brigandine, Iron (+1 Padded Gambeson, +1 Iron Haubergeon)"
+	req_bar = /obj/item/ingot/iron
+	created_item = /obj/item/clothing/armor/brigandine/light/handmade
+	additional_items = list(/obj/item/clothing/armor/gambeson/heavy, /obj/item/clothing/armor/chainmail/iron)
+	craftdiff = 3
+
+/datum/anvil_recipe/armor/ported/steel_harayoroi
+	name = "Hara-Yoroi Cuirass, Steel (+1 Steel, +1 Cloth)"
+	req_bar = /obj/item/ingot/steel
+	created_item = /obj/item/clothing/armor/brigandine/harayoroi
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/cloth)
+	craftdiff = 3
+
 /datum/anvil_recipe/armor/ported/steel_halfplate_legion_masculata
 	name = "Shoonite Lorica Masculata, Steel (+1 Steel, +1 Cured Leather)"
 	req_bar = /obj/item/ingot/steel

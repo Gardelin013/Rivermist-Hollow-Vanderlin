@@ -702,9 +702,7 @@ All effects don't start immediately, but rather get worse over time; the rate is
 		if(affecting.heal_damage(sleepy_mod * 1.5, sleepy_mod * 1.5, required_status = BODYPART_ORGANIC, updating_health = FALSE)) // multiplier due to removing healing from sleep effect
 			src.update_damage_overlays()
 		for(var/datum/wound/wound as anything in affecting.wounds)
-			if(!wound.sleep_healing)
-				continue
-			wound.heal_wound(wound.sleep_healing * sleepy_mod)
+			wound.heal_in_sleep(sleepy_mod) //RMH EDITED
 	if(toxloss)
 		adjustToxLoss(-(sleepy_mod * 0.15), FALSE, TRUE)
 		. |= BODYPART_LIFE_UPDATE_HEALTH

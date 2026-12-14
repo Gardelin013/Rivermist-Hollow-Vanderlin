@@ -187,9 +187,9 @@
 
 
 /atom/movable/screen/alert/fat
-	name = "Fat"
-	desc = ""
-	icon_state = "fat"
+	name = "Full"
+	desc = "I am full. More food will slow me down, and running or a blow to the belly may make me vomit."
+	icon_state = "foodbuff"
 
 /atom/movable/screen/alert/hungry
 	name = "Hungry"

@@ -578,6 +578,7 @@
 /obj/item/bodypart/proc/create_injury(injury_type = WOUND_BLUNT, damage = 0, surgical = FALSE, wound_messages = TRUE)
 	. = FALSE
 	if(!surgical)
+		damage = prosthetic_armour_reduce(injury_type, damage)
 		var/can_inflict = max_damage - get_damage()
 		damage = min(can_inflict, damage)
 
@@ -797,17 +798,8 @@
 	if(animal_origin || H.get_bodypart(body_zone))
 		return
 
-	if(H == user)
-		H.visible_message("<span class='warning'>[H] jams [src] into [H.p_their()] empty socket!</span>",\
-		"<span class='notice'>I force [src] into my empty socket, and it locks into place!</span>")
-	else
-		H.visible_message("<span class='warning'>[user] jams [src] into [H]'s empty socket!</span>",\
-		"<span class='notice'>[user] forces [src] into my empty socket, and it locks into place!</span>")
-
-	if(!user.temporarilyRemoveItemFromInventory(src, TRUE))
-		return
-
-	attach_limb(C)
+	strap_on(H, user, body_zone, jam = TRUE)
+	return TRUE
 
 /obj/item/bodypart/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
 	. = ..()

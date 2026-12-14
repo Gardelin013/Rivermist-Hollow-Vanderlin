@@ -337,6 +337,9 @@
 	if(!canconsume(target, user))
 		return TRUE
 
+	if(target.refuses_swallow(reagents, user))
+		return TRUE
+
 	if(target != user)
 		target.visible_message(span_danger("[user] attempts to feed [target] something."), \
 					span_danger("[user] attempts to feed you something."))

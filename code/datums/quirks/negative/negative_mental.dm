@@ -99,7 +99,7 @@
 		LAZYADDASSOCLIST(examine_contents, EXAMINE_SECT_PREGEAR, span_info("Greed..."))
 
 /datum/quirk/negative/greedy/on_spawn()
-	next_mammon_increase = world.time + rand(15 MINUTES, 25 MINUTES)
+	next_mammon_increase = world.time + vice_first_craving_delay()
 	last_passed_check = world.time
 
 /datum/quirk/negative/greedy/on_life(mob/living/user)
@@ -121,7 +121,7 @@
 		else
 			required_mammons += rand(25, 35) + extra_increment_value
 		required_mammons = min(required_mammons, 250)
-		next_mammon_increase = world.time + rand(35 MINUTES, 40 MINUTES)
+		next_mammon_increase = world.time + vice_ranged_repeat_delay()
 		var/current_mammons = get_mammons_in_atom(H)
 		if(current_mammons >= required_mammons)
 			to_chat(H, span_blue("I'm quite happy with the amount of amnas I have..."))
@@ -353,7 +353,7 @@
 
 /datum/quirk/negative/addiction/masochist/on_spawn()
 	. = ..()
-	next_paincrave = world.time + rand(15 MINUTES, 25 MINUTES)
+	next_paincrave = world.time + vice_first_craving_delay()
 
 /datum/quirk/negative/addiction/masochist/on_life(mob/living/user)
 	if(!ishuman(user))
@@ -393,7 +393,7 @@
 /datum/quirk/negative/addiction/masochist/sate(mob/living/carbon/human/user)
 	if(next_paincrave <= world.time)
 		to_chat(user, span_blue("<b>[sated_text]</b>"))
-	next_paincrave = world.time + rand(35 MINUTES, 45 MINUTES)
+	next_paincrave = world.time + vice_ranged_repeat_delay()
 	last_pain_threshold = NONE
 	user.remove_stress(/datum/stress_event/vice)
 	user.remove_status_effect(/datum/status_effect/debuff/addiction/masochist)

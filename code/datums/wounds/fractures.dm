@@ -42,6 +42,10 @@
 	var/can_set = TRUE
 	/// If we have been set
 	var/bone_set = FALSE
+	/// Share of the set-bone sleep healing rate an unset bone heals at.
+	var/unset_sleep_healing_share = 0.25 //RMH EDITED
+	/// Sleep healing owed to an unset bone that is still below damage precision.
+	var/unset_sleep_heal_carry = 0 //RMH EDITED
 	/// Emote we use when applied
 	var/gain_emote = "paincrit"
 	/// Crit messages used instead when the limb is built rather than grown
@@ -86,6 +90,24 @@
 		affected.emote(gain_emote, TRUE)
 	affected.Slowdown(20)
 	shake_camera(affected, 2, 2)
+
+//RMH EDITED START
+/// Heals this wound for one rest step while asleep.
+/datum/wound/proc/heal_in_sleep(sleepy_mod)
+	if(sleep_healing)
+		heal_wound(sleep_healing * sleepy_mod)
+
+/// An unset bone heals in sleep at a share of the set rate, saving amounts too small to apply.
+/datum/wound/fracture/heal_in_sleep(sleepy_mod)
+	if(bone_set)
+		return ..()
+	if(isnull(whp))
+		return
+	unset_sleep_heal_carry += max(sleep_healing, 1) * unset_sleep_healing_share * sleepy_mod
+	if(unset_sleep_heal_carry < DAMAGE_PRECISION)
+		return
+	unset_sleep_heal_carry -= heal_wound(unset_sleep_heal_carry)
+//RMH EDITED END
 
 /datum/wound/fracture/proc/set_bone()
 	if(!can_set || bone_set)

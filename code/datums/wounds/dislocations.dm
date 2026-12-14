@@ -84,11 +84,26 @@
 	viable_zones = list(BODY_ZONE_PRECISE_NECK)
 
 /datum/wound/dislocation/neck/can_apply_to_mob(mob/living/affected)
-	if(!QDELETED(affected) && istype(affected, /mob/living/carbon/human/species/skeleton/death_arena))
+	if(!neck_can_dislocate(affected))
+		return FALSE
+	. = ..()
+
+/datum/wound/dislocation/neck/can_apply_to_bodypart(obj/item/bodypart/affected)
+	if(!neck_can_dislocate(affected?.owner))
+		return FALSE
+	return ..()
+
+/// FALSE for death-arena skeletons, brittle bodies and dullahans, whose necks never dislocate.
+/datum/wound/dislocation/neck/proc/neck_can_dislocate(mob/living/affected)
+	if(QDELETED(affected))
+		return FALSE
+	if(istype(affected, /mob/living/carbon/human/species/skeleton/death_arena))
 		return FALSE
 	if(HAS_TRAIT(affected, TRAIT_BRITTLE))
 		return FALSE
-	. = ..()
+	if(isdullahan(affected))
+		return FALSE
+	return TRUE
 
 /datum/wound/dislocation/neck/on_mob_gain(mob/living/affected)
 	. = ..()

@@ -8,11 +8,10 @@
 	slot_flags = ITEM_SLOT_ARMOR
 	blocksound = SOFTHIT
 	body_parts_covered = COVERAGE_TORSO
-	armor_type = /datum/armor/plate
+	armor_type = /datum/armor/brigandine
 	max_integrity = 150 + 100
 	smeltresult = /obj/item/ingot/iron
 	equip_delay_self = 40
 	armor_class = AC_LIGHT
 	w_class = WEIGHT_CLASS_BULKY
 	ported_clothing = TRUE
-	misc_flags = CRAFTING_TEST_EXCLUDE

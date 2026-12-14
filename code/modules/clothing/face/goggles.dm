@@ -8,6 +8,7 @@
 	body_parts_covered = EYES
 	toggle_icon_state = TRUE
 	adjustable = CAN_CADJUST
+	blocks_light_stress = TRUE
 
 /obj/item/clothing/face/goggles/AdjustClothes(mob/user)
 	if(loc == user)
@@ -31,6 +32,11 @@
 					H.update_inv_wear_mask()
 					H.update_inv_head()
 		user.regenerate_clothes()
+
+/obj/item/clothing/face/goggles/shields_eyes_from_light()
+	if(adjustable == CADJUSTED)
+		return FALSE
+	return ..()
 
 /obj/item/clothing/face/goggles/dropped(mob/user)
 	. = ..()

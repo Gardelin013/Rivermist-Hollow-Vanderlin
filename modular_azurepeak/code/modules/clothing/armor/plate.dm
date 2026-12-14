@@ -77,7 +77,6 @@
 	detail_tag = "_detail"
 	nodismemsleeves = FALSE
 	dyeable = TRUE
-	misc_flags = CRAFTING_TEST_EXCLUDE
 
 /obj/item/clothing/armor/plate/bronze/light
 	name = "bronze cardiophylax"

@@ -115,4 +115,5 @@
 	sleeved = null
 	icon_state = "glassesb_dark"
 	ported_clothing = TRUE
+	blocks_light_stress = TRUE
 	misc_flags = CRAFTING_TEST_EXCLUDE

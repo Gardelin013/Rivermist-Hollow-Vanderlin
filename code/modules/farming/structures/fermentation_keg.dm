@@ -112,6 +112,8 @@ GLOBAL_LIST_EMPTY(custom_fermentation_recipes)
 	if(!reagents?.total_volume)
 		to_chat(user, span_warning("[src] is empty."))
 		return TRUE
+	if(user.refuses_swallow(reagents, user))
+		return TRUE
 	user.visible_message(span_info("[user] starts drinking from [src]."))
 	if(!do_after(user, 2.5 SECONDS, src))
 		return TRUE

@@ -1,3 +1,8 @@
+/// Stat modifier holding the Constitution lost to corpse rot; revival removes it.
+#define STATMOD_CORPSE_ROT "Corpse Rot"
+/// Green-grey skin tone corpse rot gives a human body.
+#define CORPSE_ROT_SKIN_TONE "878f79"
+
 /datum/component/rot
 	var/amount = 0
 	var/rot_amount_per_process = 10 //1 second
@@ -92,14 +97,14 @@
 					B.kill_limb()
 					findonerotten = TRUE
 					shouldupdate = TRUE
-					C.change_stat(STAT_CONSTITUTION, -8)
+					C.adjust_stat_modifier(STATMOD_CORPSE_ROT, STAT_CONSTITUTION, -8) //RMH EDITED - own modifier, returned on revival
 			else
 				if(amount > skeletonize_time)
 					if(!is_zombie)
 						B.skeletonize()
 						if(C.dna && C.dna.species)
 							C.dna.species.species_traits |= NOBLOOD
-						C.change_stat(STAT_CONSTITUTION, -99)
+						C.adjust_stat_modifier(STATMOD_CORPSE_ROT, STAT_CONSTITUTION, -99) //RMH EDITED - own modifier, returned on revival
 						shouldupdate = TRUE
 				else
 					findonerotten = TRUE
@@ -114,7 +119,9 @@
 		if(findonerotten)
 			if(ishuman(C))
 				var/mob/living/carbon/human/H = C
-				H.skin_tone = "878f79" //elf ears
+				if(isnull(H.pre_rot_skin_tone)) //RMH EDITED - kept for revival
+					H.pre_rot_skin_tone = H.skin_tone
+				H.skin_tone = CORPSE_ROT_SKIN_TONE //elf ears
 		C.update_body()
 
 /datum/component/rot/simple
@@ -157,3 +164,48 @@
 			for(clean_moodlets in stinky.get_positive_stressors())
 				return
 		T.pollute_turf(/datum/pollutant/rot, 0.25)
+
+//RMH EDITED START
+/// Undoes corpse rot after a revival. Returns TRUE if any limb was healed.
+/mob/living/proc/cure_corpse_rot()
+	return FALSE
+
+/// Skin tone this human had before corpse rot turned it green; null when rot never changed it.
+/mob/living/carbon/human/var/pre_rot_skin_tone
+
+/// Puts back the skin tone corpse rot replaced. Returns TRUE if it changed.
+/mob/living/carbon/proc/restore_pre_rot_skin_tone()
+	return FALSE
+
+/mob/living/carbon/human/restore_pre_rot_skin_tone()
+	if(isnull(pre_rot_skin_tone))
+		return FALSE
+	skin_tone = pre_rot_skin_tone
+	pre_rot_skin_tone = null
+	return TRUE
+
+/// Heals rotten limbs and returns the Constitution corpse rot took.
+/mob/living/carbon/cure_corpse_rot()
+	var/datum/component/rot/corpse/rot = GetComponent(/datum/component/rot/corpse)
+	if(rot)
+		qdel(rot)
+	remove_stat_modifier(STATMOD_CORPSE_ROT)
+	var/skin_restored = restore_pre_rot_skin_tone()
+	var/cured = FALSE
+	for(var/obj/item/bodypart/limb as anything in bodyparts)
+		if(!HAS_TRAIT(limb, TRAIT_ROTTEN))
+			continue
+		limb.revive_limb(FALSE)
+		limb.germ_level = 0
+		limb.update_limb()
+		if(limb.can_be_disabled)
+			limb.update_disabled()
+		cured = TRUE
+	if(cured || skin_restored)
+		update_body_parts(TRUE)
+		update_body()
+	if(!cured)
+		return FALSE
+	visible_message(span_notice("The rot leaves [src]'s body!"), span_green("I feel the rot leave my body!"))
+	return TRUE
+//RMH EDITED END

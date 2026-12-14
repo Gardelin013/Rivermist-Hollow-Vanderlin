@@ -652,6 +652,8 @@
 				hydration_msg = html_tag("B", "dehydrated")
 		if(hydration_msg)
 			. += span_tinywarning("[P[THEY]] look[pl] [hydration_msg].")
+	if(self_inspect)
+		. += get_fullness_examine()
 
 	if(Adjacent(user))
 		if(O)

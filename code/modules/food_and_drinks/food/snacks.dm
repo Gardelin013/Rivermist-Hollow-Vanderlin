@@ -465,7 +465,9 @@ All foods are distributed among various categories. Use common sense.
 				faretype += 1
 
 	if(eater == user)
-		switch(eater.nutrition)
+		if(eater.refuses_swallow(reagents, user))
+			return ITEM_INTERACT_BLOCKING
+		switch(eater.get_projected_nutrition())
 			if(NUTRITION_LEVEL_FAT to INFINITY)
 				user.visible_message("<span class='notice'>[user] forces [eater.p_them()]self to eat \the [src].</span>", "<span class='notice'>I force myself to eat \the [src].</span>")
 			if(NUTRITION_LEVEL_STARVING to NUTRITION_LEVEL_FAT)
@@ -478,10 +480,9 @@ All foods are distributed among various categories. Use common sense.
 			to_chat(user, "<span class='warning'>[eater] doesn't seem to have a mouth!</span>")
 			return ITEM_INTERACT_BLOCKING
 
-		if(eater.nutrition in NUTRITION_LEVEL_FAT to INFINITY)
-			eater.visible_message("<span class='warning'>[user] cannot force any more of [src] down [eater]'s throat!</span>", \
-								"<span class='warning'>[user] cannot force any more of [src] down your throat!</span>")
-			return ITEM_INTERACT_BLOCKING
+		if(eater.get_projected_nutrition() >= NUTRITION_LEVEL_FAT)
+			eater.visible_message("<span class='danger'>[user] tries to force [src] down [eater]'s throat!</span>", \
+								"<span class='danger'>[user] tries to force [src] down my throat!</span>")
 		else
 			eater.visible_message("<span class='danger'>[user] tries to feed [eater] [src].</span>", \
 								"<span class='danger'>[user] tries to feed me [src].</span>")

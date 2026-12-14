@@ -16,10 +16,14 @@
 	update_light_stress(parent)
 
 /datum/component/darkling/proc/update_light_stress(mob/living/carbon/darkling)
-	if(darkling.eyesclosed || darkling.is_blind())
+	var/eyes_shut = darkling.eyesclosed || darkling.is_blind()
+	if(eyes_shut || wears_light_shield(darkling))
 		current_light_stress = max(current_light_stress - 2, 0)
 		if(darkling.IsSleeping())
 			current_light_stress = max(current_light_stress - 6, 0)
+		// Shielded open eyes still enjoy the dark; shut eyes do not.
+		if(!eyes_shut)
+			update_darkness_buff(darkling)
 		return
 	var/incoming = get_light_stress_value(darkling)
 	if(incoming < 0)
@@ -27,11 +31,10 @@
 	current_light_stress = clamp(current_light_stress + incoming, 0, max_light_stress)
 	apply_stress_effects(darkling)
 
-/datum/component/darkling/proc/apply_stress_effects(mob/living/carbon/darkling)
+/// Grants the darkness buff while stress is 0 on a dark turf.
+/datum/component/darkling/proc/update_darkness_buff(mob/living/carbon/darkling)
 	var/turf/T = get_turf(parent)
 	var/light = T ? T.get_lumcount() : 0
-
-	// Darkness buff
 	if(current_light_stress == 0 && light <= 0.1)
 		darkling.remove_status_effect(/datum/status_effect/debuff/darkling_glare)
 		if(!msg_dark_warn)
@@ -41,6 +44,9 @@
 		darkling.apply_status_effect(/datum/status_effect/darkling_darkly)
 	else
 		msg_dark_warn = 0
+
+/datum/component/darkling/proc/apply_stress_effects(mob/living/carbon/darkling)
+	update_darkness_buff(darkling)
 
 	// Light debuff
 	if(current_light_stress >= 10 && current_light_stress < 30)
@@ -73,8 +79,25 @@
 		return 1
 	return 0
 
+/// TRUE if the mask or head slot holds eyewear that blocks light stress.
+/datum/component/darkling/proc/wears_light_shield(mob/living/carbon/darkling)
+	var/obj/item/clothing/mask = darkling.wear_mask
+	if(istype(mask) && mask.shields_eyes_from_light())
+		return TRUE
+	var/obj/item/clothing/hat = darkling.head
+	if(istype(hat) && hat.shields_eyes_from_light())
+		return TRUE
+	return FALSE
+
 /datum/component/darkling/Destroy()
 	REMOVE_TRAIT(parent, TRAIT_DARKLING, TRAIT_GENERIC)
 	UnregisterSignal(parent, COMSIG_LIVING_HEALTH_UPDATE)
 	STOP_PROCESSING(SSobj, src)
 	. = ..()
+
+/// Set TRUE on eyewear that shields a darkling's eyes from light while worn on the mask or head.
+/obj/item/clothing/var/blocks_light_stress = FALSE
+
+/// TRUE while this worn item shields the eyes from light; override for lenses that can be moved aside.
+/obj/item/clothing/proc/shields_eyes_from_light()
+	return blocks_light_stress

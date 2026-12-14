@@ -26,15 +26,37 @@
 	var/disgust_metabolism = 1
 	var/metabolism_efficiency = 0.1 // the lowest we should go is 0.05
 
+	/// Nutrition and hydration still waiting here to be digested.
+	var/pending_food = 0
+	var/pending_drink = 0
+	/// World time of the last swallow and the eater's fullness just before it.
+	var/swallow_time = -1
+	var/food_before_swallow = 0
+	var/drink_before_swallow = 0
+	/// Stuffed or Waterlogged flags already given for the current swallow.
+	var/swallow_effects = NONE
+	/// World time this stomach was last emptied by overfill vomiting.
+	var/vomited_at = -1
+
 /obj/item/organ/stomach/Initialize()
 	. = ..()
 	create_reagents(1000)
+
+/obj/item/organ/stomach/on_reagent_change(changetype)
+	. = ..()
+	var/old_food = pending_food
+	var/old_drink = pending_drink
+	pending_food = reagents.get_food_value()
+	pending_drink = reagents.get_drink_value()
+	if(changetype == ADD_REAGENT && owner && (pending_food > old_food || pending_drink > old_drink))
+		handle_swallow(pending_food - old_food, pending_drink - old_drink)
 
 /obj/item/organ/stomach/Remove(mob/living/carbon/M, special = 0)
 	var/mob/living/carbon/human/H = owner
 	if(istype(H))
 		H.clear_alert("disgust")
 		H.set_disgust_stress(null)
+		H.clear_alert("full")
 	..()
 
 /obj/item/organ/stomach/fly

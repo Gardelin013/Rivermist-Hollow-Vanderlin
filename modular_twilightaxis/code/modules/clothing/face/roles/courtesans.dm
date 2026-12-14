@@ -9,5 +9,6 @@
 	body_parts_covered = EYES
 	sewrepair = TRUE
 	tint = 2
+	blocks_light_stress = TRUE
 	salvage_amount = 1
 	salvage_result = /obj/item/natural/hide/cured

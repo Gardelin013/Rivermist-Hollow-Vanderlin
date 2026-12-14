@@ -4,8 +4,8 @@
 	stress_change = -6
 
 /datum/stress_event/wellfed
-	desc = "<span class='nicegreen'>I'm stuffed!</span>\n"
-	stress_change = 8
+	desc = span_nicegreen("I am well fed.")
+	stress_change = -1
 
 /datum/stress_event/fed
 	desc = "<span class='nicegreen'>I have recently had some food.</span>\n"

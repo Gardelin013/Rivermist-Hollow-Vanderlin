@@ -322,6 +322,12 @@
 			if(iscarbon(src))
 				var/mob/living/carbon/C = src
 				if(C.mouth)
+					// A bite already held on this target chews into it, as the mouth icon does.
+					var/obj/item/grabbing/bite/held_bite = C.mouth
+					if(istype(held_bite) && held_bite.grabbed == A)
+						if(held_bite.valid_check())
+							held_bite.bitelimb(C)
+						return
 					to_chat(src, span_warning("My mouth has something in it."))
 					return
 			changeNext_move(mmb_intent.clickcd)
