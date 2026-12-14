@@ -191,19 +191,12 @@
 /datum/species/gnome/deep/on_species_gain(mob/living/carbon/C, datum/species/old_species)
 	. = ..()
 
-	spawn(5)
-		if(!C || QDELETED(C))
-			return
-
-		if(!C.GetComponent(/datum/component/darkling))
-			C.AddComponent(/datum/component/darkling)
+	give_darkling(C)
 
 /datum/species/gnome/deep/on_species_loss(mob/living/carbon/human/C)
 	. = ..()
 
-	var/datum/component/darkling/D = C.GetComponent(/datum/component/darkling)
-	if(D)
-		qdel(D)
+	remove_darkling(C)
 
 /datum/attribute_holder/sheet/job/species/gnomed/inherent
 	clamped_adjustment = list(

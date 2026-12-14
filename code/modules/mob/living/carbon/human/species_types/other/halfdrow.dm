@@ -210,22 +210,12 @@
 	. = ..()
 
 	addtimer(CALLBACK(src, PROC_REF(species_stat_pick), C, "Half-Drow Versatility", "Choose an attribute to gain +1:", 1, FALSE), 100)
-	addtimer(CALLBACK(src, PROC_REF(give_darkling), C), 50)
-
-
-/datum/species/proc/give_darkling(mob/living/carbon/human/C)
-	if(!C || QDELETED(C))
-		return
-
-	if(!C.GetComponent(/datum/component/darkling))
-		C.AddComponent(/datum/component/darkling)
+	give_darkling(C)
 
 /datum/species/human/halfdrow/on_species_loss(mob/living/carbon/human/C)
 	. = ..()
 
-	var/datum/component/darkling/D = C.GetComponent(/datum/component/darkling)
-	if(D)
-		qdel(D)
+	remove_darkling(C)
 
 /datum/attribute_holder/sheet/job/species/halfdrow/inherent
 	clamped_adjustment = list(

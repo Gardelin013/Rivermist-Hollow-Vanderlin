@@ -215,14 +215,12 @@
 /datum/species/elf/dark/on_species_gain(mob/living/carbon/C, datum/species/old_species)
 	. = ..()
 
-	addtimer(CALLBACK(src, PROC_REF(give_darkling), C), 50)
+	give_darkling(C)
 
 /datum/species/elf/dark/on_species_loss(mob/living/carbon/human/C)
 	. = ..()
 
-	var/datum/component/darkling/D = C.GetComponent(/datum/component/darkling)
-	if(D)
-		qdel(D)
+	remove_darkling(C)
 
 /datum/attribute_holder/sheet/job/species/dark/inherent
 	clamped_adjustment = list(

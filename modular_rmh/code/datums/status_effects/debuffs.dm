@@ -626,10 +626,11 @@
 	alert_type = /atom/movable/screen/alert/status_effect/darkling_glare
 	effectedstats = list(STATKEY_PER = -1)
 	duration = 10 SECONDS
+	status_type = STATUS_EFFECT_REFRESH
 
 /atom/movable/screen/alert/status_effect/darkling_glare
 	name = "Sunlight Sensitivity"
-	desc = "It's too bright for my kind!"
+	desc = "The sun is too bright for my kind!"
 	icon = 'modular_rmh/icons/mob/screen_alert.dmi'
 	icon_state = "blackeye"
 
