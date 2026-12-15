@@ -7,6 +7,7 @@
 	icon_state = "cplume"
 	item_state = "cplume"
 	slot_flags = ITEM_SLOT_HEAD
+	worn_offsets = list("x" = 0, "y" = 7)
 	color = null
 	misc_flags = CRAFTING_TEST_EXCLUDE
 
@@ -19,6 +20,7 @@
 	icon_state = "pplume"
 	item_state = "pplume"
 	slot_flags = ITEM_SLOT_HEAD
+	worn_offsets = list("x" = 0, "y" = 5)
 	color = null
 	detail_tag = "_detail"
 	detail_color = CLOTHING_WHITE
@@ -34,6 +36,7 @@
 	icon_state = "greatplume"
 	item_state = "greatplume"
 	slot_flags = ITEM_SLOT_HEAD
+	worn_offsets = list("x" = 0, "y" = 2)
 	color = null
 	misc_flags = CRAFTING_TEST_EXCLUDE
 

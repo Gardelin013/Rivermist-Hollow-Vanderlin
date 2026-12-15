@@ -19,6 +19,8 @@ GLOBAL_LIST_INIT(ported_color_map, COLOR_MAP)
 	/// block2add while toggled open.
 	var/adj_open_fov
 	var/adj_sound
+	/// Extra worn-sprite shift, list("x" = N, "y" = N). Lets helmet decorations sit on top of a 32x32 helmet.
+	var/list/worn_offsets
 
 /obj/item/clothing/proc/get_altdetail_tag()
 	return altdetail_tag
@@ -150,13 +152,15 @@ GLOBAL_LIST_INIT(ported_color_map, COLOR_MAP)
 	var/cosmetic_hidden = FALSE
 
 // ---------------------------------------------------------------------------
-// Cosmetic layering: drag a piece onto a worn hat or armour to wear it over it.
-// No storage component is involved, so bags and storage checks are unaffected.
+// Cosmetic layering: drag a piece onto a worn hat, helmet or armour to wear it over it.
+// Works on every hat and armour, not only ported ones, so plumes and helm crests fit
+// any helmet. No storage component is involved, so bags and storage checks are unaffected.
 // ---------------------------------------------------------------------------
 
 /// Slots a piece must fit to be layered over this one.
 /obj/item/clothing/proc/cosmetic_slots()
-	if(!ported_clothing)
+	// pieces live in contents; a storage component would list them as stored items
+	if(GetComponent(/datum/component/storage))
 		return NONE
 	if(istype(src, /obj/item/clothing/head))
 		return ITEM_SLOT_HEAD|ITEM_SLOT_MASK
@@ -186,7 +190,7 @@ GLOBAL_LIST_INIT(ported_color_map, COLOR_MAP)
 	return TRUE
 
 /obj/item/clothing/MouseDrop_T(atom/dropping, mob/user)
-	if(!ported_clothing || !isliving(user) || loc != user || !istype(dropping, /obj/item/clothing))
+	if(!isliving(user) || loc != user || !istype(dropping, /obj/item/clothing) || !cosmetic_slots())
 		return ..()
 	var/obj/item/clothing/piece = dropping
 	if(!user.is_holding(piece) || !can_layer_cosmetic(piece, user))
@@ -245,7 +249,7 @@ GLOBAL_LIST_INIT(ported_color_map, COLOR_MAP)
 	return TRUE
 
 /obj/item/clothing/AltRightClick(mob/user, list/modifiers)
-	if(ported_clothing && manage_cosmetic_pieces(user))
+	if(manage_cosmetic_pieces(user))
 		return TRUE
 	return ..()
 
@@ -262,19 +266,35 @@ GLOBAL_LIST_INIT(ported_color_map, COLOR_MAP)
 
 /obj/item/clothing/build_worn_icon(age = AGE_ADULT, default_layer = 0, default_icon_file = null, isinhands = FALSE, femaleuniform = NO_FEMALE_UNIFORM, override_state = null, coom = FALSE, customi = null, sleeveindex, breast_size = 0, icon/clip_mask = null)
 	var/mutable_appearance/standing = ..()
-	if(isinhands || !standing || !LAZYLEN(cosmetic_pieces))
+	if(isinhands || !standing)
+		return standing
+	if(worn_offsets)
+		standing.pixel_x += worn_offsets["x"]
+		standing.pixel_y += worn_offsets["y"]
+	if(!LAZYLEN(cosmetic_pieces))
 		return standing
 	for(var/obj/item/clothing/piece as anything in cosmetic_pieces)
 		if(piece.cosmetic_hidden)
 			continue
-		var/mutable_appearance/layered = piece.build_worn_icon(age, default_layer, piece.mob_overlay_icon, FALSE, femaleuniform, null, coom, customi, sleeveindex, breast_size, clip_mask)
+		var/mutable_appearance/layered = piece.build_worn_icon(age, default_layer, piece.cosmetic_fallback_icon(default_icon_file), FALSE, femaleuniform, null, coom, customi, sleeveindex, breast_size, clip_mask)
 		if(!layered)
 			continue
 		layered.appearance_flags |= RESET_COLOR
+		// a piece with a lower worn layer (masks, hoods) would otherwise vanish under the helmet
+		if(layered.layer < standing.layer)
+			layered.layer = standing.layer
 		layered.pixel_x -= standing.pixel_x
 		layered.pixel_y -= standing.pixel_y
 		standing.overlays += layered
 	return standing
+
+/// Worn-sprite sheet a layered piece without its own mob_overlay_icon is drawn from, matching its own slot.
+/obj/item/clothing/proc/cosmetic_fallback_icon(default_icon_file)
+	if(istype(src, /obj/item/clothing/head))
+		return 'icons/roguetown/clothing/onmob/head.dmi'
+	if(istype(src, /obj/item/clothing/face))
+		return 'icons/roguetown/clothing/onmob/masks.dmi'
+	return default_icon_file
 
 #undef PORTED_COSMETIC_CAPACITY
 
@@ -412,6 +432,8 @@ GLOBAL_LIST_INIT(ported_color_map, COLOR_MAP)
 
 /obj/item/clothing/get_mechanics_examine(mob/user)
 	. = ..()
+	if(cosmetic_slots())
+		. += span_info("Drag a light piece of clothing from your hand onto [src] while wearing it to layer it over as a decoration. Alt+RMB lets you show, hide or take off those pieces.")
 	if(!ported_clothing)
 		return
 	if(hoodtype)
@@ -420,8 +442,6 @@ GLOBAL_LIST_INIT(ported_color_map, COLOR_MAP)
 		. += span_info("Right-click it while worn to adjust how it is worn - raise a visor, loosen a coif, open a robe.")
 	if(!nodismemsleeves && salvage_result && (r_sleeve_status != SLEEVE_NOMOD || l_sleeve_status != SLEEVE_NOMOD))
 		. += span_info("Middle-click it while targeting a sleeve or leg to tear that part off for a scrap of material; Alt+middle-click rolls it up or down. Tearing success scales with Strength.")
-	if(cosmetic_slots())
-		. += span_info("Drag a light piece of clothing from your hand onto [src] while wearing it to layer it over as a decoration. Alt+RMB lets you show, hide or take off those pieces.")
 	if(dyeable || sewrepair)
 		. += span_info("It can be dyed in a dye bin[get_detail_tag() ? ", accents included" : ""].")
 	if(hint_decorate)

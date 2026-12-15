@@ -2021,8 +2021,7 @@
 
 /datum/repeatable_crafting_recipe/sewing/ported/grenzelhelm_off
 	name = "take hat off steel sallet"
-	output = /obj/item/clothing/head/grenzelhofthat
-	output_amount = 2
+	output = list(/obj/item/clothing/head/grenzelhofthat, /obj/item/clothing/head/helmet/sallet)
 	requirements = list(/obj/item/clothing/head/helmet/sallet/grenzelhoft = 1)
 	attacked_atom = /obj/item/clothing/head/helmet/sallet/grenzelhoft
 	category = "Hat"
@@ -2038,8 +2037,7 @@
 
 /datum/repeatable_crafting_recipe/sewing/ported/grenzelklapper_off
 	name = "take hat off Sembian bascinet"
-	output = /obj/item/clothing/head/grenzelhofthat
-	output_amount = 2
+	output = list(/obj/item/clothing/head/grenzelhofthat, /obj/item/clothing/head/helmet/bascinet/etruscan)
 	requirements = list(/obj/item/clothing/head/helmet/bascinet/etruscan/grenzelhoft = 1)
 	attacked_atom = /obj/item/clothing/head/helmet/bascinet/etruscan/grenzelhoft
 	category = "Hat"
@@ -2055,8 +2053,7 @@
 
 /datum/repeatable_crafting_recipe/sewing/ported/grenzelsalletvis_off
 	name = "take hat off visored sallet"
-	output = /obj/item/clothing/head/grenzelhofthat
-	output_amount = 2
+	output = list(/obj/item/clothing/head/grenzelhofthat, /obj/item/clothing/head/helmet/visored/sallet)
 	requirements = list(/obj/item/clothing/head/helmet/sallet/visored/grenzelhoft = 1)
 	attacked_atom = /obj/item/clothing/head/helmet/sallet/visored/grenzelhoft
 	category = "Hat"

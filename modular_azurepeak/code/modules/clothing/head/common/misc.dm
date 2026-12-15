@@ -33,6 +33,7 @@
 	icon_state = "donor_skull"
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
 	alternate_worn_layer = 8.9
+	worn_offsets = list("x" = 0, "y" = 14)
 	color = null
 	misc_flags = CRAFTING_TEST_EXCLUDE
 

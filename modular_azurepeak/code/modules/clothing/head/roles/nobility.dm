@@ -72,6 +72,7 @@
 	icon_state = "d_stripes"
 	item_state = "d_stripes"
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
+	worn_offsets = list("x" = 0, "y" = 7)
 	color = null
 	misc_flags = CRAFTING_TEST_EXCLUDE
 

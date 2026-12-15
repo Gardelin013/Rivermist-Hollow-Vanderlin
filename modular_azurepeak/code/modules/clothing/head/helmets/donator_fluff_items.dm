@@ -73,6 +73,7 @@
 	sleeved = null
 	icon_state = "chiv_drowhelm"
 	item_state = "chiv_drowhelm"
+	worn_offsets = list("x" = 0, "y" = 2)
 	adjustable = CAN_CADJUST
 	emote_environment = 3
 	body_parts_covered = HEAD|EARS|HAIR|NOSE|EYES|MOUTH
@@ -379,6 +380,7 @@
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
 	sleeved = null
 	icon_state = "chiv_adeathmask"
+	worn_offsets = list("x" = 0, "y" = 1)
 	adjustable = CAN_CADJUST
 	ported_adjust = TRUE
 	adj_open_coverage = (HEAD|EARS|HAIR|NOSE|EYES)
