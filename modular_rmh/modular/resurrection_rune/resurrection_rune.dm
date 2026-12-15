@@ -1571,6 +1571,10 @@
 
 /obj/structure/resurrection_rune/antag
 	rune_tag = RUNE_LINK_ANTAG
+	icon = 'icons/obj/rune.dmi'
+	icon_state =  "summon"
+	pixel_x = 0
+	pixel_y = 0
 
 /obj/structure/resurrection_rune/werewolf
 	name = "moon rune"
