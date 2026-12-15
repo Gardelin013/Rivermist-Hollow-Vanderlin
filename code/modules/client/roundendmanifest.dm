@@ -11,7 +11,10 @@
 	var/list/rows = list()
 	for(var/mobid in GLOB.actors_list)
 		var/list/actor = GLOB.actors_list[mobid]
-		rows += "<tr><td>[actor["name"]]</td><td>[actor["species"]]</td><td>[actor["title"]]</td><td>[actor_status(actor["ckey"])]</td></tr>"
+		var/occupation = html_encode(actor["title"])
+		if(actor["sub_title"])
+			occupation = "<span class='occupation-name'>[html_encode(actor["sub_title"])]<span class='occupation-hint' tabindex='0'>i<span class='occupation-tooltip'>[html_encode(actor["title"])]</span></span></span>"
+		rows += "<tr><td>[actor["name"]]</td><td>[actor["species"]]</td><td>[occupation]</td><td>[actor_status(actor["ckey"])]</td></tr>"
 
 	var/dat = "<table class='actors'><tr><th>Name</th><th>Race</th><th>Occupation</th><th>Status</th></tr>"
 	dat += length(rows) ? jointext(rows, "") : "<tr><td colspan='4' class='empty'>Nobody yet.</td></tr>"
@@ -23,6 +26,10 @@
 		table.actors th {text-align: left; border-bottom: 2px solid #8b7355; padding: 3px 6px;}
 		table.actors td {border-bottom: 1px solid rgba(139, 115, 85, 0.35); padding: 3px 6px;}
 		table.actors td.empty {text-align: center; font-style: italic;}
+		.occupation-name {position: relative;}
+		.occupation-hint {position: absolute; left: 100%; margin-left: 3px; display: inline-block; width: 12px; height: 12px; border: 1px solid #8b7355; border-radius: 50%; color: #c9ad80; font-size: 10px; font-weight: bold; line-height: 12px; text-align: center; cursor: help;}
+		.occupation-tooltip {display: none; position: absolute; bottom: 100%; left: 50%; z-index: 1; padding: 4px 6px; background: #211a14; border: 1px solid #8b7355; color: #e3d3bb; font-size: 13px; font-weight: normal; line-height: normal; white-space: nowrap; transform: translateX(-50%);}
+		.occupation-hint:hover .occupation-tooltip, .occupation-hint:focus .occupation-tooltip {display: block;}
 		.status-online {color: #6fbf73;}
 		.status-afk {color: #d9b44a;}
 		.status-offline {color: #9a9a9a;}
