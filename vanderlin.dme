@@ -4727,6 +4727,7 @@
 #include "modular_rmh\code\modules\antagonists\bandit\bandit_camp.dm"
 #include "modular_rmh\code\modules\antagonists\bandit\bandit_contracts.dm"
 #include "modular_rmh\code\modules\antagonists\bandit\bandit_job.dm"
+#include "modular_rmh\code\modules\antagonists\bandit\bandit_miracles.dm"
 #include "modular_rmh\code\modules\antagonists\contracts\antag_contract.dm"
 #include "modular_rmh\code\modules\antagonists\contracts\contract_admin.dm"
 #include "modular_rmh\code\modules\antagonists\contracts\contract_antag.dm"

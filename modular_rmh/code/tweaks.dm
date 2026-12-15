@@ -1,18 +1,8 @@
+/*
 #define STEEL_INT 8
 #define IRON_INT 6
 #define LEATHER_INT 3
 #define CLOTH_INT 3
-
-/datum/quirk/positive/goodman
-	name = "Good man"
-	desc = "I try to live by honor and law. I help those in need, respect the authorities, and avoid needless cruelty. \
-	My reputation as a good and honest man precedes me, and people often expect me to act with fairness and restraint. \
-	\nYou are expected to behave as a lawful and decent person. \
-	Criminal behavior, cruelty, and senseless violence go against your character. \
-	Others may seek your help, rely on your judgment, or hold you to higher moral standards. \
-	Play responsibly and stay true to your principles."
-	point_value = 1
-	incompatible_quirks = list(/datum/quirk/negative/wanted)
 
 /obj/item
 	var/integrity_scaled = FALSE
@@ -66,3 +56,4 @@
 #undef IRON_INT
 #undef LEATHER_INT
 #undef CLOTH_INT
+*/

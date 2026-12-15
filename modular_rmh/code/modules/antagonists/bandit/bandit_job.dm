@@ -5,23 +5,23 @@ GLOBAL_LIST_EMPTY(bandit_player_insertions)
 	tutorial = "You belong to a hidden free company operating beyond Rivermist Hollow. Scout the town, trespass, steal valuables and access, and fulfill the contracts shared by every bandit. This is a low-level conflict role: evade, bargain, and escape; never kill for company business."
 	department_flag = VILLAINS
 	faction = FACTION_NEUTRAL
-	total_positions = 3
-	spawn_positions = 3
+	total_positions = 4
+	spawn_positions = 4
 	antag_job = TRUE
 	can_random = FALSE
 	selection_color = JCOLOR_VILLAINS
 	job_flags = (JOB_EQUIP_RANK | JOB_SHOW_IN_CREDITS | JOB_NEW_PLAYER_JOINABLE)
 	allowed_ages = list(AGE_ADULT, AGE_MIDDLEAGED, AGE_OLD, AGE_IMMORTAL)
 	allowed_races = ALL_RACES_LIST
-	outfit = /datum/outfit/antagonist/bandit
 	antag_role = /datum/antagonist/bandit
 	display_order = JDO_BANDIT
 	rune_linked = RUNE_LINK_ANTAG
-	advclass_cat_rolls = list(CAT_BANDIT = 3)
+	advclass_cat_rolls = list(CAT_BANDIT = 4)
 	job_subclasses = list(
 		/datum/job/advclass/bandit/burglar,
 		/datum/job/advclass/bandit/fence,
 		/datum/job/advclass/bandit/highwayman,
+		/datum/job/advclass/bandit/iconoclast,
 	)
 
 /datum/job/bandit/proc/can_take_bandit_job(player_ckey)
@@ -42,7 +42,11 @@ GLOBAL_LIST_EMPTY(bandit_player_insertions)
 	return pick(valid_spawns)
 
 /datum/job/bandit/proc/has_required_landmarks()
+#ifdef LOWMEMORYMODE
+	return get_camp_spawn_point()
+#else
 	return get_camp_spawn_point() && length(GLOB.bandit_player_insertions)
+#endif
 
 /datum/job/bandit/special_job_check(mob/dead/new_player/player)
 	if(!player?.client || !has_required_landmarks())
@@ -67,27 +71,6 @@ GLOBAL_LIST_EMPTY(bandit_player_insertions)
 		log_world("Refusing to latejoin [title]: the map is missing a required player Bandit landmark.")
 		return null
 	return get_camp_spawn_point()
-
-/datum/outfit/antagonist/bandit
-	name = "Bandit"
-	head = null
-	mask = null
-	neck = null
-	cloak = null
-	armor = null
-	shirt = /obj/item/clothing/shirt/undershirt/colored/random
-	wrists = null
-	gloves = null
-	pants = /obj/item/clothing/pants/trou
-	shoes = /obj/item/clothing/shoes/simpleshoes
-	backr = /obj/item/storage/backpack/satchel/cloth
-	backl = null
-	belt = /obj/item/storage/belt/leather
-	beltl = /obj/item/storage/belt/pouch/cloth/coins/poor
-	beltr = null
-	ring = null
-	l_hand = null
-	r_hand = null
 
 /datum/job/advclass/bandit
 	abstract_type = /datum/job/advclass/bandit
@@ -214,3 +197,77 @@ GLOBAL_LIST_EMPTY(bandit_player_insertions)
 		/obj/item/lockpick = 1,
 		/obj/item/rope = 1,
 	)
+
+//iconoclast bandit paladin
+/datum/job/advclass/bandit/iconoclast
+	title = "Bandit Iconoclast"
+	tutorial = "You are the group’s moral compass. Do not let them forget who their patron is, and guide your group along the path of thievery."
+	outfit = /datum/outfit/bandit/iconoclast
+	total_positions = 1
+	attribute_sheet = /datum/attribute_holder/sheet/job/advclass/bandit/iconoclast
+	traits = list(TRAIT_HEAVYARMOR,
+					TRAIT_STEELHEARTED,
+					TRAIT_IGNORESLOWDOWN,
+					TRAIT_NOPAINSTUN,
+					TRAIT_HOLY,
+					TRAIT_STRONG_GRABBER,
+					TRAIT_COMBAT_AWARE,
+					TRAIT_MATTHIOS_EYES,
+					TRAIT_SHOCKIMMUNE,
+	)
+	allowed_patrons = list(/datum/patron/faerun/evil_gods/Mask)
+	spells = list(
+		/datum/action/cooldown/spell/undirected/touch/orison,
+		/datum/action/cooldown/spell/pointed/silence,
+		/datum/action/cooldown/spell/healing,
+		/datum/action/cooldown/spell/mask/amnnite,
+		/datum/action/cooldown/spell/mask/transact,
+		/datum/action/cooldown/spell/mask/barter,
+		/datum/action/cooldown/spell/mask/equalize,
+		/datum/action/cooldown/spell/mask/anastasis,
+		/datum/action/cooldown/spell/mask/churn,
+		/datum/action/cooldown/spell/mask/raze,
+		/datum/action/cooldown/spell/mask/masquerade,
+		/datum/action/cooldown/spell/mending,
+	)
+
+/datum/job/advclass/bandit/iconoclast/pre_outfit_equip(mob/living/carbon/human/spawned, client/player_client)
+	. = ..()
+	spawned.set_patron(/datum/patron/faerun/evil_gods/Mask)
+
+/datum/outfit/bandit/iconoclast
+	name = "Bandit Iconoclast"
+	head = /obj/item/clothing/head/helmet/heavy/matthios
+	mask = /obj/item/clothing/face/facemask/steel
+	neck = /obj/item/clothing/neck/highcollier
+	armor = /obj/item/clothing/armor/plate/full/matthios
+	shirt = /obj/item/clothing/armor/chainmail
+	wrists = /obj/item/clothing/wrists/bracers
+	gloves = /obj/item/clothing/gloves/plate/matthios
+	pants = /obj/item/clothing/pants/platelegs/matthios
+	shoes = /obj/item/clothing/shoes/boots/armor/matthios
+	backr = /obj/item/storage/backpack/satchel
+	belt = /obj/item/storage/belt/leather/steel/adventurers_subclasses
+	beltl = /obj/item/storage/belt/pouch/cloth/coins/mid
+	backpack_contents = list(
+		/obj/item/book/mask_litany = 1,
+	)
+	r_hand = /obj/item/weapon/flail/peasantwarflail/matthios
+
+/datum/attribute_holder/sheet/job/advclass/bandit/iconoclast
+	raw_attribute_list = list(
+		/datum/attribute/skill/combat/axesmaces = 30,
+		/datum/attribute/skill/combat/whipsflails = 45,
+		/datum/attribute/skill/combat/wrestling = 50,
+		/datum/attribute/skill/combat/unarmed = 40,
+		/datum/attribute/skill/misc/climbing = 30,
+		/datum/attribute/skill/misc/athletics = 30,
+		/datum/attribute/skill/misc/reading = 30,
+		/datum/attribute/skill/magic/holy = 40,
+		/datum/attribute/skill/craft/cooking = 10,
+		/datum/attribute/skill/labor/mathematics = 30
+	)
+
+/datum/outfit/bandit/iconoclast/pre_equip(mob/living/carbon/human/equipped_human, visuals_only)
+	. = ..()
+	equipped_human.mana_pool?.set_intrinsic_recharge(MANA_ALL_LEYLINES)
