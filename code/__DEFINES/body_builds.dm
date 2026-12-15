@@ -133,7 +133,7 @@
 	OFFSET_FACEMASK = list(0,0),\
 	OFFSET_HEAD = list(0,0),\
 	OFFSET_FACE = list(0,0),\
-	OFFSET_BELT = list(0,1),\
+	OFFSET_BELT = list(0,0),\
 	OFFSET_BACK = list(0,0),\
 	OFFSET_NECK = list(0,0),\
 	OFFSET_MOUTH = list(0,0),\
