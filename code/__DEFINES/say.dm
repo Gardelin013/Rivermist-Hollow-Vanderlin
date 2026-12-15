@@ -114,3 +114,7 @@
 // USE ABOVE INSTEAD?
 #define EMOTE_VISIBLE 1
 #define EMOTE_AUDIBLE 2
+
+/// Message mod set on the starred copy of a whisper heard from beyond whisper range.
+#define MODE_OVERHEARD "overheard"
+

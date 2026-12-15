@@ -1,6 +1,3 @@
-/// Message mod set on the starred copy of a whisper heard from beyond whisper range.
-#define MODE_OVERHEARD "overheard"
-
 /mob/living/proc/Ellipsis(original_msg, chance = 50, keep_words)
 	if(chance <= 0)
 		return "..."

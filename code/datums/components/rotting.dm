@@ -208,4 +208,7 @@
 		return FALSE
 	visible_message(span_notice("The rot leaves [src]'s body!"), span_green("I feel the rot leave my body!"))
 	return TRUE
+
+#undef STATMOD_CORPSE_ROT
+#undef CORPSE_ROT_SKIN_TONE
 //RMH EDITED END
