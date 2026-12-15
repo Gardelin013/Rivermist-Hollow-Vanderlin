@@ -146,6 +146,10 @@ SUBSYSTEM_DEF(role_class_handler)
 
 	SSjob.EquipRank(H, picked_class, H.client, reset_job_stats = picked_class.should_reset_stats)
 
+	var/list/actor = GLOB.actors_list[H.mobid]
+	if(actor)
+		actor["sub_title"] = picked_class.title
+
 	apply_loadouts(H, H.client)
 	//SSquirks.AssignQuirks(H, H.client, TRUE)
 

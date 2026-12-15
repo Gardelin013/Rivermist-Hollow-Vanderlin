@@ -262,6 +262,14 @@
 	zone = BODY_ZONE_PRECISE_L_EYE
 	side = LEFT_SIDE
 
+/obj/item/organ/eyes/night_vision/gnoll
+	name = "gnoll eye"
+	desc = ""
+
+/obj/item/organ/eyes/night_vision/gnoll/left
+	zone = BODY_ZONE_PRECISE_L_EYE
+	side = LEFT_SIDE
+
 /obj/item/organ/eyes/night_vision/nightmare
 	name = "burning red eye"
 	desc = ""

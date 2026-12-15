@@ -14,6 +14,22 @@
 	fire = 0
 	acid = 0
 
+/datum/armor/skin/gnoll
+	blunt = DR_MEDIUM
+	slash = DBLOCK_MEDIUM
+	stab = DBLOCK_HEAVY
+	piercing = DBLOCK_MEDIUM
+	fire = DR_LIGHT
+	acid = DR_LIGHT
+
+/datum/armor/skin/werewolf
+	blunt = DR_MEDIUM
+	slash = DBLOCK_HEAVY
+	stab = DBLOCK_HEAVY
+	piercing = DBLOCK_HEAVY
+	fire = DR_LIGHT
+	acid = DR_LIGHT
+
 /datum/armor/skin/easttats/undershirt
 	blunt = DR_MEDIUM
 	slash = DBLOCK_MEDIUM

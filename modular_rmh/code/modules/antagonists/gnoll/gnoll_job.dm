@@ -71,7 +71,7 @@
 	exp_types_granted = list(EXP_TYPE_ANTAG)
 	outfit = /datum/outfit/gnoll
 	var/pelt_overlay
-	var/pelt_integrity = 300
+	var/pelt_integrity = 1800
 
 /datum/job/advclass/gnoll/after_spawn(mob/living/carbon/human/spawned, client/player_client)
 	. = ..()
@@ -122,7 +122,7 @@
 	tutorial = "The pack's steadfast defender. Hold the wilderness, protect the rites and escort companions and recovering quarry."
 	total_positions = 2
 	pelt_overlay = "knight"
-	pelt_integrity = 450
+	pelt_integrity = 1800
 	outfit = /datum/outfit/gnoll/knight
 	attribute_sheet = /datum/attribute_holder/sheet/job/advclass/gnoll/knight
 
@@ -160,7 +160,7 @@
 	tutorial = "Gorellik's oathkeeper. Tend the living hunt, restore defeated quarry with Lesser Miracle and protect the pack's rites."
 	total_positions = 1
 	pelt_overlay = "templar"
-	pelt_integrity = 375
+	pelt_integrity = 1800
 	attribute_sheet = /datum/attribute_holder/sheet/job/advclass/gnoll/templar
 
 /datum/attribute_holder/sheet/job/advclass/gnoll/templar
@@ -193,7 +193,7 @@
 	tutorial = "Keeper of renewal. Lesser Miracle and Miracle wake the defeated through prepared recovery; Bear Their Burden treats ordinary defeat trauma at a real cost to you. Use silver at a solace shrine for Convalescence."
 	total_positions = 1
 	pelt_overlay = "shaman"
-	pelt_integrity = 250
+	pelt_integrity = 1800
 	outfit = /datum/outfit/gnoll/shaman
 	attribute_sheet = /datum/attribute_holder/sheet/job/advclass/gnoll/shaman
 

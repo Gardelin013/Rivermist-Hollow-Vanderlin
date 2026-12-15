@@ -206,6 +206,7 @@ GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/e
 	var/sleevetype = null
 	var/nodismemsleeves = FALSE
 	var/inhand_mod = FALSE
+	var/hide_inhand_icon = FALSE
 	var/r_sleeve_status = SLEEVE_NOMOD //SLEEVE_TORN or SLEEVE_ROLLED
 	var/l_sleeve_status = SLEEVE_NOMOD
 	var/r_sleeve_zone = BODY_ZONE_R_ARM

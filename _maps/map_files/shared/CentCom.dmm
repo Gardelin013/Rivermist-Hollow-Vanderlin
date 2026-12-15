@@ -400,6 +400,7 @@
 /turf/open/floor/ruinedwood/spiral,
 /area/indoors)
 "bp" = (
+/obj/structure/resurrection_rune/antag,
 /turf/open/floor/hay,
 /area/indoors/cave/rmh_cave/gnolls)
 "bq" = (

@@ -115,6 +115,9 @@
 							observers = null
 							break
 
+		if(I.hide_inhand_icon)
+			continue
+
 		var/mutable_appearance/inhand_overlay
 		var/mutable_appearance/behindhand_overlay
 		var/list/hand_offset = species?.get_held_item_offset(src, get_held_index_of_item(I)) || LAZYACCESS(offsets, OFFSET_HANDS)

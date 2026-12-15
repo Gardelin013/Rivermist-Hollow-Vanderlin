@@ -13,6 +13,7 @@
 	if(parrying_penalty_timer)
 		deltimer(parrying_penalty_timer)
 	parrying_penalty_timer = null
+	to_chat(src, span_info("My hands have rested, so I can parry with full might again."))
 
 /mob/living/proc/get_parrying_score(skill_used = /datum/attribute/skill/combat/unarmed, modifier = 0)
 	var/stun_penalty = 0
