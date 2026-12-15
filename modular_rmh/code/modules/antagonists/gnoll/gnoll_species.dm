@@ -2,7 +2,7 @@
 	race = /datum/species/gnoll_champion
 	age = AGE_ADULT
 	skip_initial_outfit = TRUE
-	footstep_type = FOOTSTEP_MOB_HEAVY
+	footstep_type = FOOTSTEP_MOB_BEAST
 	base_pixel_x = -8
 	base_pixel_y = -4
 	pixel_x = -8
@@ -31,7 +31,7 @@
 	changesource_flags = WABBAJACK
 	possible_ages = list(AGE_ADULT, AGE_MIDDLEAGED, AGE_OLD)
 	species_traits = list(NO_UNDERWEAR, NO_ORGAN_FEATURES, NO_BODYPART_FEATURES, NOEYESPRITES)
-	inherent_traits = list(TRAIT_LONGSTRIDER, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_HARDDISMEMBER, TRAIT_STEELHEARTED, TRAIT_STRONGBITE)
+	inherent_traits = list(TRAIT_LONGSTRIDER, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_HARDDISMEMBER, TRAIT_STEELHEARTED, TRAIT_STRONGBITE, TRAIT_ORGAN_EATER, TRAIT_RESISTCOLD)
 	inherent_biotypes = MOB_HUMANOID | MOB_BEAST
 	no_equip = list(ITEM_SLOT_SHIRT, ITEM_SLOT_HEAD, ITEM_SLOT_MASK, ITEM_SLOT_ARMOR, ITEM_SLOT_GLOVES, ITEM_SLOT_SHOES, ITEM_SLOT_PANTS, ITEM_SLOT_CLOAK)
 	statsheet_male = /datum/attribute_holder/sheet/job/species/gnoll_champion
@@ -42,6 +42,20 @@
 	soundpack_m = /datum/voicepack/gnoll_champion
 	soundpack_f = /datum/voicepack/gnoll_champion
 	enflamed_icon = "widefire"
+	organs = list(
+		ORGAN_SLOT_BRAIN = /obj/item/organ/brain,
+		ORGAN_SLOT_SPLEEN = /obj/item/organ/spleen,
+		ORGAN_SLOT_HEART = /obj/item/organ/heart,
+		ORGAN_SLOT_LUNGS = /obj/item/organ/lungs,
+		ORGAN_SLOT_EYES = /obj/item/organ/eyes/night_vision/gnoll,
+		ORGAN_SLOT_EARS = /obj/item/organ/ears,
+		ORGAN_SLOT_TONGUE = /obj/item/organ/tongue,
+		ORGAN_SLOT_LIVER = /obj/item/organ/liver,
+		ORGAN_SLOT_STOMACH = /obj/item/organ/stomach,
+		ORGAN_SLOT_GUTS = /obj/item/organ/guts,
+		ORGAN_SLOT_PUBIC = /obj/item/organ/genitals/pubes,
+		ORGAN_SLOT_ANUS = /obj/item/organ/genitals/filling_organ/anus,
+	)
 	var/pelt = "darkpelt"
 	var/previous_pixel_x
 	var/previous_pixel_y
@@ -66,8 +80,6 @@
 
 /datum/species/gnoll_champion/New()
 	. = ..()
-	organs = organs.Copy()
-	organs[ORGAN_SLOT_EYES] = /obj/item/organ/eyes/night_vision/werewolf
 	var/static/list/paw_offsets = list(
 		"[SOUTH]" = list(list(9, 6), list(8, 5)),
 		"[NORTH]" = list(list(8, 5), list(9, 6)),
@@ -117,6 +129,7 @@
 	previous_pixel_y = body.base_pixel_y
 	previous_rotation = body.rotate_on_lying
 	. = ..()
+	regenerate_organs(body, old_species) // Выдаём глаза
 	body.grant_language(/datum/language/common)
 	body.grant_language(/datum/language/beast)
 	if(ishuman(body))
@@ -134,12 +147,12 @@
 			upright_transform.Turn(-champion.lying_prev)
 			champion.transform = upright_transform
 		champion.rotate_on_lying = FALSE
-		if(champion.footstep_type != FOOTSTEP_MOB_HEAVY)
+		if(champion.footstep_type != FOOTSTEP_MOB_BEAST)
 			if(!(champion.status_flags & BUILDING_ORGANS))
-				champion.RemoveElement(/datum/element/footstep, champion.footstep_type, 1, -6)
-			champion.footstep_type = FOOTSTEP_MOB_HEAVY
+				champion.RemoveElement(/datum/element/footstep, champion.footstep_type, 0.5, -6)
+			champion.footstep_type = FOOTSTEP_MOB_BEAST
 			if(!(champion.status_flags & BUILDING_ORGANS))
-				champion.AddElement(/datum/element/footstep, champion.footstep_type, 1, -6)
+				champion.AddElement(/datum/element/footstep, champion.footstep_type, 0.5, -6)
 		RegisterSignal(champion, COMSIG_LIVING_APPLY_OVERLAY, PROC_REF(on_overlay_applied))
 		RegisterSignal(champion, COMSIG_LIVING_POST_UPDATE_TRANSFORM, PROC_REF(on_transform_updated))
 		RegisterSignal(champion, COMSIG_MOB_SAY, PROC_REF(handle_speech))
@@ -165,9 +178,9 @@
 			humanoid_transform.Turn(champion.lying_prev)
 			champion.transform = humanoid_transform
 		if(champion.footstep_type != previous_footstep)
-			champion.RemoveElement(/datum/element/footstep, champion.footstep_type, 1, -6)
+			champion.RemoveElement(/datum/element/footstep, champion.footstep_type, 0.5, -6)
 			champion.footstep_type = previous_footstep
-			champion.AddElement(/datum/element/footstep, champion.footstep_type, 1, -6)
+			champion.AddElement(/datum/element/footstep, champion.footstep_type, 0.5, -6)
 		champion.icon = initial(champion.icon)
 		champion.icon_state = initial(champion.icon_state)
 	return ..()
@@ -206,10 +219,12 @@
 	mob_overlay_icon = 'modular_rmh/icons/mob/monster/gnoll.dmi'
 	slot_flags = null
 	body_parts_covered = FULL_BODY
-	armor_type = /datum/armor/leather
-	max_integrity = 300
+	armor_type = /datum/armor/skin/gnoll
+	max_integrity = 300 // По факту не используется. Берёт значение из подклассов гноллов
 	repair_time = 30 SECONDS
 	item_flags = DROPDEL
+	blocksound = SOFTHIT
+	blade_dulling = DULLING_BASHCHOP
 
 /obj/item/clothing/armor/regenerating/skin/gnoll/Destroy()
 	var/mob/living/carbon/human/champion = loc
