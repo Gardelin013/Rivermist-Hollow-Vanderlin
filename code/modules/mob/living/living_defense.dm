@@ -117,7 +117,7 @@
 			to_chat(src, "<span class='danger'>[penetrated_text || "My armor was penetrated!"]</span>")
 			balloon_alert_to_viewers("<font color='#d07171'>armor pierced</font>", balloon_flag = DISABLE_BALLOON_COMBAT, y_offset = -8)
 		else if(blocked > 0)
-			if(armor_penetration)
+			if(damage - blocked >= 5)
 				to_chat(src, "<span class='warning'>[soften_text || "My armor softens the blow!"]</span>")
 				balloon_alert_to_viewers("<font color='#d4d36c'>armor softened</font>", balloon_flag = DISABLE_BALLOON_COMBAT, y_offset = -8)
 			else
