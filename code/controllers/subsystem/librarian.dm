@@ -56,7 +56,7 @@ SUBSYSTEM_DEF(librarian)
 		return contents
 	return list()
 
-/datum/controller/subsystem/librarian/proc/playerbook2file(input, book_title = "Unknown", author = "Unknown", author_ckey = "Unknown", icon = "basic_book", category = "Myths & Tales")
+/datum/controller/subsystem/librarian/proc/playerbook2file(input, book_title = "Unknown", author = "Unknown", author_ckey = "Unknown", icon = "basic_book", category = "Myths & Tales", list/page_list, kind = "book") //RMH EDITED - page_list, kind
 	var/encoded_title = url_encode(book_title)
 	if(encoded_title == LIBRARY_JSON)
 		message_admins(span_boldred("[ADMIN_PP(usr.client.key)] has attempted to overwrite data/player_generated_books/[LIBRARY_JSON].json, the master list of books. This is an exploit and attempt to grief."))
@@ -70,6 +70,12 @@ SUBSYSTEM_DEF(librarian)
 		return "This book is incorrectly formatted!"
 
 	var/list/contents = list("book_title" = "[book_title]", "author" = "[author]", "author_ckey" = "[author_ckey]", "icon" = "[icon]",  "text" = "[input]", "category" = category)
+	//RMH EDITED - format 2: the pages as written, one per sheet, and the kind (book or scroll); "text" stays for readers of the old format
+	var/list/archived_pages = rmh_archive_pages(page_list)
+	if(archived_pages)
+		contents["format"] = 2
+		contents["kind"] = kind == "scroll" ? "scroll" : "book"
+		contents["pages"] = archived_pages
 	//url_encode should escape all the characters that do not belong in a file name. If not, god help us
 	text2file(json_encode(contents), "data/player_generated_books/[encoded_title].json")
 
@@ -161,6 +167,8 @@ SUBSYSTEM_DEF(librarian)
 		if(!islist(book_info) || !book_info["book_title"])
 			continue
 		if(categories && !(book_info["category"] in categories))
+			continue
+		if(rmh_entry_kind(book_info) != "book") //RMH EDITED - scrolls are not shelved as books
 			continue
 		titles += filename
 	return titles

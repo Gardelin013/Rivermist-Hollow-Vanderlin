@@ -53,16 +53,10 @@
 		return
 	. = ..()
 
-/obj/item/paper/scroll/show_paper_hud(mob/user)
+/obj/item/paper/scroll/show_paper_hud(mob/user, atom/reach_anchor) //RMH EDITED - reach_anchor
 	if(old_render)
-		user << browse_rsc('html/book.png')
-		var/dat = {"<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">
-		<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><style type=\"text/css\">
-		body { background-image:url('book.png');background-repeat: repeat; }</style></head><body scroll=yes>"}
-		dat += "[info]<br>"
-		dat += "<a href='byond://?src=[REF(src)];close=1' style='position:absolute;right:50px'>Close</a>"
-		dat += "</body></html>"
-		user << browse(dat, "window=reading;size=460x460;can_close=0;can_minimize=0;can_maximize=0;can_resize=0")
+		rmh_open_reader(user, reach_anchor) //RMH EDITED - page reader of fixed page size, always centred (modular_rmh/modular/books)
+		return
 	else
 		user.hud_used.reads.icon_state = "scroll"
 		user.hud_used.reads.show()

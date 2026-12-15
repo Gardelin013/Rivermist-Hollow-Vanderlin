@@ -1,0 +1,363 @@
+// RMH: book pages, the sheet writer and the book reader.
+// Page typography is fixed: the writer measures with these exact rules.
+
+.RmhPage {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  padding: 20px 22px;
+  color: #2b1d12;
+  // The border takes no visible room but is part of the measured box.
+  border: 1px solid transparent;
+
+  // The parchment: a picture from read.dmi drawn at the exact page size
+  // (book_assets.dm; BookPage sets --rmh-page-image), behind the text.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    background: var(--rmh-page-image) 0 0 / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+
+  &--scroll {
+    padding: 26px 34px;
+  }
+
+  // Writer only: the page holds more than it can take.
+  &--overflow {
+    outline: 2px solid #a8433a;
+  }
+
+  // A page lying on the drawn book of a spread: the parchment is the book's.
+  &--onSpread::before {
+    display: none;
+  }
+}
+
+.RmhPage__body {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Pterra', Georgia, serif;
+  text-align: left;
+
+  .RmhPage--scrolling & {
+    overflow-y: auto;
+  }
+}
+
+.RmhPage__text {
+  // Contains child margins, so the measured height is the real one.
+  display: flow-root;
+  overflow-wrap: anywhere;
+  word-break: normal;
+
+  // Only faces shipped with the game are drawn, so every reader lays a page out
+  // as the writer measured it: old pen faces fall back to the page's own, and
+  // the faces of pen markup -~key~text~- (book_fonts.dm) are listed here.
+  * { font-family: inherit !important; }
+  .rmh-font-book { font-family: 'Pterra', Georgia, serif !important; }
+  .rmh-font-gothic { font-family: 'ALOT Gutenberg B', 'Pterra', serif !important; }
+  .rmh-font-fraktur { font-family: 'Deutsch Gothic', 'Pterra', serif !important; }
+  .rmh-font-script { font-family: 'Marck Script', 'Pterra', serif !important; }
+  .rmh-font-brush { font-family: 'Comforter Brush', 'Pterra', serif !important; }
+  .rmh-font-elder { font-family: 'Kamelia', 'Pterra', serif !important; }
+  .rmh-font-rough { font-family: 'VizaviTYGRA', 'Pterra', serif !important; }
+  // A signature drawn by the pen; pen markup has no face key for it. The
+  // tight leading keeps the heavy face inside the page's own line.
+  .rmh-signature {
+    font-family: 'Kautiva Cyrillic', 'Pterra', serif !important;
+    font-size: 1em;
+    line-height: 1;
+  }
+  .rmh-align-center { text-align: center; }
+  .rmh-align-right { text-align: right; }
+  .rmh-align-justify { text-align: justify; }
+  font[size='1'] { font-size: 0.8em; }
+  font[size='4'] { font-size: 1.25em; }
+
+  h2, h3, h4, h5 {
+    margin: 0.2em 0 0.3em;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  h2 { font-size: 1.45em; }
+  h3 { font-size: 1.25em; }
+  h4 { font-size: 1.1em; }
+  h5 { font-size: 1em; }
+  ul, ol { margin: 0.2em 0; padding-left: 1.4em; }
+  li { margin: 0; }
+  // A list item going on from the previous page (paginate.ts).
+  .rmh-continued { list-style-type: none; }
+  // The pen parser's rule; page HTML carries no style of its own.
+  hr {
+    margin: 0.5em 0;
+    border: 1px solid #666;
+  }
+  p { margin: 0; }
+  center { display: block; text-align: center; }
+  .paper_field { display: inline; }
+}
+
+.RmhPage__draft {
+  background: rgba(201, 167, 100, 0.35);
+  border-radius: 2px;
+}
+
+.RmhPage__limit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed rgba(168, 67, 58, 0.7);
+  pointer-events: none;
+}
+
+// The sheet writer window.
+.RmhWriter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  height: 100%;
+  padding: 1rem;
+  color: #dccfb4;
+  font: 1rem/1.4 Georgia, serif;
+  background: #0c0907;
+
+  .Button { font-family: inherit; }
+
+  &__input {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    align-items: center;
+  }
+
+  &__label { color: #8f8069; margin-right: 0.2rem; }
+
+  &__ink {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-right: 0.35em;
+    border-radius: 50%;
+    vertical-align: -0.05em;
+  }
+
+  &__textarea {
+    flex: 1;
+    min-height: 12rem;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.6rem;
+    resize: none;
+    color: #dccfb4;
+    font: 1rem/1.5 'Courier New', Courier, monospace;
+    background: #100c08;
+    border: 1px solid #5a4528;
+    outline: none;
+
+    &:focus { border-color: #c9a764; }
+  }
+
+  &__meter {
+    position: relative;
+    height: 0.45rem;
+    background: #18120d;
+    border: 1px solid #3b2f1f;
+  }
+
+  &__meterFill {
+    height: 100%;
+    background: #5f8c52;
+    transition: width 0.15s;
+
+    &--warn { background: #c9a764; }
+    &--full { background: #a8433a; }
+  }
+
+  &__status { color: #8f8069; font-size: 0.9rem; }
+
+  &__warning {
+    padding: 0.5rem 0.7rem;
+    color: #f0d6cf;
+    background: #3a1814;
+    border: 1px solid #a8433a;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  &__preview {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 0.3rem;
+  }
+
+  &__previewTitle { color: #8f8069; font-size: 0.9rem; }
+
+  select {
+    color: #dccfb4;
+    background: #100c08;
+    border: 1px solid #5a4528;
+    font-family: inherit;
+  }
+}
+
+// The page reader: one sheet, one scroll, or the spread of a book.
+.RmhBook {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 100%;
+  padding: 0.8rem 1rem;
+  color: #dccfb4;
+  font: 1rem/1.4 Georgia, serif;
+  background: #0c0907;
+
+  .Button { font-family: inherit; }
+
+  &__spread {
+    position: relative;
+    flex: none;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+  }
+
+  &__page {
+    position: absolute;
+  }
+
+  &__pageFooters {
+    position: relative;
+    flex: none;
+    height: 1.8rem;
+  }
+
+  &__pageFooter {
+    position: absolute;
+    top: 0;
+  }
+
+  &__pageFooter,
+  &__footer {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    justify-content: center;
+    min-height: 1.6rem;
+    color: #8f8069;
+  }
+
+  &__nav {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__number { min-width: 9rem; text-align: center; }
+
+  &__contents {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow-y: auto;
+    padding: 1rem 1.4rem;
+    background: rgba(12, 9, 7, 0.96);
+    border: 1px solid #5a4528;
+  }
+
+  &__contentsTitle {
+    margin-bottom: 0.6rem;
+    color: #e8d7ad;
+    font-size: 1.1rem;
+    text-align: center;
+  }
+
+  &__entry {
+    display: flex;
+    gap: 0.8rem;
+    width: 100%;
+    padding: 0.3rem 0.5rem;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    background: none;
+    border: none;
+    border-bottom: 1px solid #241b12;
+    cursor: pointer;
+
+    &:hover { background: #1d150e; }
+    &--current { color: #e8c97a; }
+  }
+
+  &__entryNumber { min-width: 2rem; color: #8f8069; text-align: right; }
+  &__entryLabel { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+
+// The title page of a book or a manuscript.
+.RmhBook__titlePage {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Pterra', Georgia, serif;
+  text-align: center;
+}
+
+.RmhBook__bookTitle {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.RmhBook__bookAuthor { font-size: 1.1rem; font-style: italic; }
+
+.RmhBook__bookCategory {
+  color: #6b4a2a;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.RmhBook__wait {
+  padding: 4rem 0;
+  color: #8f8069;
+  text-align: center;
+}
+
+.RmhBook__goto {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.8rem;
+
+  input {
+    width: 4.5rem;
+    margin-left: 0.3rem;
+    color: #dccfb4;
+    font: inherit;
+    background: #100c08;
+    border: 1px solid #5a4528;
+  }
+}

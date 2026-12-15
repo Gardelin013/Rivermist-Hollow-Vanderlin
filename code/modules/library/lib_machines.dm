@@ -40,32 +40,8 @@
 		upload_painting(user, M)
 		return
 
-	if(istype(O, /obj/item/manuscript))
-		var/obj/item/manuscript/M = O
-		if(!M.written)
-			to_chat(user, span_notice("This manuscript has yet to be authored and titled. You'll need to do so before uploading it."))
-			return
-		// Prompt the user to upload the manuscript
-		var/choice = input(user, "Do you want to add the manuscript to the archive?") in list("Yes", "No")
-		if(choice == "Yes")
-			upload_manuscript(user, M)
-			// // Optionally delete the manuscript after uploading
-			// qdel(M)
-			to_chat(user, span_notice("The manuscript has been uploaded."))
-		else
-			to_chat(user, span_notice("You decide not to upload the manuscript."))
-		return
-	if(istype(O, /obj/item/book/playerbook)) //yeah it's a little silly, but whatever, we're magic
-		var/obj/item/book/playerbook/B = O
-		// Prompt the user to upload the book
-		var/choice = input(user, "Do you want to add the book to the archive?") in list("Yes", "No")
-		if(choice == "Yes")
-			upload_book(user, B)
-			// // Optionally delete the book after uploading
-			// qdel(B)
-			to_chat(user, span_notice("The book has been uploaded."))
-		else
-			to_chat(user, span_notice("You decide not to upload the book."))
+	//RMH EDITED - manuscripts, player books and titled scrolls go to the public archive or a private entry (modular_rmh/modular/books/archive.dm)
+	if(rmh_offer_upload(user, O))
 		return
 	// THIS IS FOR LOADING BLANK PAPER AS MATERIAL
 	if((O.type == /obj/item/paper) && !has_paper)
@@ -122,7 +98,7 @@
 	if(!has_paper)
 		to_chat(user, span_warning("[src] requires a blank piece of paper to print."))
 		return
-	var/choice = input(user, "Choose an option for \the [src]") as null|anything in list("Print The Book", "Print a Tome of Justice", "Print from the Archive", "Profession Manuel")
+	var/choice = input(user, "Choose an option for \the [src]") as null|anything in list("Print The Book", "Print a Tome of Justice", "Print from the Archive", "My private entries", "Profession Manuel") //RMH EDITED - private entries
 	switch(choice)
 		if ("Print The Book")
 			start_printing(user, "bibble")
@@ -130,6 +106,8 @@
 			start_printing(user, "justice")
 		if ("Print from the Archive")
 			choose_search_parameters(user)
+		if("My private entries") //RMH EDITED
+			rmh_show_private(user)
 		if("Profession Manuel")
 			if(!length(manuel_name_to_path))
 				for(var/obj/item/recipe_book/book as anything in subtypesof(/obj/item/recipe_book))
@@ -161,6 +139,8 @@
 		print_justice(user)
 	else if(print_type == "archive")
 		print_manuscript(user, id)
+	else if(print_type == "rmh_private") //RMH EDITED - private entries
+		rmh_print_private(user, id)
 	else if (ispath(print_type))
 		var/obj/item/recipe_book/path = print_type
 		var/obj/item/recipe_book/book = new path()
@@ -170,17 +150,8 @@
 	// Printing is done
 	record_round_statistic(STATS_BOOKS_PRINTED)
 	printing = FALSE
-	src.icon_state = "Ppress_Done"
+	src.icon_state = output_item ? "Ppress_Done" : (has_paper ? "Ppress_Prepared" : "Ppress_Clean") //RMH EDITED - nothing to retrieve when an entry is gone
 	cooldown = world.time + PRINTER_COOLDOWN
-
-/obj/machinery/printingpress/proc/upload_manuscript(mob/user, obj/item/manuscript/M)
-	SSlibrarian.playerbook2file(M.compiled_pages, M.name, M.author, M.ckey, M.select_icon, M.category)
-	SSlibrarian.update_books()
-
-/obj/machinery/printingpress/proc/upload_book(mob/user, obj/item/book/playerbook/B)
-	var/result = SSlibrarian.playerbook2file(B.plaintext, B.player_book_title, B.player_book_author, B.player_book_author_ckey, B.player_book_icon, B.category)
-	to_chat(user, span_info(result))
-	SSlibrarian.update_books()
 
 /obj/machinery/printingpress/proc/upload_painting(mob/user, obj/item/canvas/M)
 	var/result = M.upload_painting(user)
@@ -280,12 +251,15 @@
 	visible_message("<span class='notice'>[src] hums as it produces [B.name].</span>")
 
 /obj/machinery/printingpress/proc/print_manuscript(mob/user, id)
-	output_item = new /obj/item/book/playerbook(src, null, null, null, id)
+	rmh_print_public(user, id) //RMH EDITED - a book, or a scroll for a scroll entry
 
 /obj/machinery/printingpress/proc/choose_search_parameters(mob/user)
 	var/search_title = input(user, "Enter the title (optional):") as text|null
 	var/search_author = input(user, "Enter the author (optional):") as text|null
-	var/search_category = input(user, "Select a category (optional):") in list("Any", "Myths & Tales", "Legends & Accounts", "Thesis", "Erotica") // Removed "Apocrypha & Grimoires"
+	//RMH EDITED START - the categories manuscripts are signed with
+	var/list/search_categories = list("Any") + GLOB.rmh_book_categories - "Apocrypha & Grimoires"
+	var/search_category = input(user, "Select a category (optional):") in search_categories
+	//RMH EDITED END
 	// Pass the selected parameters to search_manuscripts
 	search_manuscripts(user, search_title, search_author, search_category)
 
@@ -300,15 +274,15 @@
 			book_data_to_filename[json_encode(book_data)] = filename
 
 	var/dat = "<h3>Manuscript Search Results:</h3><br>"
-	dat += "<table><tr><th>Title</th><th>Author</th><th>Category</th><th>Print</th></tr>"
+	dat += "<table><tr><th>Title</th><th>Author</th><th>Category</th><th>Kind</th><th>Print</th></tr>" //RMH EDITED - books and scrolls in one list
 
 	for(var/list/book in matching_books)
 		var/filename = book_data_to_filename[json_encode(book)]
 		if(filename)
-			dat += "<tr><td>[book["book_title"]]</td><td>[book["author"]]</td><td>[book["category"]]</td><td><a href='byond://?src=[REF(src)];print=1;filename=[url_encode(filename)]'>Print</a></td></tr>"
+			dat += "<tr><td>[html_encode(book["book_title"])]</td><td>[html_encode(book["author"])]</td><td>[html_encode(book["category"])]</td><td>[rmh_entry_kind(book)]</td><td><a href='byond://?src=[REF(src)];print=1;filename=[url_encode(filename)]'>Print</a></td></tr>" //RMH EDITED - kind, encoded text
 
 	if(!length(matching_books))
-		dat += "<tr><td colspan='4'>No results found.</td></tr>"
+		dat += "<tr><td colspan='5'>No results found.</td></tr>" //RMH EDITED
 
 	dat += "</table>"
 	var/datum/browser/popup = new(user, "printing press", "Which book to print?", 460, 500)

@@ -69,3 +69,41 @@
   font-family: 'Xaphan';
   src: url('Xaphan.ttf') format('truetype');
 }
+
+/* RMH EDITED START - faces of book pages (modular_rmh/modular/books/book_fonts.dm) */
+@font-face {
+  font-family: 'ALOT Gutenberg B';
+  src: url('ALOT%20Gutenberg%20B%20Normal.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Deutsch Gothic';
+  src: url('Deutsch%20Gothic.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Marck Script';
+  src: url('MarkScript-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Comforter Brush';
+  src: url('Comforter%20Brush.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'Kamelia';
+  src: url('Kamelia.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'VizaviTYGRA';
+  src: url('VizaviTYGRA.ttf') format('truetype');
+}
+
+/* Signatures only (.rmh-signature); no pen markup face uses it. */
+@font-face {
+  font-family: 'Kautiva Cyrillic';
+  src: url('Kautiva%20Cyrillic%20Black.ttf') format('truetype');
+}
+/* RMH EDITED END */

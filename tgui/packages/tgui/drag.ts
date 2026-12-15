@@ -173,6 +173,10 @@ type RecallOptions = Partial<{
   size: Point;
   /** Reopen at the size the user last gave the window instead of the default size. */
   rememberSize: boolean;
+  /** RMH: open at the centre of the screen, not where the window was left. */
+  centered: boolean;
+  /** RMH: stay where the window is now; only the size changes. */
+  keepPosition: boolean;
   locked: BooleanLike;
   scale: BooleanLike;
 }>;
@@ -186,7 +190,9 @@ export async function recallWindowGeometry(
     logger.log('recalled geometry:', geometry);
   }
   // options.pos is assumed to already be in display-pixels
-  let pos = geometry?.pos || options.pos;
+  let pos = options.keepPosition
+    ? getWindowPosition()
+    : (!options.centered && geometry?.pos) || options.pos;
   const storedSize: Point | undefined =
     (options.rememberSize && geometry?.size) || undefined;
   let size = storedSize || options.size;

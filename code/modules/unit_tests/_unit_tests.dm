@@ -146,6 +146,7 @@
 #include "required_map_items.dm"
 #include "resist.dm"
 #include "rmh_law_documents.dm"
+#include "rmh_paper_writer.dm"
 #include "rogue_inhands.dm"
 #include "roguetown_clothing.dm"
 #include "rune_insurance.dm"

@@ -259,6 +259,13 @@ GLOBAL_LIST_EMPTY(respawncounts)
 			return
 		show_book_content(title)
 
+	//RMH EDITED - private archive entries (modular_rmh/modular/books/archive.dm)
+	if(href_list["rmh_private_admin"])
+		if(!holder)
+			return
+		rmh_admin_private_topic(href_list)
+		return
+
 	// Admin PM
 	if(href_list["priv_msg"])
 		cmd_admin_pm(href_list["priv_msg"],null)

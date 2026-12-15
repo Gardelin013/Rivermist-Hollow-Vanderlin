@@ -874,12 +874,13 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 		dat += "<tr><td colspan='4' style='padding: 20px; text-align: center;'>No books found</td></tr>"
 
 	dat += "</table>"
+	dat += rmh_admin_private_table() //RMH EDITED - private entries (modular_rmh/modular/books/archive.dm)
 	var/datum/browser/popup = new(usr, "book_management", "Book Management", 800, 700)
 	popup.set_content(dat)
 	popup.open()
 
-/client/proc/show_book_content(title)
-	var/list/book = SSlibrarian.file2playerbook(title)
+/client/proc/show_book_content(title, list/book) //RMH EDITED - or an entry already loaded
+	book = book || SSlibrarian.file2playerbook(title) //RMH EDITED
 	if(!book || !book["book_title"])
 		to_chat(src, "<span class='warning'>Book not found!</span>")
 		return
