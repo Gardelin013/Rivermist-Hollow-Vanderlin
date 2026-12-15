@@ -137,6 +137,10 @@
 
 	// A yielding or compliant target is eased down and held, never wrestled.
 	if(horny_target_gives_in(target))
+		// Tied to a frame or stocks, the structure holds them where they stand.
+		if(target.buckled)
+			hunter.cmode = FALSE
+			return HORNY_SEIZE_DONE
 		if(target.body_position != LYING_DOWN)
 			target.Knockdown(50)
 			target.felt_visible_message(span_danger("[hunter] eases the [horny_give_in_word(target)] [target] down."))

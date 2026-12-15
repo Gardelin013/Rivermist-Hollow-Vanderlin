@@ -1,5 +1,7 @@
 /// Percent chance per running step that heeled shoes trip their wearer.
-#define HEEL_TRIP_CHANCE 1
+#define HEEL_TRIP_CHANCE 2
+/// Percent chance that heeled shoes make their wearer fall when a jump lands.
+#define HEEL_JUMP_FALL_CHANCE 10
 
 /obj/item/clothing/shoes/heels
 	sewrepair = /datum/attribute/skill/craft/tanning/patching
@@ -43,28 +45,50 @@
 	if(isliving(wearer))
 		wearer.RemoveElement(/datum/element/heeled_gait)
 
-/// Whether this step can trip: heeled shoes on a running wearer who moves on their own feet.
-/obj/item/clothing/shoes/proc/can_heel_trip(mob/living/wearer)
+/// Whether the wearer stands on these heels: worn, heeled, unpractised, upright on the ground.
+/obj/item/clothing/shoes/proc/heels_unsteady(mob/living/wearer)
 	if(!heeled || !isliving(wearer) || wearer.get_item_by_slot(ITEM_SLOT_SHOES) != src)
 		return FALSE
-	if(HAS_TRAIT(wearer, TRAIT_HEEL_WALKER) || wearer.m_intent != MOVE_INTENT_RUN)
+	if(HAS_TRAIT(wearer, TRAIT_HEEL_WALKER))
 		return FALSE
-	if(!isturf(wearer.loc) || wearer.buckled || wearer.pulledby || wearer.throwing)
+	if(!isturf(wearer.loc) || wearer.buckled)
 		return FALSE
 	if(wearer.body_position == LYING_DOWN || (wearer.movement_type & (FLYING|FLOATING|VENTCRAWLING)))
 		return FALSE
-	if(HAS_TRAIT(wearer, TRAIT_IMMOBILIZED))
+	return TRUE
+
+/// Whether this step can trip: heeled shoes on a running wearer who moves on their own feet.
+/obj/item/clothing/shoes/proc/can_heel_trip(mob/living/wearer)
+	if(!heels_unsteady(wearer) || wearer.m_intent != MOVE_INTENT_RUN)
+		return FALSE
+	if(wearer.pulledby || wearer.throwing || HAS_TRAIT(wearer, TRAIT_IMMOBILIZED))
 		return FALSE
 	return TRUE
 
+/// Rolls the percent chance of a trip or fall.
+/obj/item/clothing/shoes/proc/heel_roll(chance)
+	return prob(chance)
+
 /// Rolls a trip for one running step. Returns TRUE if the wearer fell.
 /obj/item/clothing/shoes/proc/roll_heel_trip(mob/living/wearer, chance = HEEL_TRIP_CHANCE)
-	if(!can_heel_trip(wearer) || !prob(chance))
+	if(!can_heel_trip(wearer) || !heel_roll(chance))
 		return FALSE
 	wearer.visible_message(span_warning("[wearer] trips over [wearer.p_their()] heels!"), span_warning("I trip over my heels!"))
+	heel_fall(wearer)
+	return TRUE
+
+/// Rolls a fall as a jump lands. Returns TRUE if the wearer fell.
+/obj/item/clothing/shoes/proc/roll_heel_jump_fall(mob/living/wearer, chance = HEEL_JUMP_FALL_CHANCE)
+	if(!heels_unsteady(wearer) || !heel_roll(chance))
+		return FALSE
+	wearer.visible_message(span_warning("[wearer] lands badly on [wearer.p_their()] heels and falls!"), span_warning("I land badly on my heels and fall!"))
+	heel_fall(wearer)
+	return TRUE
+
+/// Puts the wearer on the ground after a trip or fall.
+/obj/item/clothing/shoes/proc/heel_fall(mob/living/wearer)
 	wearer.Knockdown(1 SECONDS)
 	wearer.Immobilize(2 SECONDS)
-	return TRUE
 
 /// Put on a mob while it wears heeled shoes: lowers Speed and rolls trips on running steps.
 /datum/element/heeled_gait
@@ -103,6 +127,7 @@
 		worn_shoes.roll_heel_trip(source)
 
 #undef HEEL_TRIP_CHANCE
+#undef HEEL_JUMP_FALL_CHANCE
 
 // Recipes
 

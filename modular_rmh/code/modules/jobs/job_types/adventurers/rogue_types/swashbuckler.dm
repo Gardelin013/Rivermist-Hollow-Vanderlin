@@ -22,6 +22,7 @@
 
 /datum/job/advclass/combat/adventurer_rogue/swashbuckler
 	title = "Swashbuckler"
+	voyage_only = TRUE
 	tutorial = "Woe the Bitch Queen! You awake, dazed from a true festivity of revelry and feasting. \
 	The last thing you remember? Your mateys dumping you over the side of the boat as a joke. \
 	Now on some Gods-forsaken rock, Umberlee will present you with booty and fun, no doubt."

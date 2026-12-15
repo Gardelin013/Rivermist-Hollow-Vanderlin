@@ -35,11 +35,7 @@
 
 /datum/job/advclass/pick_everything/after_spawn(mob/living/carbon/human/spawned, client/player_client)
 	. = ..()
-	var/list/possible_classes = list()
-	for(var/datum/job/advclass/CHECKS in SSrole_class_handler.sorted_class_categories[CTAG_ALLCLASS])
-		if(!length(CHECKS.category_tags))
-			continue
-		possible_classes += CHECKS
+	var/list/possible_classes = any_class_triumph_choices()
 
 	var/list/class_titles = list()
 	for(var/datum/job/advclass/C in possible_classes)

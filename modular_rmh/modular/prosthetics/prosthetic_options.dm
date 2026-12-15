@@ -57,6 +57,10 @@ GLOBAL_LIST_INIT(prosthetic_options, build_prosthetic_options())
 /datum/prosthetic_option/proc/get_part_type(slot)
 	return part_types[slot]
 
+/// Description shown on the option's card in the character creator.
+/datum/prosthetic_option/proc/get_creator_desc()
+	return desc
+
 // ---- Limbs ----
 
 /datum/prosthetic_option/limb
@@ -161,6 +165,14 @@ GLOBAL_LIST_INIT(prosthetic_options, build_prosthetic_options())
 	abstract_type = /datum/prosthetic_option/eye
 	kinds = list(PROSTHETIC_KIND_EYE)
 
+/// Says plainly whether the fitted eye sees in the dark: night-vision eyes set their own lighting.
+/datum/prosthetic_option/eye/get_creator_desc()
+	if(missing)
+		return desc
+	var/obj/item/organ/eyes/eye_type = get_part_type(PROSTHETIC_SLOT_L_EYE)
+	var/night_vision = ispath(eye_type, /obj/item/organ/eyes) && !isnull(initial(eye_type.lighting_alpha))
+	return "[desc] Night vision: [night_vision ? "yes" : "no"]."
+
 /datum/prosthetic_option/eye/missing
 	id = "eye_missing"
 	name = "Missing"
@@ -175,7 +187,7 @@ GLOBAL_LIST_INIT(prosthetic_options, build_prosthetic_options())
 	desc = "Looks like your eye. Sees nothing, so you have a blind spot on that side."
 	point_value = 2
 	tint = "#9fc6d6"
-	stats = list("Sight" = 0, "Darkness" = 0)
+	stats = list("Sight" = 0)
 	part_types = list(
 		PROSTHETIC_SLOT_L_EYE = /obj/item/organ/eyes/left/prosthetic/glass,
 		PROSTHETIC_SLOT_R_EYE = /obj/item/organ/eyes/prosthetic/glass,
@@ -186,7 +198,7 @@ GLOBAL_LIST_INIT(prosthetic_options, build_prosthetic_options())
 	name = "Artificer's lens"
 	desc = "Sees like a normal eye."
 	tint = "#b07a3c"
-	stats = list("Sight" = 3, "Darkness" = 2)
+	stats = list("Sight" = 3)
 	part_types = list(
 		PROSTHETIC_SLOT_L_EYE = /obj/item/organ/eyes/left/prosthetic/lens,
 		PROSTHETIC_SLOT_R_EYE = /obj/item/organ/eyes/prosthetic/lens,
@@ -195,10 +207,10 @@ GLOBAL_LIST_INIT(prosthetic_options, build_prosthetic_options())
 /datum/prosthetic_option/eye/gem
 	id = "eye_gem"
 	name = "Gem eye"
-	desc = "Glows in your eye colour. Sees in the dark."
+	desc = "Glows in your eye colour."
 	point_value = -1
 	tint = "#b46bff"
-	stats = list("Sight" = 3, "Darkness" = 4)
+	stats = list("Sight" = 3)
 	part_types = list(
 		PROSTHETIC_SLOT_L_EYE = /obj/item/organ/eyes/night_vision/left/prosthetic/gem,
 		PROSTHETIC_SLOT_R_EYE = /obj/item/organ/eyes/night_vision/prosthetic/gem,

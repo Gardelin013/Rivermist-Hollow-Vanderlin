@@ -44,11 +44,6 @@
 	add_bodystorage(M, null, /datum/component/body_storage/vagina)
 	M.ensure_womb(src)
 
-/obj/item/organ/genitals/filling_organ/vagina/Remove(mob/living/M, special, drop_if_replaced)
-	. = ..()
-	var/datum/component/body_storage/vagina/comp = GetComponent(/datum/component/body_storage/vagina)
-	comp?.RemoveComponent()
-
 /// The gape is part of the render key, so a gaping body caches its own sprite.
 /obj/item/organ/genitals/filling_organ/vagina/get_render_key_state()
 	return "[..()]-[orifice?.gaped ? "gaped" : "tight"]"

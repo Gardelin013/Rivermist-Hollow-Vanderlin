@@ -257,32 +257,32 @@
 /**
  * Convert random parts of a passed in message to stars
  *
- * * n - the string to convert
- * * pr - probability any character gets changed
+ * * n - the string to convert, plain or HTML-encoded
+ * * pr - chance in percent that each letter stays visible
  *
- * This proc is dangerously laggy, avoid it or die
+ * Returns HTML-encoded text with the same number of letters, cut to MAX_BROADCAST_LEN letters.
  */
 /proc/stars(n, pr)
-	n = html_encode(n)
 	if (pr == null)
 		pr = 25
 	if (pr <= 0)
 		return null
-	else
-		if (pr >= 100)
-			return n
-	var/te = n
-	var/t = ""
-	n = length(n)
-
-	for(var/p = 1 to min(n,MAX_BROADCAST_LEN))
-		if ((copytext_char(te, p, p + 1) == " " || prob(pr)))
-			t = text("[][]", t, copytext_char(te, p, p + 1))
-		else
-			t = text("[]*", t)
-	if(n > MAX_BROADCAST_LEN)
-		t += "..." //signals missing text
-	return sanitize(t)
+	// Decode first so entities such as &#39; count as one letter and are encoded once at the end.
+	var/plain = html_decode("[n]")
+	if (pr >= 100)
+		return sanitize(plain)
+	var/list/letters = list()
+	var/text_length = length(plain)
+	var/letter_count = 0
+	var/letter
+	// Byte index steps by each letter's byte length, so multi-byte letters stay whole.
+	for(var/i = 1, i <= text_length, i += length(letter))
+		letter = plain[i]
+		if(++letter_count > MAX_BROADCAST_LEN)
+			letters += "..."
+			break
+		letters += (letter == " " || prob(pr)) ? letter : "*"
+	return sanitize(jointext(letters, ""))
 /**
  * Makes you speak like you're drunk
  */

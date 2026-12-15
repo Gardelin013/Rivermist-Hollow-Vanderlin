@@ -10,12 +10,21 @@
 /obj/structure/door/iron/bars/cell,
 /turf/open/floor/hexstone,
 /area/pocket_dimension/dungeon)
+"d" = (
+/obj/structure/door/iron/bars/cell,
+/obj/effect/mapping_helpers/access/locker,
+/turf/open/floor/hexstone,
+/area/pocket_dimension/dungeon)
 "e" = (
 /mob/living/carbon/human/species/skeleton/npc,
 /turf/open/floor/hexstone,
 /area/pocket_dimension/dungeon)
 "f" = (
 /obj/structure/closet/dirthole,
+/turf/open/floor/hexstone,
+/area/pocket_dimension/dungeon)
+"g" = (
+/obj/effect/landmark/dungeon/cell/captive,
 /turf/open/floor/hexstone,
 /area/pocket_dimension/dungeon)
 "h" = (
@@ -34,6 +43,10 @@
 "l" = (
 /obj/structure/spider/cocoon,
 /mob/living/carbon/human/species/skeleton/npc,
+/turf/open/floor/hexstone,
+/area/pocket_dimension/dungeon)
+"m" = (
+/obj/effect/landmark/dungeon/cell,
 /turf/open/floor/hexstone,
 /area/pocket_dimension/dungeon)
 "n" = (
@@ -156,11 +169,6 @@
 /obj/structure/bed/shit,
 /turf/open/floor/hexstone,
 /area/pocket_dimension/dungeon)
-"Z" = (
-/obj/item/alch/bone,
-/mob/living/carbon/human/species/skeleton/npc,
-/turf/open/floor/hexstone,
-/area/pocket_dimension/dungeon)
 
 (1,1,1) = {"
 a
@@ -187,12 +195,12 @@ T
 p
 p
 R
-p
+g
 N
 a
 i
 z
-c
+d
 p
 v
 B
@@ -227,7 +235,7 @@ C
 X
 a
 u
-p
+m
 a
 W
 p
@@ -258,13 +266,13 @@ G
 T
 p
 p
-c
+d
 w
 e
 a
 x
-p
-R
+m
+d
 p
 p
 W
@@ -277,7 +285,7 @@ U
 p
 p
 a
-p
+m
 e
 a
 f
@@ -332,7 +340,7 @@ p
 p
 c
 p
-Z
+I
 M
 p
 p
@@ -350,10 +358,10 @@ p
 p
 a
 p
-p
+g
 E
 V
-p
+g
 Q
 n
 S

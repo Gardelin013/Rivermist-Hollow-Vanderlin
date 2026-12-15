@@ -133,11 +133,13 @@
 	var/datum/status_effect/labour/labour = owner.has_status_effect(/datum/status_effect/labour)
 	if(!labour)
 		return null
+	var/obj/item/organ/container = labour.container_ref?.resolve()
 	return list(
 		"pushing" = labour.is_pushing(),
 		"contractions" = labour.contractions_done,
 		"needed" = labour.contractions_needed,
 		"births" = labour.births,
+		"organ" = container?.slot,
 	)
 
 // ---- Holes ----

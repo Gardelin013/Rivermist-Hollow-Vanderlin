@@ -28,8 +28,7 @@
 /datum/quirk/negative/bad_sight/resolve_customization(datum/preferences/prefs, value)
 	if(!prefs)
 		return value
-	for(var/slot in 1 to 10)
-		var/datum/loadout_item/item = prefs.vars["loadout[slot]"]
+	for(var/datum/loadout_item/item as anything in prefs.loadout_picks)
 		if(item && is_corrective_eyewear_type(item.item_path))
 			return QUIRK_EYEWEAR_OWN
 	return value

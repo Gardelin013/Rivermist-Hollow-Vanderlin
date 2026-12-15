@@ -87,6 +87,8 @@
 	RegisterSignal(parent, COMSIG_BODYSTORAGE_FIND_ITEM_LAYER, PROC_REF(find_item_layer))
 	RegisterSignal(parent, COMSIG_BODYSTORAGE_SWAP_LAYERS_RAND, PROC_REF(rand_item_layer_swap))
 	RegisterSignal(parent, COMSIG_BODYSTORAGE_TRY_RESIZE, PROC_REF(try_resize_item))
+	RegisterSignal(parent, COMSIG_ORGAN_REMOVED, PROC_REF(on_organ_removed))
+	RegisterSignal(parent, COMSIG_ORGAN_INSERTED, PROC_REF(on_organ_inserted))
 
 /datum/component/body_storage/UnregisterFromParent()
 	. = ..()
@@ -105,6 +107,33 @@
 	UnregisterSignal(parent, COMSIG_BODYSTORAGE_FIND_ITEM_LAYER)
 	UnregisterSignal(parent, COMSIG_BODYSTORAGE_SWAP_LAYERS_RAND)
 	UnregisterSignal(parent, COMSIG_BODYSTORAGE_TRY_RESIZE)
+	UnregisterSignal(parent, list(COMSIG_ORGAN_REMOVED, COMSIG_ORGAN_INSERTED))
+
+/// The organ leaves its body: stored items stay in it, anything hanging off the body falls out.
+/datum/component/body_storage/proc/on_organ_removed(obj/item/organ/source, mob/living/old_owner)
+	SIGNAL_HANDLER
+	var/turf/drop_turf = get_turf(old_owner || owner)
+	for(var/storage_layer in all_layers)
+		var/list/layer_contents = all_layers[storage_layer]
+		for(var/obj/item/stored_item as anything in layer_contents.Copy())
+			if(stored_item.body_storage_destination(organ_storing, owner) == organ_storing)
+				continue
+			remove_from_storage(parent, stored_item, storage_layer)
+			stored_item.fall_out_of_removed_organ(drop_turf)
+	for(var/obj/item/overlaid_item as anything in outer_overlays.Copy())
+		remove_outer_overlay(overlaid_item)
+	owner = null
+
+/// The organ goes into a body, maybe a new one: its stored items come with it.
+/datum/component/body_storage/proc/on_organ_inserted(obj/item/organ/source, mob/living/new_owner)
+	SIGNAL_HANDLER
+	owner = new_owner
+	for(var/storage_layer in all_layers)
+		var/list/layer_contents = all_layers[storage_layer]
+		for(var/obj/item/stored_item as anything in layer_contents)
+			if(stored_item.has_body_storage_overlay && (isnull(stored_item.bstorage_visible_layer) || stored_item.bstorage_visible_layer == storage_layer))
+				apply_outer_overlay(stored_item)
+	notify_storage_changed()
 
 /datum/component/body_storage/Destroy()
 	for(var/obj/item/I as anything in outer_overlays)
@@ -447,7 +476,7 @@
  * @param i_item - Item to get overlay from
 */
 /datum/component/body_storage/proc/apply_outer_overlay(obj/item/i_item)
-	if(!i_item)
+	if(!i_item || !owner)
 		return
 
 	var/icon = i_item.storage_overlay_icon ? i_item.storage_overlay_icon : i_item.mob_overlay_icon
@@ -470,7 +499,7 @@
 	if(!outer_overlays[i_item])
 		return
 	var/mutable_appearance/i_overlay = outer_overlays[i_item]
-	owner.cut_overlay(i_overlay)
+	owner?.cut_overlay(i_overlay)
 	outer_overlays -= i_item
 	qdel(i_overlay)
 
@@ -532,10 +561,16 @@
  * @param hole_type - The hole component type to add
 */
 /obj/item/organ/proc/add_bodystorage(mob/living/the_mob, location = null, hole_type)
+	// A storage kept through removal already took its new owner when the organ went in.
 	if(!GetComponent(hole_type))
 		AddComponent(hole_type, src, location, the_mob)
-		if(the_mob)
-			SEND_SIGNAL(the_mob, COMSIG_LIVING_ORGAN_CHANGED, src, location || slot, TRUE)
+	if(the_mob)
+		SEND_SIGNAL(the_mob, COMSIG_LIVING_ORGAN_CHANGED, src, location || slot, TRUE)
+
+/// Leaves the storage of an organ taken out of its body; things hanging off the body drop to the floor.
+/obj/item/proc/fall_out_of_removed_organ(turf/drop_turf)
+	if(drop_turf)
+		forceMove(drop_turf)
 
 /// TRUE if this organ carries a body-storage "hole" (genitals, guts, etc.). Such organs never take
 /// damage but DO hold items - plugs, oviposition eggs, pregnancy holders - so a heal must not

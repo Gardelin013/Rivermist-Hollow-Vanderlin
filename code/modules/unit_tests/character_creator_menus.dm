@@ -183,9 +183,9 @@
 
 	var/datum/preferences/prefs = allocate(/datum/preferences)
 	QF_ASSERT_EQUAL(singleton.resolve_customization(prefs, /obj/item/clothing/face/spectacles/golden), /obj/item/clothing/face/spectacles/golden, "Without loadout eyewear the choice stays")
-	prefs.loadout1 = new /datum/loadout_item/ragmask
+	prefs.loadout_picks[1] = new /datum/loadout_item/ragmask
 	QF_ASSERT_EQUAL(singleton.resolve_customization(prefs, /obj/item/clothing/face/spectacles/golden), /obj/item/clothing/face/spectacles/golden, "A loadout mask is not eyewear")
-	prefs.loadout2 = new /datum/loadout_item/fancy_spectacles
+	prefs.loadout_picks[2] = new /datum/loadout_item/fancy_spectacles
 	QF_ASSERT_EQUAL(singleton.resolve_customization(prefs, /obj/item/clothing/face/spectacles/golden), QUIRK_EYEWEAR_OWN, "Loadout spectacles replace the quirk's eyewear")
 	prefs.quirks = list(/datum/quirk/negative/bad_sight)
 	prefs.quirk_customizations = list(/datum/quirk/negative/bad_sight = /obj/item/clothing/face/spectacles/golden)

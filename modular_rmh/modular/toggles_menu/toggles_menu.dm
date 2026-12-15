@@ -1,6 +1,8 @@
 #define TOGGLES_MENU_CHARACTER "Current character"
 #define TOGGLES_MENU_EYES_ID "character_eyes_glow"
 #define TOGGLES_MENU_COMPLIANCE_ID "character_compliance"
+#define TOGGLES_MENU_LOBBY_MUSIC_ID "lobby_music"
+#define TOGGLES_MENU_LOBBY_MUSIC_CATEGORY "Audio"
 #define GENITAL_SHOW_HIDDEN "Hidden"
 #define GENITAL_SHOW_UNDER "Show Under clothes"
 #define GENITAL_SHOW_ABOVE "Show Above clothes"
@@ -103,6 +105,13 @@ GLOBAL_LIST_INIT(toggles_menu_categories, list("Interface", "Display", "Audio", 
 					"desc" = pref.toggles_menu_desc,
 					"options" = options,
 				))
+			if(category == TOGGLES_MENU_LOBBY_MUSIC_CATEGORY)
+				insert_entry_by_label(entries, list(
+					"id" = TOGGLES_MENU_LOBBY_MUSIC_ID,
+					"label" = "Lobby music",
+					"enabled" = prefs.preference_has_flag(/datum/preference/bitwise/toggles, SOUND_LOBBY),
+					"desc" = "Play the title music in the lobby.",
+				))
 			if(length(entries) || length(selects))
 				categories += list(list("name" = category, "entries" = entries, "selects" = selects))
 	data["categories"] = categories
@@ -121,6 +130,9 @@ GLOBAL_LIST_INIT(toggles_menu_categories, list("Interface", "Display", "Audio", 
 				return toggle_eyes_glow(ui?.user)
 			if(id == TOGGLES_MENU_COMPLIANCE_ID)
 				return toggle_compliance_row(ui?.user)
+			if(id == TOGGLES_MENU_LOBBY_MUSIC_ID)
+				prefs.toggle_lobby_music(ui?.user)
+				return TRUE
 			var/datum/preference/toggle/pref = get_listed_pref(id)
 			if(!istype(pref))
 				return FALSE
@@ -136,6 +148,15 @@ GLOBAL_LIST_INIT(toggles_menu_categories, list("Interface", "Display", "Audio", 
 			pref.toggles_menu_write(prefs, value)
 			return TRUE
 	return FALSE
+
+/// Adds a row to entries before the first row whose label sorts after it.
+/datum/toggle_options_menu/proc/insert_entry_by_label(list/entries, list/row)
+	var/index = 1
+	for(var/list/entry as anything in entries)
+		if(sorttext(entry["label"], row["label"]) < 0)
+			break
+		index++
+	entries.Insert(index, list(row))
 
 /// The listed preference with this savefile key that the player may change, or null.
 /datum/toggle_options_menu/proc/get_listed_pref(key)
@@ -256,6 +277,8 @@ GLOBAL_LIST_INIT(toggles_menu_categories, list("Interface", "Display", "Audio", 
 #undef TOGGLES_MENU_CHARACTER
 #undef TOGGLES_MENU_EYES_ID
 #undef TOGGLES_MENU_COMPLIANCE_ID
+#undef TOGGLES_MENU_LOBBY_MUSIC_ID
+#undef TOGGLES_MENU_LOBBY_MUSIC_CATEGORY
 #undef GENITAL_SHOW_HIDDEN
 #undef GENITAL_SHOW_UNDER
 #undef GENITAL_SHOW_ABOVE

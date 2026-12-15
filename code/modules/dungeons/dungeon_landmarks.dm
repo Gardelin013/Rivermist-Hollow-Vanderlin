@@ -141,6 +141,14 @@
 /obj/effect/landmark/dungeon/larder
 	name = "dungeon larder marker"
 
+/// Marks a cell: the room floods out from it to walls, doors and bars; scatter and captives skip those tiles.
+/obj/effect/landmark/dungeon/cell
+	name = "dungeon cell marker"
+
+/// Marks a captive cell: a captive spawns here on load; the Captives trait uses free markers first.
+/obj/effect/landmark/dungeon/cell/captive
+	name = "dungeon captive marker"
+
 /obj/effect/landmark/dungeon/gate/treasure
 	name = "dungeon treasure gate marker"
 	path_type = DUNGEON_PATH_TREASURE

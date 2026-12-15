@@ -1159,6 +1159,8 @@ GLOBAL_LIST_EMPTY(kidnap_escape_markers)
 /// Everything that makes a victim claimable EXCEPT proximity/outnumbering, so the AI can spot
 /// a candidate across the room and path toward it. can_kidnap_defeated_prey adds the here-and-now gates.
 /mob/living/proc/is_kidnap_candidate(mob/living/victim, allow_own_reservation = FALSE)
+	if(stat != CONSCIOUS)
+		return FALSE
 	// Frame builders still bind prey on the spot while the lair is out of reach.
 	var/can_build = kidnap_can_build_frames()
 	if(!can_build && !kidnap_has_lair())
@@ -1349,6 +1351,11 @@ GLOBAL_LIST_EMPTY(kidnap_escape_markers)
 		interaction_key = "defeat_kidnap",
 	)
 	if(QDELETED(victim))
+		return FALSE
+	// A captor killed mid-haul simply lets go; no interrupted line from its corpse.
+	if(QDELETED(src) || stat == DEAD)
+		victim.clear_kidnap_reservation(src)
+		to_chat(victim, span_notice("The attempt to drag me away is broken!"))
 		return FALSE
 	if(!haul_completed || !can_continue_kidnap(victim, started_at))
 		victim.clear_kidnap_reservation(src)
@@ -1670,10 +1677,21 @@ GLOBAL_LIST_INIT(npc_distress_thanks, list(
 	npc_in_distress_drop_carried()
 	if(captor_faction)
 		set_faction(captor_faction) // share the captors' faction so they won't attack the new captive
+	reveal_as_captive()
 	visible_message(span_warning("[src]'s eyes go vacant - just another wretch lost to the dark."))
 	var/mob/dead/observer/ghost = ghostize(FALSE)
 	AddComponent(/datum/component/npc_in_distress, decays)
 	return ghost
+
+/// A captive walks and is drawn in full at once, whatever sneaking left on them.
+/mob/living/proc/reveal_as_captive()
+	if(m_intent == MOVE_INTENT_SNEAK)
+		toggle_rogmove_intent(MOVE_INTENT_WALK, TRUE)
+	if(rogue_sneaking)
+		rogue_sneaking = FALSE
+		SEND_SIGNAL(src, COMSIG_MOB_BREAK_SNEAK)
+	if(alpha != initial(alpha))
+		animate(src, alpha = initial(alpha), time = 1)
 
 /// Drops held items and carried containers (back/belt/pouch); leaves worn clothing on.
 /mob/living/carbon/human/proc/npc_in_distress_drop_carried()

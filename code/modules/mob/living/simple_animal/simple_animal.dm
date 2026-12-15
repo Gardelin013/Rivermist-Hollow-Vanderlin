@@ -770,6 +770,8 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 			transform = transform.Turn(180)
 		density = FALSE
 		..()
+		// Redraws the body and its reflections with the dead picture.
+		update_appearance()
 		// SEND_SIGNAL(src, COMSIG_MOB_STATCHANGE, DEAD)
 
 /mob/living/simple_animal/handle_fire()
@@ -814,6 +816,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	density = initial(density)
 	if(is_flying_animal)
 		ADD_TRAIT(src, TRAIT_MOVE_FLYING, ROUNDSTART_TRAIT)
+	update_appearance()
 
 /mob/living/simple_animal/stripPanelUnequip(obj/item/what, mob/who, where, extra_only)
 	if(!can_perform_action(who, NEED_DEXTERITY|FORBID_TELEKINESIS_REACH))

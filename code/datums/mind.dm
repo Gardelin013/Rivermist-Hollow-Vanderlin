@@ -979,17 +979,6 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 						user.mind.special_items -= item
 						var/obj/item/I = new path2item(user.loc)
 
-						// Check if this is a loadout item (no stat modification applied)
-						if(user.client?.prefs)
-							var/list/loadout_slots = list(
-								"loadout1", "loadout2", "loadout3", "loadout4", "loadout5",
-								"loadout6", "loadout7", "loadout8", "loadout9", "loadout10"
-							)
-							for(var/slot in loadout_slots)
-								var/datum/loadout_item/loadout_datum = user.client.prefs.vars[slot]
-								if(loadout_datum && loadout_datum.item_path == path2item)
-									break
-
 						// Apply custom color if set (for clothing and weapons) - BEFORE putting in hands
 						var/dye = user.client?.prefs.resolve_loadout_to_color(path2item)
 						if(dye)

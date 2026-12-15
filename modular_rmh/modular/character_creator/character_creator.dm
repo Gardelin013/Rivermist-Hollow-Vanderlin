@@ -320,7 +320,7 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 		return
 	for(var/category in job.advclass_cat_rolls)
 		for(var/datum/job/advclass/subclass as anything in SSrole_class_handler.sorted_class_categories[category])
-			if(!(subclass in .))
+			if(!(subclass in .) && !subclass.closed_on_this_map())
 				. += subclass
 
 /datum/preferences/proc/character_creator_subclass_catalog()
@@ -572,6 +572,7 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 	.["cc_ooc_media"] = read_preference(/datum/preference/text/ooc_extra_link) || ""
 	.["cc_unsaved"] = character_creator_unsaved
 	.["cc_loadout"] = character_creator_loadout_data()
+	.["cc_loadout_wear_locks"] = character_creator_loadout_wear_locks()
 	.["cc_culinary"] = culinary_creator_data()
 
 /datum/preferences/proc/character_creator_tattoo_count()
@@ -716,10 +717,10 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 			return TRUE
 		if("cc_loadout_equip")
 			var/slot_number = text2num("[params["slot"]]")
-			if(!isnum(slot_number) || slot_number < 1 || slot_number > 10)
+			if(!isnum(slot_number) || slot_number < 1 || slot_number > LOADOUT_SLOT_COUNT)
 				return FALSE
 			var/slot_key = "[slot_number]"
-			var/datum/loadout_item/item = vars["loadout[slot_number]"]
+			var/datum/loadout_item/item = loadout_picks[slot_number]
 			var/slot_id = params["equip"]
 			if(!item)
 				return FALSE
@@ -729,20 +730,29 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 			else
 				if(!character_creator_item_fits(item.item_path, slot_id))
 					return FALSE
+				var/lock_reason = GLOB.character_creator_equip_slots[slot_id] ? character_creator_wear_lock_reason(item.type) : null
+				if(lock_reason)
+					to_chat(user, span_warning("[item.name] cannot be worn by this character ([lock_reason]). It can still go in the bags."))
+					return FALSE
+				if((slot_id in GLOB.character_creator_hip_slots) && !("belt" in character_creator_equip_values()))
+					to_chat(user, span_warning("Put a belt on first: hip items hang from it."))
+					return FALSE
 				// One item per slot: whatever sat there goes back to the list.
 				for(var/other_key in character_creator_equip.Copy())
 					if(character_creator_equip[other_key] == slot_id)
 						character_creator_equip -= other_key
 				character_creator_equip[slot_key] = slot_id
 				LAZYREMOVE(character_creator_bag, slot_key)
+			// Taking the belt off also frees the hip slots.
+			character_creator_validate_loadout_state()
 			update_menu_data(user)
 			return TRUE
 		if("cc_loadout_bag")
 			var/slot_number = text2num("[params["slot"]]")
-			if(!isnum(slot_number) || slot_number < 1 || slot_number > 10)
+			if(!isnum(slot_number) || slot_number < 1 || slot_number > LOADOUT_SLOT_COUNT)
 				return FALSE
 			var/slot_key = "[slot_number]"
-			if(!vars["loadout[slot_number]"] || LAZYACCESS(character_creator_equip, slot_key))
+			if(!loadout_picks[slot_number] || LAZYACCESS(character_creator_equip, slot_key))
 				return FALSE
 			LAZYINITLIST(character_creator_bag)
 			if(slot_key in character_creator_bag)
@@ -774,23 +784,19 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 			return TRUE
 		if("cc_loadout_dye")
 			var/slot_number = text2num("[params["slot"]]")
-			if(!isnum(slot_number) || slot_number < 1 || slot_number > 10 || !vars["loadout[slot_number]"])
+			if(!isnum(slot_number) || slot_number < 1 || slot_number > LOADOUT_SLOT_COUNT || !loadout_picks[slot_number])
 				return FALSE
 			if(params["clear"])
-				vars["loadout_[slot_number]_hex"] = null
+				loadout_hexes[slot_number] = null
 			else
-				var/new_color = tgui_color_picker(user, "Choose a dye for this item.", "Item Color", sanitize_hexcolor(vars["loadout_[slot_number]_hex"], 6, TRUE, "#ffffff"))
+				var/new_color = tgui_color_picker(user, "Choose a dye for this item.", "Item Color", sanitize_hexcolor(loadout_hexes[slot_number], 6, TRUE, "#ffffff"))
 				if(!new_color)
 					return FALSE
-				vars["loadout_[slot_number]_hex"] = sanitize_hexcolor(new_color, include_crunch = 1)
+				loadout_hexes[slot_number] = sanitize_hexcolor(new_color, include_crunch = 1)
 			update_menu_data(user)
 			return TRUE
 		if("cc_loadout_clear_all")
-			for(var/slot in 1 to 10)
-				vars["loadout[slot]"] = null
-				vars["loadout_[slot]_name"] = null
-				vars["loadout_[slot]_desc"] = null
-				vars["loadout_[slot]_hex"] = null
+			clear_loadout()
 			character_creator_equip = list()
 			character_creator_bag = list()
 			update_menu_data(user)
@@ -981,13 +987,13 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 		))
 
 	var/list/loadout = list()
-	for(var/slot in 1 to 10)
-		var/datum/loadout_item/item = vars["loadout[slot]"]
+	for(var/slot in 1 to LOADOUT_SLOT_COUNT)
+		var/datum/loadout_item/item = loadout_picks[slot]
 		loadout += list(list(
 			"type" = item ? "[item.type]" : null,
-			"name" = vars["loadout_[slot]_name"],
-			"desc" = vars["loadout_[slot]_desc"],
-			"hex" = vars["loadout_[slot]_hex"],
+			"name" = loadout_names[slot],
+			"desc" = loadout_descs[slot],
+			"hex" = loadout_hexes[slot],
 		))
 
 	return list(
@@ -1446,17 +1452,20 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 	return (value in options) ? value : null
 
 /datum/preferences/proc/character_creator_import_loadout(mob/user, list/imported)
-	for(var/slot in 1 to 10)
-		vars["loadout[slot]"] = null
-		vars["loadout_[slot]_name"] = null
-		vars["loadout_[slot]_desc"] = null
-		vars["loadout_[slot]_hex"] = null
+	clear_loadout()
 	if(!islist(imported))
 		return
 	var/points_left = get_base_points()
 	var/skipped = 0
 	var/list/taken_types = list()
-	for(var/slot in 1 to min(10, length(imported)))
+	var/over_cap = 0
+	for(var/slot in LOADOUT_SLOT_COUNT + 1 to length(imported))
+		var/list/extra_data = imported[slot]
+		if(islist(extra_data) && extra_data["type"])
+			over_cap++
+	if(over_cap && user)
+		to_chat(user, span_warning("The loadout holds [LOADOUT_SLOT_COUNT] items; [over_cap] more from the file were left out."))
+	for(var/slot in 1 to min(LOADOUT_SLOT_COUNT, length(imported)))
 		var/list/slot_data = imported[slot]
 		if(!islist(slot_data))
 			continue
@@ -1471,13 +1480,13 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 			continue
 		points_left -= item.point_cost
 		taken_types += item_type
-		vars["loadout[slot]"] = item
+		loadout_picks[slot] = item
 		if(istext(slot_data["name"]))
-			vars["loadout_[slot]_name"] = STRIP_HTML_SIMPLE(slot_data["name"], MAX_NAME_LEN)
+			loadout_names[slot] = STRIP_HTML_SIMPLE(slot_data["name"], MAX_NAME_LEN)
 		if(istext(slot_data["desc"]))
-			vars["loadout_[slot]_desc"] = STRIP_HTML_SIMPLE(slot_data["desc"], MAX_MESSAGE_LEN)
+			loadout_descs[slot] = STRIP_HTML_SIMPLE(slot_data["desc"], MAX_MESSAGE_LEN)
 		if(istext(slot_data["hex"]))
-			vars["loadout_[slot]_hex"] = sanitize_hexcolor(slot_data["hex"], 6, TRUE)
+			loadout_hexes[slot] = sanitize_hexcolor(slot_data["hex"], 6, TRUE)
 	if(skipped && user)
 		to_chat(user, span_warning("[skipped] loadout item\s could not be taken: not available for this character or over the point limit."))
 
@@ -1594,10 +1603,16 @@ GLOBAL_LIST_INIT(character_creator_equip_slots, list(
 	var/item_flags = initial(item_path.slot_flags)
 	if(flag & ITEM_SLOT_EXTRA)
 		return (item_flags & flag) == flag
-	// Extra-slot items reuse low bits, so they never count for the regular slots.
+	// Extra slots reuse low bits; only the bits left over are regular slots.
 	if(item_flags & ITEM_SLOT_EXTRA)
-		return FALSE
+		for(var/extra_slot_id in GLOB.character_creator_equip_slots)
+			var/extra_flag = GLOB.character_creator_equip_slots[extra_slot_id]
+			if((extra_flag & ITEM_SLOT_EXTRA) && (item_flags & extra_flag) == extra_flag)
+				item_flags &= ~extra_flag
 	return !!(item_flags & flag)
+
+/// Hip slots hang from a belt, so they take items only when the loadout puts a belt on.
+GLOBAL_LIST_INIT(character_creator_hip_slots, list("beltr", "beltl"))
 
 /datum/preferences/proc/character_creator_loadout_state()
 	return list(
@@ -1616,22 +1631,35 @@ GLOBAL_LIST_INIT(character_creator_equip_slots, list(
 		var/list/used_slots = list()
 		for(var/slot_key in raw_equip)
 			var/slot_number = text2num("[slot_key]")
-			if(!isnum(slot_number) || slot_number < 1 || slot_number > 10)
+			if(!isnum(slot_number) || slot_number < 1 || slot_number > LOADOUT_SLOT_COUNT)
 				continue
-			var/datum/loadout_item/item = vars["loadout[slot_number]"]
+			var/datum/loadout_item/item = loadout_picks[slot_number]
 			var/slot_id = raw_equip[slot_key]
 			if(!item || !istext(slot_id) || (slot_id in used_slots) || !character_creator_item_fits(item.item_path, slot_id))
 				continue
+			// Skipped until the gates exist, so a login never builds them; spawn packs locked items instead.
+			if(GLOB.character_creator_wear_gates_built && GLOB.character_creator_equip_slots[slot_id] && character_creator_wear_lock_reason(item.type))
+				continue
 			used_slots += slot_id
 			character_creator_equip["[slot_key]"] = slot_id
+		if(!("belt" in used_slots))
+			for(var/slot_key in character_creator_equip.Copy())
+				if(character_creator_equip[slot_key] in GLOB.character_creator_hip_slots)
+					character_creator_equip -= slot_key
 	var/list/raw_bag = raw["bag"]
 	if(islist(raw_bag))
 		for(var/slot_key in raw_bag)
 			var/slot_number = text2num("[slot_key]")
-			if(!isnum(slot_number) || slot_number < 1 || slot_number > 10)
+			if(!isnum(slot_number) || slot_number < 1 || slot_number > LOADOUT_SLOT_COUNT)
 				continue
-			if(vars["loadout[slot_number]"] && !character_creator_equip["[slot_key]"])
+			if(loadout_picks[slot_number] && !character_creator_equip["[slot_key]"])
 				character_creator_bag |= "[slot_key]"
+
+/// Equipment slot ids that hold a loadout item.
+/datum/preferences/proc/character_creator_equip_values()
+	. = list()
+	for(var/slot_key in character_creator_equip)
+		. += character_creator_equip[slot_key]
 
 /// Drops equip/bag marks that no longer point at an item (after clears, swaps and preset loads).
 /datum/preferences/proc/character_creator_validate_loadout_state()
@@ -1712,9 +1740,93 @@ GLOBAL_LIST_INIT(character_creator_equip_slots, list(
 		var/list/tag_badges = item.get_weapon_tag_badges()
 		if(length(tag_badges))
 			info["tags"] = tag_badges
+		if(istype(item, /obj/item/clothing))
+			character_creator_record_wear_gate(item)
 	qdel(item)
 	cache[item_path] = info
 	return info
+
+/// Sex, race and age limits of clothing item types that have any: item path -> list("sex", "race", "ages").
+GLOBAL_LIST_EMPTY(character_creator_item_gates)
+/// The same limits keyed by loadout item typepath text; filled once by character_creator_wear_gates().
+GLOBAL_LIST_EMPTY(character_creator_wear_gates)
+GLOBAL_VAR_INIT(character_creator_wear_gates_built, FALSE)
+
+/proc/character_creator_record_wear_gate(obj/item/clothing/clothing_item)
+	var/list/gate = list()
+	if(!(MALE in clothing_item.allowed_sex) || !(FEMALE in clothing_item.allowed_sex))
+		gate["sex"] = islist(clothing_item.allowed_sex) ? clothing_item.allowed_sex.Copy() : list()
+	for(var/species_id in GLOB.roundstart_species)
+		if(!(species_id in clothing_item.allowed_race))
+			gate["race"] = islist(clothing_item.allowed_race) ? clothing_item.allowed_race.Copy() : list()
+			break
+	for(var/age in ALL_AGES_LIST)
+		if(!(age in clothing_item.allowed_ages))
+			gate["ages"] = islist(clothing_item.allowed_ages) ? clothing_item.allowed_ages.Copy() : list()
+			break
+	if(length(gate))
+		GLOB.character_creator_item_gates[clothing_item.type] = gate
+
+/// Loadout items whose clothing only some characters can wear, keyed by loadout typepath text.
+/proc/character_creator_wear_gates()
+	if(GLOB.character_creator_wear_gates_built)
+		return GLOB.character_creator_wear_gates
+	for(var/datum/loadout_item/item as anything in GLOB.loadout_items)
+		if(!ispath(item.item_path, /obj/item/clothing))
+			continue
+		character_creator_item_info(item.item_path)
+		var/list/gate = GLOB.character_creator_item_gates[item.item_path]
+		if(gate)
+			GLOB.character_creator_wear_gates["[item.type]"] = gate
+		CHECK_TICK
+	GLOB.character_creator_wear_gates_built = TRUE
+	return GLOB.character_creator_wear_gates
+
+/// This character's wear lock on an item: list("kind" = women/men/race/no_race/age, "values"), or null.
+/datum/preferences/proc/character_creator_wear_lock(loadout_type)
+	var/list/gates = character_creator_wear_gates()
+	var/list/gate = gates["[loadout_type]"]
+	if(!gate)
+		return null
+	var/list/sexes = gate["sex"]
+	if(sexes && !(read_preference(/datum/preference/choiced/gender) in sexes))
+		return list("kind" = (FEMALE in sexes) ? "women" : "men", "values" = list())
+	var/list/races = gate["race"]
+	if(races && !((pref_species.id_override || pref_species.id) in races))
+		var/list/race_names = list()
+		for(var/species_id in races)
+			var/datum/species/species_type = GLOB.species_list[species_id]
+			if(species_type && (species_id in GLOB.roundstart_species))
+				race_names |= initial(species_type.name)
+		return list("kind" = length(race_names) ? "race" : "no_race", "values" = race_names)
+	var/list/ages = gate["ages"]
+	if(ages && !(read_preference(/datum/preference/choiced/age) in ages))
+		return list("kind" = "age", "values" = ages.Copy())
+	return null
+
+/// The lock as an English chat phrase ("women only"), or null when this character can wear the item.
+/datum/preferences/proc/character_creator_wear_lock_reason(loadout_type)
+	var/list/lock = character_creator_wear_lock(loadout_type)
+	if(!lock)
+		return null
+	switch(lock["kind"])
+		if("women")
+			return "women only"
+		if("men")
+			return "men only"
+		if("race")
+			return "only for [english_list(lock["values"])]"
+		if("age")
+			return "only for ages: [english_list(lock["values"])]"
+	return "not for any playable race"
+
+/// Loadout typepath text -> lock, for every item this character cannot wear. Sent per player.
+/datum/preferences/proc/character_creator_loadout_wear_locks()
+	. = list()
+	for(var/loadout_type in character_creator_wear_gates())
+		var/list/lock = character_creator_wear_lock(loadout_type)
+		if(lock)
+			.[loadout_type] = lock
 
 /// Loadout catalog entries shared by every player. Per-player nobility locks are sent apart.
 GLOBAL_LIST_EMPTY(character_creator_loadout_catalog)
@@ -1813,9 +1925,9 @@ GLOBAL_LIST_EMPTY(character_creator_loadout_catalog)
 		if(islist(preset) && length(preset) && preset["cc_role"] && (preset["cc_role"] in role_titles))
 			source = preset
 			break
-	. = list()
-	var/points_left = get_base_points()
-	for(var/slot in 1 to 10)
+	var/list/entries = list()
+	var/list/costs = list()
+	for(var/slot in 1 to LOADOUT_SLOT_COUNT)
 		var/item_type
 		var/list/entry
 		if(source)
@@ -1830,12 +1942,12 @@ GLOBAL_LIST_EMPTY(character_creator_loadout_catalog)
 				"bag" = ("[slot]" in source_bag),
 			)
 		else
-			var/datum/loadout_item/current = vars["loadout[slot]"]
+			var/datum/loadout_item/current = loadout_picks[slot]
 			item_type = current?.type
 			entry = list(
-				"name" = vars["loadout_[slot]_name"],
-				"desc" = vars["loadout_[slot]_desc"],
-				"hex" = vars["loadout_[slot]_hex"],
+				"name" = loadout_names[slot],
+				"desc" = loadout_descs[slot],
+				"hex" = loadout_hexes[slot],
 				"equip" = LAZYACCESS(character_creator_equip, "[slot]"),
 				"bag" = ("[slot]" in character_creator_bag),
 			)
@@ -1846,11 +1958,33 @@ GLOBAL_LIST_EMPTY(character_creator_loadout_catalog)
 			if(candidate.type == item_type)
 				loadout_datum = candidate
 				break
-		if(!loadout_datum?.item_path || !loadout_datum.nobility_check(character) || loadout_datum.point_cost > points_left)
+		if(!loadout_datum?.item_path || !loadout_datum.nobility_check(character))
 			continue
-		points_left -= loadout_datum.point_cost
 		entry["path"] = loadout_datum.item_path
-		. += list(entry)
+		entry["item_name"] = loadout_datum.name
+		entries += list(entry)
+		costs += loadout_datum.point_cost
+	var/list/dropped_indexes = loadout_slots_over_points(costs, get_base_points())
+	var/list/dropped_names = list()
+	. = list()
+	for(var/index in 1 to length(entries))
+		var/list/entry = entries[index]
+		if(index in dropped_indexes)
+			dropped_names += entry["item_name"]
+		else
+			. += list(entry)
+	announce_loadout_trim(character, dropped_names)
+	// Belts go on before hip items, and shirts and armour before cloaks.
+	var/static/list/worn_first = list("shirt", "armor", "belt")
+	var/list/ordered = list()
+	for(var/slot_id in worn_first)
+		for(var/list/entry as anything in .)
+			if(entry["equip"] == slot_id)
+				ordered += list(entry)
+	for(var/list/entry as anything in .)
+		if(!(entry["equip"] in worn_first))
+			ordered += list(entry)
+	return ordered
 
 /// Puts loadout items where the player placed them. Returns TRUE when it handled the loadout.
 /datum/preferences/proc/character_creator_apply_loadout(mob/living/carbon/human/character)

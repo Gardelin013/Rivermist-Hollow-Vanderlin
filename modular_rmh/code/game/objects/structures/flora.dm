@@ -167,14 +167,12 @@
 	desc = ""
 	icon = 'icons/obj/flora/jungleflora.dmi'
 	icon_state = "grassa"
-
-
-/obj/structure/flora/grass/jungle/Initialize()
-	icon_state = "[icon_state][rand(1, 5)]"
-	. = ..()
+	base_icon_state = "grassa"
+	num_random_icons = 5
 
 /obj/structure/flora/grass/jungle/b
 	icon_state = "grassb"
+	base_icon_state = "grassb"
 
 //Jungle bushes
 

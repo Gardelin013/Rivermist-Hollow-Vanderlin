@@ -32,8 +32,3 @@
 	if(!.)
 		return FALSE
 	add_bodystorage(M, null, /datum/component/body_storage/anus)
-
-/obj/item/organ/genitals/filling_organ/anus/Remove(mob/living/M, special, drop_if_replaced)
-	. = ..()
-	var/datum/component/body_storage/anus/comp = GetComponent(/datum/component/body_storage/anus)
-	comp?.RemoveComponent()

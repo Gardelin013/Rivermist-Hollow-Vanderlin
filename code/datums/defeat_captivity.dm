@@ -738,6 +738,7 @@
 		if(profile?.chains_captives)
 			chained = chain_to_lair_anchor(victim, instance)
 	admitted = TRUE
+	victim.reveal_as_captive()
 	announce_arrival(victim)
 	return TRUE
 

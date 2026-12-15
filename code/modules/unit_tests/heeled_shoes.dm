@@ -59,7 +59,7 @@
 	wearer.equip_to_slot_or_del(plain, ITEM_SLOT_SHOES)
 	TEST_ASSERT_EQUAL(GET_MOB_ATTRIBUTE_VALUE(wearer, STAT_SPEED), base_speed, "Plain shoes lowered Speed")
 
-/// The trip roll fires only on a running heeled wearer without the heel walker trait.
+/// The trip roll fires only on a running heeled wearer without the heel walker trait; the jump fall alike, at any pace.
 /datum/unit_test/heeled_shoes_trip/Run()
 	var/mob/living/carbon/human/runner = make_heeled_wearer(MOVE_INTENT_RUN)
 	var/obj/item/clothing/shoes/heels = runner.get_item_by_slot(ITEM_SLOT_SHOES)
@@ -72,22 +72,28 @@
 	heels = walker.get_item_by_slot(ITEM_SLOT_SHOES)
 	TEST_ASSERT_NOTNULL(heels, "Walker wears no heels")
 	TEST_ASSERT(!heels.roll_heel_trip(walker, 100), "Walking in heels tripped")
+	TEST_ASSERT(!heels.roll_heel_jump_fall(walker, 0), "Jump fall fired at 0% chance")
+	TEST_ASSERT(heels.roll_heel_jump_fall(walker, 100), "A walking jump in heels did not fall at 100% chance")
+	TEST_ASSERT(walker.IsKnockdown(), "Jump fall did not knock the jumper down")
 
 	var/mob/living/carbon/human/practiced = make_heeled_wearer(MOVE_INTENT_RUN)
 	heels = practiced.get_item_by_slot(ITEM_SLOT_SHOES)
 	TEST_ASSERT_NOTNULL(heels, "Practiced runner wears no heels")
 	ADD_TRAIT(practiced, TRAIT_HEEL_WALKER, TRAIT_GENERIC)
 	TEST_ASSERT(!heels.roll_heel_trip(practiced, 100), "Heel walker trait did not stop the trip")
+	TEST_ASSERT(!heels.roll_heel_jump_fall(practiced, 100), "Heel walker trait did not stop the jump fall")
 
 	var/mob/living/carbon/human/plain_runner = allocate(/mob/living/carbon/human)
 	var/obj/item/clothing/shoes/simpleshoes/plain = allocate(/obj/item/clothing/shoes/simpleshoes)
 	plain_runner.equip_to_slot_or_del(plain, ITEM_SLOT_SHOES)
 	plain_runner.m_intent = MOVE_INTENT_RUN
 	TEST_ASSERT(!plain.roll_heel_trip(plain_runner, 100), "Plain shoes tripped a runner")
+	TEST_ASSERT(!plain.roll_heel_jump_fall(plain_runner, 100), "Plain shoes made a jumper fall")
 
 	var/obj/item/clothing/shoes/heels/carried = allocate(/obj/item/clothing/shoes/heels)
 	plain_runner.put_in_hands(carried)
 	TEST_ASSERT(!carried.roll_heel_trip(plain_runner, 100), "Heels held in hand tripped the holder")
+	TEST_ASSERT(!carried.roll_heel_jump_fall(plain_runner, 100), "Heels held in hand made the holder fall")
 
 /datum/unit_test/heeled_shoes_trip/proc/make_heeled_wearer(move_intent)
 	var/mob/living/carbon/human/wearer = allocate(/mob/living/carbon/human)

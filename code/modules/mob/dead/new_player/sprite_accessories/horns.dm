@@ -189,6 +189,8 @@
 	name = "TiebHorns"
 	icon_state = "tiebhorns"
 	specuse = list(SPEC_ID_TIEFLING)
+	// No fixed colour, so new horns start in the skin colour.
+	default_colors = null
 	color_key_defaults = list(KEY_SKIN_COLOR)
 
 /datum/sprite_accessory/horns/tiefling/alt

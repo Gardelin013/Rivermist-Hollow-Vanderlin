@@ -31,6 +31,7 @@
 /mob/living/simple_animal/look_alive()
 	icon_state = icon_living
 	density = initial(density)
+	update_appearance()
 
 /**
  * Apply the appearance and properties this mob has when it dies
@@ -41,3 +42,4 @@
 /mob/living/simple_animal/look_dead()
 	icon_state = icon_dead
 	density = TRUE
+	update_appearance()

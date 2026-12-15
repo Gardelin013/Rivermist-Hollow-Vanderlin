@@ -93,8 +93,6 @@
 /mob/living/carbon/human
 	/// Prosthetics window choices fitted to this body at spawn: slot = option id, missing parts included.
 	var/list/prosthetic_choices
-	/// Implants fitted into those choices: slot = implant id.
-	var/list/prosthetic_implant_choices
 
 /// Limb zones the spawn choices fill with a prosthetic or leave empty; natural regrowth skips them.
 /mob/living/carbon/human/proc/get_chosen_limb_zones()
@@ -110,8 +108,8 @@
 	var/datum/prosthetic_option/option = prosthetic_option_for(slot, LAZYACCESS(prosthetic_choices, slot))
 	return option?.missing
 
-/// Refits chosen prosthetics whose part is not the one kept_parts saw in the slot, with their implants.
-/mob/living/carbon/human/proc/refit_lost_prosthetics(list/kept_parts)
+/// Refits chosen prosthetics whose part is not the one kept_parts saw, with the implant type implant_types gives.
+/mob/living/carbon/human/proc/refit_lost_prosthetics(list/kept_parts, list/implant_types)
 	for(var/slot in prosthetic_choices)
 		var/datum/prosthetic_option/option = prosthetic_option_for(slot, prosthetic_choices[slot])
 		if(!option || option.missing)
@@ -120,9 +118,9 @@
 		if(kept && get_prosthetic_slot_part(slot) == kept)
 			continue
 		fit_prosthetic_option(slot, option, FALSE)
-		var/implant_id = LAZYACCESS(prosthetic_implant_choices, slot)
-		if(implant_id)
-			fit_slot_implant(slot, implant_id)
+		var/implant_type = LAZYACCESS(implant_types, slot)
+		if(implant_type)
+			fit_slot_implant_type(slot, implant_type)
 
 /// Rune organ care: lost prosthetics come back as chosen, chosen empty eye sockets stay empty.
 /mob/living/carbon/human/restore_organs_for_rune()
@@ -134,8 +132,10 @@
 	var/list/kept_parts = list()
 	for(var/slot in prosthetic_choices)
 		kept_parts[slot] = get_prosthetic_slot_part(slot)
+	// A body still alive updates its record as parts regrow, so read it first.
+	var/list/implant_types = LAZYCOPY(prosthetic_implant_record)
 	. = ..()
-	refit_lost_prosthetics(kept_parts)
+	refit_lost_prosthetics(kept_parts, implant_types)
 	for(var/side in list(LEFT_SIDE, RIGHT_SIDE))
 		var/obj/item/organ/eyes/eye = get_eye_on_side(side)
 		if(is_eye_chosen_missing(side))
@@ -233,8 +233,12 @@
 	if(!part_type)
 		return
 	var/obj/item/organ/eyes/new_eye = new part_type()
+	var/glows_by_make = new_eye.glows
 	var/datum/organ_dna/eyes/eye_dna = dna?.organ_dna[ORGAN_SLOT_EYES]
 	eye_dna?.imprint_organ(new_eye, dna.species)
+	// The imprint copies the character's glow choice; an eye made to glow keeps glowing.
+	if(glows_by_make)
+		new_eye.glows = TRUE
 	new_eye.prosthetic_option_id = option.id
 	new_eye.Insert(src, TRUE, FALSE)
 
@@ -276,7 +280,7 @@
 		var/list/option_data = list(
 			"id" = option.id,
 			"name" = option.name,
-			"desc" = option.desc,
+			"desc" = option.get_creator_desc(),
 			"points" = option.point_value,
 			"tint" = option.tint,
 			"missing" = option.missing,
@@ -396,10 +400,15 @@
 	return getorganslot(slot_data?["organ"])
 
 /mob/living/carbon/human/proc/fit_slot_implant(slot, implant_id)
-	LAZYSET(prosthetic_implant_choices, slot, implant_id)
 	var/datum/augment/prototype = GLOB.implant_catalog[implant_id]
+	if(prototype)
+		fit_slot_implant_type(slot, prototype.type)
+
+/// Puts a new implant of this type into the empty socket of the slot's fitted part.
+/mob/living/carbon/human/proc/fit_slot_implant_type(slot, implant_type)
 	var/obj/item/part = get_prosthetic_slot_part(slot)
-	if(!prototype || !part?.implant_socket_kind || part.socket_implant)
+	if(!ispath(implant_type, /datum/augment) || !part?.implant_socket_kind || part.socket_implant)
 		return
-	var/implant_type = prototype.type
-	part.set_socket_implant(new implant_type())
+	var/datum/augment/implant = new implant_type()
+	if(!part.set_socket_implant(implant))
+		qdel(implant)

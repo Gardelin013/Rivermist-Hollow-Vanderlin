@@ -269,7 +269,25 @@ GLOBAL_LIST_INIT(oocpronouns_required, list(
 /mob/dead/new_player/verb/togglobb()
 	set name = "SilenceLobbyMusic"
 	set category = "Preferences.Sound"
-	stop_sound_channel(CHANNEL_LOBBYMUSIC)
+	var/datum/preferences/prefs = get_player_prefs()
+	if(!prefs)
+		stop_sound_channel(CHANNEL_LOBBYMUSIC)
+		return
+	prefs.toggle_lobby_music(src)
+
+/// Flips the saved lobby music setting, saves it, starts or stops the music and says so in chat.
+/datum/preferences/proc/toggle_lobby_music(mob/user)
+	preference_toggle_flag(/datum/preference/bitwise/toggles, SOUND_LOBBY)
+	save_preferences()
+	var/music_on = preference_has_flag(/datum/preference/bitwise/toggles, SOUND_LOBBY)
+	if(!user)
+		return music_on
+	if(!music_on)
+		user.stop_sound_channel(CHANNEL_LOBBYMUSIC)
+	else if(isnewplayer(user))
+		user.client?.playtitlemusic()
+	to_chat(user, span_notice("Lobby music is now [music_on ? "on" : "off"]. This setting is saved."))
+	return music_on
 
 /proc/CheckJoinDate(ckey)
 	var/list/http = world.Export("http://byond.com/members/[ckey]?format=text")

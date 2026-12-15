@@ -136,6 +136,12 @@
 		return storage_owner
 	return ..()
 
+/// The occupant spills out free at the body's feet when its hole organ is taken out.
+/obj/item/mob_holder/fall_out_of_removed_organ(turf/drop_turf)
+	if(drop_turf && !isturf(loc) && !isliving(loc))
+		forceMove(drop_turf)
+	release_sleepless(TRUE)
+
 /obj/item/mob_holder/on_body_storage_entered(obj/item/organ/storage_organ, target_layer)
 	. = ..()
 	hole_storage_organ = storage_organ

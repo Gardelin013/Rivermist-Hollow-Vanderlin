@@ -29,6 +29,8 @@
 
 /// One body roll puts a standing target down; a handless hunter's hold lands in the same beat. TRUE when it lands.
 /proc/horny_bear_down(mob/living/hunter, mob/living/carbon/human/target, datum/horny_family_profile/profile, datum/ai_controller/controller)
+	if(hunter.stat >= UNCONSCIOUS)
+		return FALSE
 	var/chance = horny_bear_down_chance(hunter, target, profile.bear_down_bonus, horny_get_pressure(controller))
 	hunter.changeNext_move(CLICK_CD_GRABBING)
 	hunter.face_atom(target)
@@ -104,6 +106,9 @@
 
 	// A yielding or compliant target is eased down and held, never wrestled.
 	if(horny_target_gives_in(target))
+		// Tied to a frame or stocks, the structure holds them where they stand.
+		if(target.buckled)
+			return HORNY_SEIZE_DONE
 		if(target.body_position != LYING_DOWN)
 			target.Knockdown(50)
 			target.felt_visible_message(span_danger("[hunter] eases the [horny_give_in_word(target)] [target] down."))

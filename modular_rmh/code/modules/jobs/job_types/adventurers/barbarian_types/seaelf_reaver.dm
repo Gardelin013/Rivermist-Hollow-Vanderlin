@@ -19,6 +19,7 @@
 
 /datum/job/advclass/combat/adventurer_barbarian/seaelf_reaver
 	title = "Sea Elf Reaver"
+	voyage_only = TRUE
 	tutorial = "You were raised to fear the sea — and to make offerings so it fears you back. \
 	A reaver of the Sea Elves, you raid spilling blood so the waves spare your ship."
 

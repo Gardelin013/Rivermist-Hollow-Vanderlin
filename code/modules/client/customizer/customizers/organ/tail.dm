@@ -18,7 +18,7 @@
 /datum/customizer_choice/organ/tail/tiefling
 	name = "Tail"
 	organ_type = /obj/item/organ/tail/tiefling
-	allows_accessory_color_customization = FALSE
+	allows_accessory_color_customization = TRUE
 	sprite_accessories = list(
 		/datum/sprite_accessory/tail/tiefling,
 		/datum/sprite_accessory/tail/tiefling/heart,
@@ -96,7 +96,7 @@
 	name = "Harpy Plumage"
 	organ_type = /obj/item/organ/tail
 	generic_random_pick = TRUE
-	allows_accessory_color_customization = FALSE
+	allows_accessory_color_customization = TRUE
 	sprite_accessories = list(
 		/datum/sprite_accessory/tail/hawk,
 	)
@@ -124,7 +124,7 @@
 /datum/customizer_choice/organ/tail/kobold
 	name = "Kobold Tail"
 	organ_type = /obj/item/organ/tail/kobold
-	allows_accessory_color_customization = FALSE
+	allows_accessory_color_customization = TRUE
 	sprite_accessories = list(
 		/datum/sprite_accessory/tail/kobold,
 		/datum/sprite_accessory/tail/kobold/alt,
@@ -137,7 +137,7 @@
 /datum/customizer_choice/organ/tail/medicator
 	name = "Kenku Plumage"
 	organ_type = /obj/item/organ/tail/medicator
-	allows_accessory_color_customization = FALSE
+	allows_accessory_color_customization = TRUE
 	sprite_accessories = list(
 		/datum/sprite_accessory/tail/medicator
 	)

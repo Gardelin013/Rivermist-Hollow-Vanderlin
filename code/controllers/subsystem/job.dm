@@ -50,9 +50,16 @@ SUBSYSTEM_DEF(job)
 				experience_jobs_map[t] = list()
 			experience_jobs_map[t] += job
 	if(SSmapping.map_adjustment)
-		SSmapping.map_adjustment.job_change()
+		apply_map_adjustment(SSmapping.map_adjustment)
 
 	return TRUE
+
+/// Applies a map's job changes; jobs the map closes leave the joinable list.
+/datum/controller/subsystem/job/proc/apply_map_adjustment(datum/map_adjustment/adjustment)
+	adjustment.job_change()
+	for(var/datum/job/job as anything in joinable_occupations.Copy())
+		if(!(job.job_flags & JOB_NEW_PLAYER_JOINABLE))
+			joinable_occupations -= job
 
 /datum/controller/subsystem/job/proc/GetJob(rank)
 	if(!length(all_occupations))

@@ -638,7 +638,7 @@
 		animate(src, pixel_z = pixel_z + 6, time = 1, flags = ANIMATION_PARALLEL)
 		animate(pixel_z = prev_pixel_z, transform = turn(transform, pick(-12, 0, 12)), time=2)
 		animate(transform = prev_transform, time = 0)
-		throw_at(target, 1, 1, spin = FALSE)
+		throw_at(target, 1, 1, spin = FALSE, callback = CALLBACK(src, PROC_REF(jump_landed)))
 
 /mob/living/proc/jump_ended(extra_tile)
 	if(QDELETED(src) || isopenspace(loc))
@@ -649,12 +649,22 @@
 			playsound(landing_turf, landing_turf.landsound, 100, FALSE)
 	if(extra_tile && isturf(loc))
 		addtimer(CALLBACK(src, PROC_REF(jump_extra_step), loc), 0.1 SECONDS)
+		return
+	jump_landed()
 
 /// Let the first throw finish cleanup before beginning the running jump's final step.
 /mob/living/proc/jump_extra_step(turf/landing_turf)
 	if(QDELETED(src) || throwing || loc != landing_turf)
 		return
-	throw_at(get_step(src, dir), 1, 1, spin = FALSE)
+	throw_at(get_step(src, dir), 1, 1, spin = FALSE, callback = CALLBACK(src, PROC_REF(jump_landed)))
+
+/// The jump's last touchdown: heeled shoes may make the jumper fall.
+/mob/living/proc/jump_landed()
+	if(QDELETED(src) || isopenspace(loc))
+		return
+	var/obj/item/clothing/shoes/worn_shoes = get_item_by_slot(ITEM_SLOT_SHOES)
+	if(istype(worn_shoes))
+		worn_shoes.roll_heel_jump_fall(src)
 
 #undef FLIP_DIRECTION_CLOCKWISE
 #undef FLIP_DIRECTION_ANTICLOCKWISE

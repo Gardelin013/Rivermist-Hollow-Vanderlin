@@ -1,3 +1,6 @@
+/// How many items a character's loadout holds; presets hold the same number.
+#define LOADOUT_SLOT_COUNT 20
+
 GLOBAL_LIST_EMPTY(preferences_datums)
 
 GLOBAL_LIST_EMPTY(chosen_names)
@@ -82,51 +85,14 @@ GLOBAL_LIST_INIT(name_adjustments, list())
 	var/list/descriptor_entries = list()
 	var/list/custom_descriptors = list()
 
-	var/datum/loadout_item/loadout1
-	var/datum/loadout_item/loadout2
-	var/datum/loadout_item/loadout3
-	var/datum/loadout_item/loadout4
-	var/datum/loadout_item/loadout5
-	var/datum/loadout_item/loadout6
-	var/datum/loadout_item/loadout7
-	var/datum/loadout_item/loadout8
-	var/datum/loadout_item/loadout9
-	var/datum/loadout_item/loadout10
-
-	var/loadout_1_hex
-	var/loadout_2_hex
-	var/loadout_3_hex
-	var/loadout_4_hex
-	var/loadout_5_hex
-	var/loadout_6_hex
-	var/loadout_7_hex
-	var/loadout_8_hex
-	var/loadout_9_hex
-	var/loadout_10_hex
-
-	// Custom names for loadout items
-	var/loadout_1_name
-	var/loadout_2_name
-	var/loadout_3_name
-	var/loadout_4_name
-	var/loadout_5_name
-	var/loadout_6_name
-	var/loadout_7_name
-	var/loadout_8_name
-	var/loadout_9_name
-	var/loadout_10_name
-
-	// Custom descriptions for loadout items
-	var/loadout_1_desc
-	var/loadout_2_desc
-	var/loadout_3_desc
-	var/loadout_4_desc
-	var/loadout_5_desc
-	var/loadout_6_desc
-	var/loadout_7_desc
-	var/loadout_8_desc
-	var/loadout_9_desc
-	var/loadout_10_desc
+	/// Loadout item datum per slot number; null for an empty slot.
+	var/list/loadout_picks[LOADOUT_SLOT_COUNT]
+	/// Dye hex per loadout slot number.
+	var/list/loadout_hexes[LOADOUT_SLOT_COUNT]
+	/// Custom item name per loadout slot number.
+	var/list/loadout_names[LOADOUT_SLOT_COUNT]
+	/// Custom item description per loadout slot number.
+	var/list/loadout_descs[LOADOUT_SLOT_COUNT]
 
 	// Loadout preset storage - 3 slots for saving/loading character customization
 	var/list/loadout_preset_1
@@ -218,8 +184,7 @@ GLOBAL_LIST_INIT(name_adjustments, list())
 	QDEL_LIST(descriptor_entries)
 	QDEL_LIST(custom_descriptors)
 
-	for(var/i in 1 to 10)
-		QDEL_NULL(vars["loadout[i]"])
+	QDEL_LIST(loadout_picks)
 
 	return ..()
 
@@ -2672,27 +2637,10 @@ GLOBAL_LIST_INIT(name_adjustments, list())
 
 
 /datum/preferences/proc/resolve_loadout_to_color(item_path)
-	if (loadout1 && (item_path == loadout1.item_path) && loadout_1_hex)
-		return loadout_1_hex
-	if (loadout2 && (item_path == loadout2.item_path) && loadout_2_hex)
-		return loadout_2_hex
-	if (loadout3 && (item_path == loadout3.item_path) && loadout_3_hex)
-		return loadout_3_hex
-	if (loadout4 && (item_path == loadout4.item_path) && loadout_4_hex)
-		return loadout_4_hex
-	if (loadout5 && (item_path == loadout5.item_path) && loadout_5_hex)
-		return loadout_5_hex
-	if (loadout6 && (item_path == loadout6.item_path) && loadout_6_hex)
-		return loadout_6_hex
-	if (loadout7 && (item_path == loadout7.item_path) && loadout_7_hex)
-		return loadout_7_hex
-	if (loadout8 && (item_path == loadout8.item_path) && loadout_8_hex)
-		return loadout_8_hex
-	if (loadout9 && (item_path == loadout9.item_path) && loadout_9_hex)
-		return loadout_9_hex
-	if (loadout10 && (item_path == loadout10.item_path) && loadout_10_hex)
-		return loadout_10_hex
-
+	for(var/slot in 1 to LOADOUT_SLOT_COUNT)
+		var/datum/loadout_item/item = loadout_picks[slot]
+		if(item && item.item_path == item_path && loadout_hexes[slot])
+			return loadout_hexes[slot]
 	return FALSE
 
 /datum/preferences/proc/get_job_lock_html(datum/job/job, mob/user, used_name)
@@ -2785,49 +2733,15 @@ GLOBAL_LIST_INIT(name_adjustments, list())
 		plane_master?.backdrop(viewer)
 
 /datum/preferences/proc/resolve_loadout_to_name(item_path)
-	if (loadout1 && (item_path == loadout1.item_path) && loadout_1_name)
-		return loadout_1_name
-	if (loadout2 && (item_path == loadout2.item_path) && loadout_2_name)
-		return loadout_2_name
-	if (loadout3 && (item_path == loadout3.item_path) && loadout_3_name)
-		return loadout_3_name
-	if (loadout4 && (item_path == loadout4.item_path) && loadout_4_name)
-		return loadout_4_name
-	if (loadout5 && (item_path == loadout5.item_path) && loadout_5_name)
-		return loadout_5_name
-	if (loadout6 && (item_path == loadout6.item_path) && loadout_6_name)
-		return loadout_6_name
-	if (loadout7 && (item_path == loadout7.item_path) && loadout_7_name)
-		return loadout_7_name
-	if (loadout8 && (item_path == loadout8.item_path) && loadout_8_name)
-		return loadout_8_name
-	if (loadout9 && (item_path == loadout9.item_path) && loadout_9_name)
-		return loadout_9_name
-	if (loadout10 && (item_path == loadout10.item_path) && loadout_10_name)
-		return loadout_10_name
-
+	for(var/slot in 1 to LOADOUT_SLOT_COUNT)
+		var/datum/loadout_item/item = loadout_picks[slot]
+		if(item && item.item_path == item_path && loadout_names[slot])
+			return loadout_names[slot]
 	return FALSE
 
 /datum/preferences/proc/resolve_loadout_to_desc(item_path)
-	if (loadout1 && (item_path == loadout1.item_path) && loadout_1_desc)
-		return loadout_1_desc
-	if (loadout2 && (item_path == loadout2.item_path) && loadout_2_desc)
-		return loadout_2_desc
-	if (loadout3 && (item_path == loadout3.item_path) && loadout_3_desc)
-		return loadout_3_desc
-	if (loadout4 && (item_path == loadout4.item_path) && loadout_4_desc)
-		return loadout_4_desc
-	if (loadout5 && (item_path == loadout5.item_path) && loadout_5_desc)
-		return loadout_5_desc
-	if (loadout6 && (item_path == loadout6.item_path) && loadout_6_desc)
-		return loadout_6_desc
-	if (loadout7 && (item_path == loadout7.item_path) && loadout_7_desc)
-		return loadout_7_desc
-	if (loadout8 && (item_path == loadout8.item_path) && loadout_8_desc)
-		return loadout_8_desc
-	if (loadout9 && (item_path == loadout9.item_path) && loadout_9_desc)
-		return loadout_9_desc
-	if (loadout10 && (item_path == loadout10.item_path) && loadout_10_desc)
-		return loadout_10_desc
-
+	for(var/slot in 1 to LOADOUT_SLOT_COUNT)
+		var/datum/loadout_item/item = loadout_picks[slot]
+		if(item && item.item_path == item_path && loadout_descs[slot])
+			return loadout_descs[slot]
 	return FALSE

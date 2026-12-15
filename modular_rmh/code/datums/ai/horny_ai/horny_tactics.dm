@@ -96,7 +96,7 @@
 
 /// Lash families reach two tiles: a pull that drags the target a step closer, resisted with the same roll. TRUE when it lashed.
 /proc/horny_lash(mob/living/hunter, mob/living/target, datum/ai_controller/controller, datum/horny_family_profile/profile)
-	if(!profile.lashes || get_dist(hunter, target) != HORNY_LASH_RANGE)
+	if(!profile.lashes || hunter.stat >= UNCONSCIOUS || get_dist(hunter, target) != HORNY_LASH_RANGE)
 		return FALSE
 	if(world.time < (controller.blackboard[BB_HORNY_LASH_COOLDOWN] || 0))
 		return FALSE

@@ -10,6 +10,12 @@
 	requires_free_hands = TRUE
 	mage_hand_allowed = TRUE
 	mage_hand_overlay_zone = MAGE_HAND_ZONE_BUTT
+	/// Impact tool in the spanking hand at the start; the act ends when it leaves that hand.
+	var/obj/item/start_tool
+
+/datum/sex_action/spanking/Destroy(force, ...)
+	start_tool = null
+	return ..()
 
 /datum/sex_action/spanking/shows_on_menu(mob/living/user, mob/living/target)
 	if(!reaches_as_partner(user, target))
@@ -31,6 +37,9 @@
 
 /datum/sex_action/spanking/on_start(mob/living/user, mob/living/target)
 	. = ..()
+	if(!.)
+		return
+	start_tool = selected_hand ? get_hand_impact_tool(user, selected_hand) : null
 	user.visible_message(span_warning("[user] positions [user.p_their()] hand to spank [target]'s butt!"))
 
 /datum/sex_action/spanking/on_perform(mob/living/user, mob/living/target)
@@ -62,8 +71,17 @@
 		if(prob(10))
 			to_chat(target, span_notice("A gentle warmth spreads across your buttocks."))
 
+/datum/sex_action/spanking/can_continue(mob/living/user, mob/living/target)
+	. = ..()
+	if(!. || !start_tool)
+		return
+	if(QDELETED(start_tool) || !selected_hand)
+		return FALSE
+	return user.get_item_for_held_index(selected_hand == BODY_ZONE_PRECISE_L_HAND ? 1 : 2) == start_tool
+
 /datum/sex_action/spanking/on_finish(mob/living/user, mob/living/target)
 	. = ..()
+	start_tool = null
 	user.visible_message(span_warning("[user] stops spanking [target]."))
 
 /datum/sex_action/spanking/lock_sex_object(mob/living/user, mob/living/target)

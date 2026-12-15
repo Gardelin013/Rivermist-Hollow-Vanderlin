@@ -17,6 +17,7 @@
 
 /datum/job/advclass/combat/adventurer_rogue/corsair
 	title = "Corsair"
+	voyage_only = TRUE
 	tutorial = "Once privateers sailing along the Sword Coast, \
 	these mariners turned mercenaries use cutlasses and cunning to survive the seas and plunder the wealthy, \
 	thriving where law and tide falter."

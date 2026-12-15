@@ -37,9 +37,6 @@
 	UnregisterSignal(M, COMSIG_SET_ERECT_STATE)
 	if(penis_type in list(PENIS_TYPE_KNOTTED, PENIS_TYPE_TAPERED_DOUBLE_KNOTTED, PENIS_TYPE_BARBED_KNOTTED))
 		qdel(M.GetComponent(/datum/component/knotting))
-	var/datum/component/body_storage/penis/comp = GetComponent(/datum/component/body_storage/penis)
-	comp?.RemoveComponent()
-	qdel(comp)
 
 /obj/item/organ/genitals/penis/get_availability(datum/species/owner_species, mob/living/C, datum/preferences/pref_load)
 	if(issimple(C))

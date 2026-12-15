@@ -9,7 +9,7 @@ import {
 } from './CharacterCreator.i18n';
 
 // Loadout tab of the Character Creator (modular_rmh/modular/character_creator).
-// Items: pick up to 10 loadout items. Equip Items: wear them in paper doll slots.
+// Items: pick loadout items, one per slot (the server sends the slot count). Equip Items: wear them in paper doll slots.
 // Stash: items left unworn wait in the stash or, if marked, go into the bags.
 
 type Booleanish = boolean | number;
@@ -68,10 +68,36 @@ type LoadoutPanelData = {
   cc_loadout_catalog?: CatalogItem[];
   cc_loadout_roles?: string[];
   cc_loadout_locked?: string[];
+  /** Loadout typepath -> why this character cannot wear it. */
+  cc_loadout_wear_locks?: Record<string, WearLock>;
   cc_loadout?: LoadoutState;
 };
 
 type Page = 'items' | 'equip' | 'stash';
+
+/** A sex, race or age lock; values hold race names or age ids. */
+type WearLock = {
+  kind: 'women' | 'men' | 'race' | 'no_race' | 'age';
+  values: string[];
+};
+
+/** The lock as a phrase in the interface language. */
+const lockText = (lock: WearLock, L: CharacterCreatorStrings) => {
+  switch (lock.kind) {
+    case 'women':
+      return L.lockWomenOnly;
+    case 'men':
+      return L.lockMenOnly;
+    case 'race':
+      return `${L.lockOnlyFor} ${lock.values.join(', ')}`;
+    case 'age':
+      return `${L.lockOnlyAges} ${lock.values
+        .map((age) => L.ageNames[age] || age)
+        .join(', ')}`;
+    default:
+      return L.lockNoRace;
+  }
+};
 
 /** Shared fallbacks keep memoized lookups stable while data is missing. */
 const NO_ITEMS: CatalogItem[] = [];
@@ -126,6 +152,9 @@ const UNDIES = [
 ];
 const PIERCINGS = ['earring_l', 'earring_r', 'choker'];
 const HANDS = ['rhand', 'lhand'];
+/** Hip slots take items only when a belt is worn. */
+const HIPS = ['beltr', 'beltl'];
+const NO_LOCKS: Record<string, WearLock> = {};
 
 const iconBox = (item: CatalogItem | undefined, small?: boolean) => (
   <div className={`ccl-icon ${small ? 'small' : ''}`}>
@@ -199,6 +228,7 @@ export const LoadoutPanel = () => {
   const catalog = data.cc_loadout_catalog || NO_ITEMS;
   const lockedPaths = data.cc_loadout_locked || NO_PATHS;
   const roles = data.cc_loadout_roles || NO_PATHS;
+  const wearLocks = data.cc_loadout_wear_locks || NO_LOCKS;
   const loadout = data.cc_loadout;
   const slots = loadout?.slots || [];
   const equip = loadout?.equip || {};
@@ -218,12 +248,21 @@ export const LoadoutPanel = () => {
 
   const slotOfEquip = (slotId: string) =>
     chosen.find((slot) => equip[String(slot.slot)] === slotId);
-  const fitsSlot = (slot: LoadoutSlot, slotId: string) => {
+  const beltWorn = chosen.some((slot) => equip[String(slot.slot)] === 'belt');
+  /** Whether the item's shape fits the slot, before sex, race and age locks. */
+  const shapeFits = (slot: LoadoutSlot, slotId: string) => {
     if (HANDS.includes(slotId)) {
       return true;
     }
+    if (HIPS.includes(slotId) && !beltWorn) {
+      return false;
+    }
     return !!byPath.get(slot.typepath || '')?.fits?.includes(slotId);
   };
+  const wearLock = (slot: LoadoutSlot, slotId: string) =>
+    HANDS.includes(slotId) ? undefined : wearLocks[slot.typepath || ''];
+  const fitsSlot = (slot: LoadoutSlot, slotId: string) =>
+    shapeFits(slot, slotId) && !wearLock(slot, slotId);
   const unequipped = chosen.filter((slot) => !equip[String(slot.slot)]);
 
   const itemName = (slot: LoadoutSlot) =>
@@ -362,21 +401,39 @@ export const LoadoutPanel = () => {
                 const chosenSlot = chosen.find(
                   (slot) => slot.typepath === item.typepath,
                 );
+                // Free items need only a slot, whatever the points.
+                const overPoints =
+                  item.point_cost > 0 && item.point_cost > points.remaining;
                 const blocked =
                   locked.has(item.typepath) ||
-                  (!chosenSlot &&
-                    (item.point_cost > points.remaining || !firstEmpty));
+                  (!chosenSlot && (overPoints || !firstEmpty));
                 return (
                   <Tip
                     key={item.typepath}
                     className={`ccl-item ${chosenSlot ? 'chosen' : ''} ${blocked ? 'blocked' : ''}`}
                     title={item.name}
                     subtitle={L.loadoutCategories[item.category]}
-                    body={itemTipBody(item, L)}
+                    body={
+                      <>
+                        {itemTipBody(item, L)}
+                        {!chosenSlot && !firstEmpty ? (
+                          <div className="ccl-tip-line cc-muted">
+                            {L.loadoutFull}
+                          </div>
+                        ) : null}
+                        {wearLocks[item.typepath] ? (
+                          <div className="ccl-tip-line cc-muted">
+                            {L.cannotWear}:{' '}
+                            {lockText(wearLocks[item.typepath], L)}
+                          </div>
+                        ) : null}
+                      </>
+                    }
                     onClick={() => {
                       if (chosenSlot) {
                         loadoutAct('clear', { slot: chosenSlot.slot });
-                      } else if (!blocked && firstEmpty) {
+                      } else if (!locked.has(item.typepath) && !overPoints) {
+                        // With every slot full the server answers in chat.
                         loadoutAct('select', {
                           slot: firstEmpty,
                           typepath: item.typepath,
@@ -483,6 +540,10 @@ export const LoadoutPanel = () => {
     }
     const worn = slotOfEquip(activeSlot);
     const options = unequipped.filter((slot) => fitsSlot(slot, activeSlot));
+    const lockedOptions = unequipped.filter(
+      (slot) => shapeFits(slot, activeSlot) && wearLock(slot, activeSlot),
+    );
+    const needsBelt = HIPS.includes(activeSlot) && !beltWorn;
     return (
       <div className="ccl-pop">
         <div className="ccl-pop-head">
@@ -532,9 +593,29 @@ export const LoadoutPanel = () => {
                 </Tip>
               );
             })}
+            {lockedOptions.map((slot) => {
+              const item = byPath.get(slot.typepath || '');
+              if (!item) {
+                return null;
+              }
+              return (
+                <Tip
+                  key={slot.slot}
+                  className="ccl-item blocked"
+                  title={itemName(slot)}
+                  subtitle={`${L.cannotWear}: ${lockText(wearLock(slot, activeSlot) as WearLock, L)}`}
+                  body={itemTipBody(item, L, slot)}
+                >
+                  {iconBox(item)}
+                  <div className="ccl-name">{itemName(slot)}</div>
+                </Tip>
+              );
+            })}
           </div>
         </div>
-        <div className="cc-hint">{L.equipPopupHint}</div>
+        <div className="cc-hint">
+          {needsBelt ? L.needsBelt : L.equipPopupHint}
+        </div>
       </div>
     );
   };
@@ -611,10 +692,12 @@ export const LoadoutPanel = () => {
                   <div className="cc-grow">
                     <div style={{ fontWeight: 'bold' }}>{itemName(slot)}</div>
                     <div className="cc-muted" style={{ fontSize: 10 }}>
-                      {(item?.fits || [])
-                        .map((fit) => L.equipSlots[fit])
-                        .filter(Boolean)
-                        .join(', ') || L.handsOnly}
+                      {wearLocks[slot.typepath || '']
+                        ? `${L.cannotWear}: ${lockText(wearLocks[slot.typepath || ''], L)}`
+                        : (item?.fits || [])
+                            .map((fit) => L.equipSlots[fit])
+                            .filter(Boolean)
+                            .join(', ') || L.handsOnly}
                     </div>
                   </div>
                 </div>

@@ -54,8 +54,6 @@
 	. = ..()
 	var/datum/component/breast_animation/breast_animation = M?.GetComponent(/datum/component/breast_animation)
 	breast_animation?.refresh()
-	var/datum/component/body_storage/breasts/comp = GetComponent(/datum/component/body_storage/breasts)
-	comp?.RemoveComponent()
 	if(ishuman(M))
 		var/mob/living/carbon/human/human_owner = M
 		human_owner.update_breast_size_effect()

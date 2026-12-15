@@ -330,9 +330,10 @@
 	can_wag = FALSE // no wagging sprites
 
 /datum/sprite_accessory/tail/tiefling
-	name = "Tiefling"
+	name = "TiebTail"
 	icon = 'icons/mob/sprite_accessory/tails/tiefling.dmi'
 	icon_state = "tiebtail"
+	specuse = list(SPEC_ID_TIEFLING)
 	color_key_defaults = list(KEY_SKIN_COLOR)
 	can_wag = TRUE
 
@@ -362,14 +363,6 @@
 	icon_state = "rattlesnake"
 	color_keys = 2
 	color_key_names = list("Tail", "Tip")
-	can_wag = TRUE
-
-/datum/sprite_accessory/tail/tiefling
-	icon = 'icons/mob/sprite_accessory/tails/tiefling.dmi'
-	name = "TiebTail"
-	icon_state = "tiebtail"
-	specuse = list(SPEC_ID_TIEFLING)
-	color_key_defaults = list(KEY_SKIN_COLOR)
 	can_wag = TRUE
 
 /datum/sprite_accessory/tail/triton

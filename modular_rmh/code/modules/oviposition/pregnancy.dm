@@ -91,8 +91,8 @@
 	return ..()
 
 /datum/component/pregnancy/proc/register_container()
-	RegisterSignal(container, COMSIG_ORGAN_INSERTED, PROC_REF(on_container_changed))
-	RegisterSignal(container, COMSIG_ORGAN_REMOVED, PROC_REF(on_container_changed))
+	RegisterSignal(container, COMSIG_ORGAN_INSERTED, PROC_REF(on_container_inserted))
+	RegisterSignal(container, COMSIG_ORGAN_REMOVED, PROC_REF(on_container_removed))
 
 /datum/component/pregnancy/proc/unregister_container()
 	UnregisterSignal(container, COMSIG_ORGAN_INSERTED)
@@ -140,9 +140,27 @@
 	SIGNAL_HANDLER
 	refresh_container()
 
-/datum/component/pregnancy/proc/on_container_changed(datum/source)
+/// The organ leaves its body with the egg still inside; growth waits until it is back in one.
+/datum/component/pregnancy/proc/on_container_removed(datum/source, mob/living/old_owner)
 	SIGNAL_HANDLER
 	refresh_container()
+	set_carrier(null)
+
+/// The organ goes into a body before it records its owner, so the new body comes from the signal.
+/datum/component/pregnancy/proc/on_container_inserted(datum/source, mob/living/new_owner)
+	SIGNAL_HANDLER
+	refresh_container()
+	if(container && !laid)
+		set_carrier(new_owner)
+
+/datum/component/pregnancy/proc/set_carrier(mob/living/new_carrier)
+	if(carrier == new_carrier)
+		return
+	if(carrier)
+		unregister_carrier()
+	carrier = new_carrier
+	if(carrier)
+		register_carrier()
 
 /datum/component/pregnancy/proc/start_laid_auto_hatch_processing()
 	if(processing_laid_auto_hatch)
@@ -827,24 +845,13 @@
 
 /datum/component/internal_womb_hatchling/RegisterWithParent()
 	RegisterSignal(parent, COMSIG_MOVABLE_MOVED, PROC_REF(on_moved))
-	if(container)
-		register_container()
 	if(carrier)
 		register_carrier()
 
 /datum/component/internal_womb_hatchling/UnregisterFromParent()
 	UnregisterSignal(parent, COMSIG_MOVABLE_MOVED)
-	if(container)
-		unregister_container()
 	if(carrier)
 		unregister_carrier()
-
-/datum/component/internal_womb_hatchling/proc/register_container()
-	RegisterSignal(container, COMSIG_ORGAN_INSERTED, PROC_REF(on_container_changed))
-	RegisterSignal(container, COMSIG_ORGAN_REMOVED, PROC_REF(on_container_changed))
-
-/datum/component/internal_womb_hatchling/proc/unregister_container()
-	UnregisterSignal(container, list(COMSIG_ORGAN_INSERTED, COMSIG_ORGAN_REMOVED))
 
 /datum/component/internal_womb_hatchling/proc/register_carrier()
 	RegisterSignal(carrier, COMSIG_LIVING_LIFE, PROC_REF(handle_life))
@@ -857,26 +864,26 @@
 	SIGNAL_HANDLER
 	refresh_container()
 
-/datum/component/internal_womb_hatchling/proc/on_container_changed(datum/source)
-	SIGNAL_HANDLER
-	refresh_container()
-
 /datum/component/internal_womb_hatchling/proc/refresh_container()
-	var/obj/item/organ/new_container = null
-	if(istype(holder?.loc, /obj/item/organ))
-		var/obj/item/organ/new_organ = holder.loc
-		var/holder_layer = SEND_SIGNAL(new_organ, COMSIG_BODYSTORAGE_FIND_ITEM_LAYER, holder)
-		if(holder_layer)
-			new_container = new_organ
+	// An occupied holder hangs off the body, so ask it for the organ whose storage lists it.
+	var/obj/item/organ/new_container = holder?.get_storage_organ()
+	if(new_container && !SEND_SIGNAL(new_container, COMSIG_BODYSTORAGE_FIND_ITEM_LAYER, holder))
+		new_container = null
+	container = new_container
+	if(container)
+		location_name = container.get_oviposition_location_name()
+	set_carrier(container?.owner)
 
-	if(container != new_container)
-		if(container)
-			unregister_container()
-		container = new_container
-		if(container)
-			register_container()
+/// Its hole organ was taken out: the hatchling spills out free and may think again.
+/obj/item/mob_holder/internal_womb/fall_out_of_removed_organ(turf/drop_turf)
+	allow_internal_release = TRUE
+	var/mob/living/freed = held_mob
+	. = ..()
+	var/datum/ai_controller/freed_brain = freed?.ai_controller
+	if(istype(freed_brain) && !QDELETED(freed) && !freed.client)
+		freed_brain.set_ai_status(AI_STATUS_ON)
 
-	var/mob/living/new_carrier = container?.owner
+/datum/component/internal_womb_hatchling/proc/set_carrier(mob/living/new_carrier)
 	if(carrier == new_carrier)
 		return
 	if(carrier)

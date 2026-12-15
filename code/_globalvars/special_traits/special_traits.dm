@@ -74,10 +74,11 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 	// Character Creator places worn and carried loadout items itself.
 	if(player.prefs.character_creator_apply_loadout(character))
 		return
-	for(var/i in 1 to 10)
-		if(isnull(player.prefs.vars["loadout[i]"]))
+	for(var/datum/loadout_item/item as anything in player.prefs.loadout_picks)
+		if(!item?.item_path)
 			continue
-		character.mind.special_items["[player.prefs.vars["loadout[i]"]:item_path:name]"] = player.prefs.vars["loadout[i]"]:item_path
+		var/obj/item/item_type = item.item_path
+		character.mind.special_items["[initial(item_type.name)]"] = item_type
 
 /proc/apply_special_trait_if_able(mob/living/carbon/human/character, client/player, trait_type)
 	if(!charactet_eligible_for_trait(character, player, trait_type))

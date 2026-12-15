@@ -118,6 +118,8 @@ GLOBAL_LIST_INIT(implant_catalog, build_implant_catalog())
 	var/mob/living/carbon/human/fitted_to = get_socket_owner()
 	if(fitted_to)
 		implant.activate_socket(fitted_to)
+		if(ishuman(fitted_to))
+			fitted_to.record_slot_implant(src)
 	return TRUE
 
 /// Takes the implant out of the socket and returns it.
@@ -136,10 +138,51 @@ GLOBAL_LIST_INIT(implant_catalog, build_implant_catalog())
 	else if(implant_socket_kind)
 		. += span_info("It has an empty implant socket.")
 
+// Implant record: each slot keeps the implant type its part last held alive; lost parts keep theirs.
+
+/mob/living/carbon/human
+	/// Implant type last fitted in each prosthetic slot: slot = /datum/augment type.
+	var/list/prosthetic_implant_record
+
+/// Prosthetic slot id the fitted part fills, or null.
+/mob/living/carbon/human/proc/prosthetic_slot_of_part(obj/item/part)
+	if(isbodypart(part))
+		var/obj/item/bodypart/limb = part
+		var/kind = prosthetic_slot_kind(limb.body_zone)
+		return (kind == PROSTHETIC_KIND_ARM || kind == PROSTHETIC_KIND_LEG) ? limb.body_zone : null
+	// Matched by organ type, so every eye, heart, lung and tongue subtype counts.
+	if(istype(part, /obj/item/organ/eyes))
+		var/obj/item/organ/eyes/eye = part
+		return eye.side == LEFT_SIDE ? PROSTHETIC_SLOT_L_EYE : PROSTHETIC_SLOT_R_EYE
+	if(istype(part, /obj/item/organ/heart))
+		return PROSTHETIC_SLOT_HEART
+	if(istype(part, /obj/item/organ/lungs))
+		return PROSTHETIC_SLOT_LUNGS
+	if(istype(part, /obj/item/organ/tongue))
+		return PROSTHETIC_SLOT_TONGUE
+	return null
+
+/// Notes the implant type of a part just fitted to this living body; a part without one clears the slot.
+/mob/living/carbon/human/proc/record_slot_implant(obj/item/part)
+	if(stat == DEAD)
+		return
+	var/slot = prosthetic_slot_of_part(part)
+	if(!slot)
+		return
+	if(part.socket_implant)
+		LAZYSET(prosthetic_implant_record, slot, part.socket_implant.type)
+	else
+		LAZYREMOVE(prosthetic_implant_record, slot)
+
 /obj/item/bodypart/attach_limb(mob/living/carbon/C, special)
 	. = ..()
-	if(socket_implant && owner == C)
+	if(owner != C)
+		return
+	if(socket_implant)
 		socket_implant.activate_socket(C)
+	if(ishuman(C))
+		var/mob/living/carbon/human/fitted_to = C
+		fitted_to.record_slot_implant(src)
 
 /obj/item/bodypart/drop_limb(special)
 	socket_implant?.deactivate_socket()
@@ -151,8 +194,13 @@ GLOBAL_LIST_INIT(implant_catalog, build_implant_catalog())
 
 /obj/item/organ/Insert(mob/living/M, special = 0, drop_if_replaced = TRUE, new_zone = null)
 	. = ..()
-	if(socket_implant && owner == M)
+	if(owner != M)
+		return
+	if(socket_implant)
 		socket_implant.activate_socket(M)
+	if(ishuman(M))
+		var/mob/living/carbon/human/fitted_to = M
+		fitted_to.record_slot_implant(src)
 
 /obj/item/organ/Remove(mob/living/M, special = FALSE, drop_if_replaced = TRUE)
 	socket_implant?.deactivate_socket()

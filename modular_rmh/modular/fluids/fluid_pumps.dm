@@ -15,7 +15,7 @@
 	icon = 'modular_rmh/icons/obj/lewd/fluid_pumps.dmi'
 	w_class = WEIGHT_CLASS_SMALL
 	volume = FLUID_PUMP_VOLUME
-	spillable = TRUE
+	spillable = FALSE
 	reagent_flags = TRANSPARENT
 	possible_transfer_amounts = list(5, 10, 20, 30, 60)
 	sellprice = 20

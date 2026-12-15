@@ -3,6 +3,8 @@
 	desc = "Following your HEART shall be the whole of LAW."
 	icon_state = "heart"
 	zone = BODY_ZONE_CHEST
+	// Organ regrowth keeps organs by this slot; without it every heart is thrown out and remade.
+	slot = ORGAN_SLOT_HEART
 	organ_efficiency = list(ORGAN_SLOT_HEART = 100)
 	w_class = WEIGHT_CLASS_SMALL
 	low_threshold_passed = span_info("Prickles of pain appear then die out from within my chest...")

@@ -40,6 +40,10 @@
 	var/list/gate_landmark_info = list()
 	/// Turfs where shrines should be built (break rooms)
 	var/list/shrine_turfs = list()
+	/// Lazy turf -> TRUE for every tile inside a mapped cell; scatter and captives skip these
+	var/list/cell_turfs
+	/// Lazy list of captive marker tiles; the Captives trait fills these first
+	var/list/turf/captive_turfs
 	var/contents_setup_done = FALSE
 	/// DUNGEON_POP_* - what populates this room (set before activate())
 	var/population_mode = DUNGEON_POP_COMBAT
@@ -69,6 +73,8 @@
 	QDEL_LIST(gates)
 	gate_landmark_info = null
 	shrine_turfs = null
+	cell_turfs = null
+	captive_turfs = null
 	. = ..()
 	if(istype(entrance))
 		entrance.on_dungeon_collapsed(src)
@@ -176,6 +182,7 @@
 	var/list/forced_elites = list()
 	var/list/shrine_landmark_turfs = list()
 	var/list/larder_turfs = list()
+	var/list/cell_marker_turfs = list()
 	var/want_scatter = FALSE
 	var/scatter_density_override = 0
 	var/scatter_marker_style = null
@@ -231,14 +238,26 @@
 			larder_turfs += current_turf
 			qdel(larder_marker)
 
-		// Hostile mobs mapped directly into the .dmm count as guardians too.
-		for(var/mob/living/simple_animal/hostile/mapped_mob in current_turf)
+		for(var/obj/effect/landmark/dungeon/cell/cell_marker in current_turf)
+			cell_marker_turfs |= current_turf
+			if(istype(cell_marker, /obj/effect/landmark/dungeon/cell/captive))
+				LAZYOR(captive_turfs, current_turf)
+			qdel(cell_marker)
+
+		// Hostile mobs and AI-driven humans mapped directly into the .dmm count as guardians too.
+		for(var/mob/living/mapped_mob in current_turf)
+			if(!is_mapped_guardian(mapped_mob))
+				continue
 			if(population_mode == DUNGEON_POP_TRADER || population_mode == DUNGEON_POP_MYSTERY)
 				qdel(mapped_mob)
 				continue
 			mobs_to_register |= mapped_mob
 
 	shrine_turfs = shrine_landmark_turfs
+
+	for(var/turf/marker_turf as anything in cell_marker_turfs)
+		mark_cell_turfs(marker_turf)
+	spawn_room_captives()
 
 	if(escorted_boss)
 		mobs_to_register += spawn_boss_escorts(escorted_boss)
@@ -371,9 +390,60 @@
 /datum/pocket_dimension/dungeon/proc/get_open_dungeon_turfs()
 	var/list/turf/open = list()
 	for(var/turf/current_turf as anything in affected_turfs)
+		if(LAZYACCESS(cell_turfs, current_turf))
+			continue
 		if(is_valid_drop_turf(current_turf, null))
 			open += current_turf
 	return open
+
+/// Captive marker tiles that are open and hold no captive yet.
+/datum/pocket_dimension/dungeon/proc/get_captive_turfs()
+	var/list/turf/spots = list()
+	for(var/turf/spot as anything in captive_turfs)
+		if(is_valid_drop_turf(spot, null) && !(locate(/mob/living/carbon/human/npc_in_distress) in spot))
+			spots += spot
+	return spots
+
+/// Puts one dungeon captive on every captive marker, the same captive the Captives trait spawns.
+/datum/pocket_dimension/dungeon/proc/spawn_room_captives()
+	for(var/turf/spot as anything in get_captive_turfs())
+		new /mob/living/carbon/human/npc_in_distress/dungeon(spot)
+
+#define DUNGEON_CELL_MAX_TILES 40
+
+/// Records a cell's tiles: floods out from a cell marker, stopping at dense turfs, doors and bars.
+/datum/pocket_dimension/dungeon/proc/mark_cell_turfs(turf/start)
+	var/list/found = list()
+	found[start] = TRUE
+	var/list/turf/queue = list(start)
+	while(length(queue))
+		var/turf/current = queue[length(queue)]
+		queue.len--
+		for(var/direction in GLOB.cardinals)
+			var/turf/next = get_step(current, direction)
+			if(!next || found[next] || next.density || !contains_turf(next))
+				continue
+			if((locate(/obj/structure/door) in next) || (locate(/obj/structure/bars) in next))
+				continue
+			found[next] = TRUE
+			queue += next
+		if(length(found) > DUNGEON_CELL_MAX_TILES)
+			stack_trace("Dungeon cell marker at [AREACOORD(start)] is not closed in; only its own tile counts as a cell.")
+			found = list()
+			found[start] = TRUE
+			break
+	for(var/turf/cell_turf as anything in found)
+		LAZYSET(cell_turfs, cell_turf, TRUE)
+
+#undef DUNGEON_CELL_MAX_TILES
+
+/// Mapped mobs that count as guardians: hostile animals, and AI-driven humans that are not captives.
+/datum/pocket_dimension/dungeon/proc/is_mapped_guardian(mob/living/mapped_mob)
+	if(istype(mapped_mob, /mob/living/simple_animal/hostile))
+		return TRUE
+	if(!ishuman(mapped_mob) || !mapped_mob.ai_controller)
+		return FALSE
+	return !mapped_mob.GetComponent(/datum/component/npc_in_distress)
 
 /// Spawns a guardian from a marker's own pool, or — if empty, or the marker is
 /// the /random subtype — from the run's floor combat pool.

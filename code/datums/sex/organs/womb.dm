@@ -49,11 +49,6 @@
 	if(isharpy(M))
 		oviposition_egg_production_limit = max(oviposition_egg_production_limit, 12)
 
-/obj/item/organ/genitals/filling_organ/womb/Remove(mob/living/M, special, drop_if_replaced)
-	. = ..()
-	var/datum/component/body_storage/womb/comp = GetComponent(/datum/component/body_storage/womb)
-	comp?.RemoveComponent()
-
 /// The womb never shows, so it adds nothing to the body render key.
 /obj/item/organ/genitals/filling_organ/womb/get_render_key_state()
 	return null

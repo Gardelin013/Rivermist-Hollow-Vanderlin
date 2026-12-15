@@ -1,3 +1,6 @@
+/// Message mod set on the starred copy of a whisper heard from beyond whisper range.
+#define MODE_OVERHEARD "overheard"
+
 /mob/living/proc/Ellipsis(original_msg, chance = 50, keep_words)
 	if(chance <= 0)
 		return "..."
@@ -345,9 +348,12 @@
 
 	var/eavesdropping
 	var/eavesrendered
+	var/list/eavesdrop_mods
 	if(eavesdrop_range)
 		eavesdropping = stars(message)
-		eavesrendered = compose_message(src, message_language, eavesdropping, null, spans, message_mods)
+		eavesdrop_mods = message_mods.Copy()
+		eavesdrop_mods[MODE_OVERHEARD] = TRUE
+		eavesrendered = compose_message(src, message_language, eavesdropping, null, spans, eavesdrop_mods)
 
 	var/rendered = compose_message(src, message_language, message, null, spans, message_mods, TRUE)
 	var/static/regex/yield_words = regex(@"\b(yield|give\s+up|surrender|stop\s+resisting)\b", "i")
@@ -381,7 +387,7 @@
 				continue
 
 		if(eavesdrop_range && get_dist(source, hearing_movable) > message_range + keenears_range_bonus && !(the_dead[hearing_movable]))
-			hearing_movable.Hear(eavesrendered, src, message_language, eavesdropping, null, spans, message_mods, original_message)
+			hearing_movable.Hear(eavesrendered, src, message_language, eavesdropping, null, spans, eavesdrop_mods, original_message)
 		else
 			hearing_movable.Hear(rendered, src, message_language, message, null, spans, message_mods, original_message)
 			if(show_yield && ismob(hearing_movable))

@@ -377,6 +377,9 @@ have ways of interacting with a specific atom and control it. They posses a blac
 		var/mob/mob_pawn = pawn
 		if((mob_pawn?.client && !continue_processing_when_client))
 			return
+		// A dead or senseless body stays off wherever it is carried.
+		if(mob_pawn.stat >= UNCONSCIOUS)
+			return
 
 	if(new_turf)
 		var/new_level_clients = length(SSmobs.clients_by_zlevel[new_turf.z])

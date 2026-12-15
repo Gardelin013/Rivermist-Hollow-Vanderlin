@@ -19,8 +19,8 @@
 	// A listener who gets scrambled or missing text must not get the real words through a translation.
 	if(!can_hear() || !(has_language(message_language) || check_language_hear(message_language)))
 		return null
-	// stars() hides letters of an overheard whisper behind "*". A copy with no "*" is the full text.
-	if(message_mods?[WHISPER_MODE] && findtext(raw_message, "*"))
+	// A whisper overheard from afar has hidden letters, so it stays untranslated.
+	if(message_mods?[MODE_OVERHEARD])
 		return null
 	return autotranslate_line(listener, raw_message, AUTOTRANSLATE_CHANNEL_SAY)
 

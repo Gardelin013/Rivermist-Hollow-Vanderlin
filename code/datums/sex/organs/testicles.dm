@@ -49,12 +49,6 @@
 		fluid = sterile_mix
 	return ..(fluid)
 
-/obj/item/organ/genitals/filling_organ/testicles/Remove(mob/living/M, special, drop_if_replaced)
-	. = ..()
-	var/datum/component/body_storage/testicles/comp = GetComponent(/datum/component/body_storage/testicles)
-	comp?.RemoveComponent()
-	qdel(comp)
-
 /obj/item/organ/genitals/filling_organ/testicles/process_fluids(seconds)
 	. = ..()
 	sync_cum_source_data()

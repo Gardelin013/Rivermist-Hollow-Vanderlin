@@ -10,9 +10,3 @@
 	if(!.)
 		return FALSE
 	add_bodystorage(M, null, /datum/component/body_storage/pubes)
-
-/obj/item/organ/genitals/pubes/Remove(mob/living/M, special, drop_if_replaced)
-	. = ..()
-	var/datum/component/body_storage/pubes/comp = GetComponent(/datum/component/body_storage/pubes)
-	comp?.RemoveComponent()
-	qdel(comp)

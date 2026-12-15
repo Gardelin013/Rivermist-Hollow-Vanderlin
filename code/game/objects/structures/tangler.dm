@@ -2,7 +2,7 @@
 	name = "twisting shrub"
 	desc = "Green, spiky and... I think I saw it move!"
 	icon = 'icons/roguetown/mob/monster/tangler.dmi'
-	icon_state = "tangler_hidden"
+	icon_state = "tangler-hidden"
 	num_random_icons = 0
 	faction = list(FACTION_PLANTS)
 

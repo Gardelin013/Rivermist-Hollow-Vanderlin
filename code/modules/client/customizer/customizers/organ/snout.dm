@@ -33,7 +33,7 @@
 /datum/customizer_choice/organ/snout/beak/thin
 	name = "Thin Beak"
 	organ_type = /obj/item/organ/snout/beak
-	allows_accessory_color_customization = FALSE
+	allows_accessory_color_customization = TRUE
 	default_accessory = /datum/sprite_accessory/snout/thin_beak/slimbeak
 	sprite_accessories = list(
 		/datum/sprite_accessory/snout/thin_beak/bigbeak,

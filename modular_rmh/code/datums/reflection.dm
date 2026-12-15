@@ -133,7 +133,8 @@
  */
 /datum/component/reflection/proc/get_reflection_alpha(atom/movable/target)
 	var/atom/movable/mov_parent = parent
-	if(target == parent || !(target in view(reflection_range, parent)))
+	// dview ignores darkness, so mobs on unlit tiles reflect; walls still block it.
+	if(target == parent || !(target in dview(reflection_range, get_turf(parent))))
 		return 0
 	if(can_reflect && !can_reflect.Invoke(target))
 		return 0

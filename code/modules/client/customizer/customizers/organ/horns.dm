@@ -7,7 +7,6 @@
 	name = "Horns"
 	organ_type = /obj/item/organ/horns
 	organ_slot = ORGAN_SLOT_HORNS
-	allows_accessory_color_customization = FALSE
 
 /datum/customizer/organ/horns/humanoid
 	customizer_choices = list(/datum/customizer_choice/organ/horns/humanoid)
@@ -209,18 +208,6 @@
 		/datum/sprite_accessory/horns/angler,
 		/datum/sprite_accessory/horns/dragonhorn,
 		/datum/sprite_accessory/horns/dragonfaceguard
-		)
-
-/datum/customizer/organ/horns/lamia
-	customizer_choices = list(/datum/customizer_choice/organ/horns/lamia)
-	allows_disabling = TRUE
-	default_disabled =  TRUE
-
-/datum/customizer_choice/organ/horns/lamia
-	name = "Horns"
-	organ_type = /obj/item/organ/horns
-	sprite_accessories = list(
-		/datum/sprite_accessory/horns/angler,
 		)
 
 /datum/customizer/organ/horns/lamia

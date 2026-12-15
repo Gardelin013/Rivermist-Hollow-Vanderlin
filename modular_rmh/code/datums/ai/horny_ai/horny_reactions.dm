@@ -3,7 +3,7 @@
 /// Feeds a reaction into a running hunt. Strength is damage for hits, else a count. TRUE when it applied.
 /datum/ai_controller/proc/horny_react(reaction, atom/source, strength = 0)
 	var/mob/living/hunter = pawn
-	if(!istype(hunter) || isnull(blackboard[BB_HORNY_TIME_START]))
+	if(!istype(hunter) || hunter.stat >= UNCONSCIOUS || isnull(blackboard[BB_HORNY_TIME_START]))
 		return FALSE
 	var/mob/living/target = blackboard[BB_BASIC_MOB_CURRENT_HORNY_TARGET]
 	var/datum/horny_family_profile/profile = hunter.get_horny_family_profile()

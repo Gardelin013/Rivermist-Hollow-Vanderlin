@@ -24,6 +24,7 @@
 	* If you are vertically/horizontally adjacent, ensure there are no border objects
 	* If you are diagonally adjacent, ensure you can pass through at least one of the mutually adjacent square.
 		* Passing through in this case ignores anything with the LETPASSTHROW pass flag, such as tables, racks, and morgue trays.
+		* Bars are the exception: dense bars or a closed bar gate on the corner tile blocks the diagonal.
 */
 /turf/Adjacent(atom/neighbor, atom/target = null, atom/movable/mover = null)
 	var/turf/T0 = get_turf(neighbor)
@@ -95,8 +96,15 @@
 		if((mover && O.CanPass(mover, target_dir)) || (!mover && !O.density))
 			continue
 
+		if(O == target || O == mover)
+			continue
+
+		// Bars and closed bar gates on a corner tile stop diagonal reach; only the diagonal check passes border_only = 0.
+		if(!border_only && (istype(O, /obj/structure/bars) || istype(O, /obj/structure/gate/bars)))
+			return FALSE
+
 		//If there's a dense object on the turf, only allow the click to pass if you can throw items over it or it has a special flag.
-		if(O == target || O == mover || (O.pass_flags_self & (LETPASSTHROW|LETPASSCLICKS)))
+		if(O.pass_flags_self & (LETPASSTHROW|LETPASSCLICKS))
 			continue
 
 		if(O.flags_1 & ON_BORDER_1) // windows are on border, check them first

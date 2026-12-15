@@ -178,6 +178,8 @@ type LabourData = {
   contractions: number;
   needed: number;
   births: number;
+  /** Organ slot of the passenger's container: vagina, womb, anus or guts. */
+  organ: string | null;
 } | null;
 
 type BirthsData = {
@@ -524,6 +526,10 @@ export const HoleStatusView = (props: { locale: HoleStatusLocale }) => {
   const anus = holes.find((hole) => hole.id === 'anus') || null;
   const breasts = holes.find((hole) => hole.id === 'breasts') || null;
   const nothing = !vagina && !anus && !breasts && !stomach && !ovipositor;
+  // The womb shares the front card; a labour with no known organ falls back to it.
+  const labourCard =
+    labour &&
+    (!labour.organ || labour.organ === 'womb' ? 'vagina' : labour.organ);
 
   return (
     <Window
@@ -606,15 +612,8 @@ export const HoleStatusView = (props: { locale: HoleStatusLocale }) => {
                     locale={locale}
                   />
                 </WithPicture>
-                {labour && (
-                  <Box bold color="bad" mt={0.5}>
-                    <Icon name="heart-pulse" mr={0.5} />
-                    {locale.womb.labour}
-                    {': '}
-                    {labour.pushing
-                      ? locale.womb.pushing
-                      : `${locale.womb.contraction} ${labour.contractions}/${labour.needed}`}
-                  </Box>
+                {labour && labourCard === 'vagina' && (
+                  <LabourLine labour={labour} locale={locale} />
                 )}
                 {womb && (
                   <WombBlock
@@ -629,6 +628,18 @@ export const HoleStatusView = (props: { locale: HoleStatusLocale }) => {
                   act={act}
                   eggs={vagina.eggs.filter((egg) => !egg.is_hatchling)}
                   title={locale.womb.passageEggs}
+                  locale={locale}
+                />
+                <EggList
+                  act={act}
+                  eggs={vagina.eggs.filter((egg) => egg.is_hatchling)}
+                  title={locale.labels.hatchlingsInside}
+                  locale={locale}
+                />
+                <HatchlingList
+                  act={act}
+                  hatchlings={vagina.hatchlings}
+                  count={vagina.hatchling_count}
                   locale={locale}
                 />
               </Section>
@@ -662,6 +673,9 @@ export const HoleStatusView = (props: { locale: HoleStatusLocale }) => {
                     locale={locale}
                   />
                 </WithPicture>
+                {labour && labourCard === 'anus' && (
+                  <LabourLine labour={labour} locale={locale} />
+                )}
                 <EggBlock act={act} eggs={anus.eggs} locale={locale} />
                 <HatchlingList
                   act={act}
@@ -711,7 +725,16 @@ export const HoleStatusView = (props: { locale: HoleStatusLocale }) => {
                   </Box>
                 }
               >
+                {labour && labourCard === stomach.id && (
+                  <LabourLine labour={labour} locale={locale} />
+                )}
                 <EggBlock act={act} eggs={stomach.eggs} locale={locale} />
+                <HatchlingList
+                  act={act}
+                  hatchlings={stomach.hatchlings}
+                  count={stomach.hatchling_count}
+                  locale={locale}
+                />
               </Section>
             )}
             {ovipositor && (
@@ -786,6 +809,23 @@ export const HoleStatusView = (props: { locale: HoleStatusLocale }) => {
         )}
       </Window.Content>
     </Window>
+  );
+};
+
+const LabourLine = (props: {
+  labour: NonNullable<LabourData>;
+  locale: HoleStatusLocale;
+}) => {
+  const { labour, locale } = props;
+  return (
+    <Box bold color="bad" mt={0.5}>
+      <Icon name="heart-pulse" mr={0.5} />
+      {locale.womb.labour}
+      {': '}
+      {labour.pushing
+        ? locale.womb.pushing
+        : `${locale.womb.contraction} ${labour.contractions}/${labour.needed}`}
+    </Box>
   );
 };
 

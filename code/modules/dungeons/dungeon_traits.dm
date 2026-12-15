@@ -116,14 +116,14 @@
 	weight = 6
 
 /datum/dungeon_room_trait/captives/apply_to_room(datum/pocket_dimension/dungeon/room)
+	var/list/turf/marked = room.get_captive_turfs()
 	var/list/turf/open = room.get_open_dungeon_turfs()
 	var/count = rand(1, 2)
 	for(var/i in 1 to count)
-		if(!length(open))
+		var/list/turf/source = length(marked) ? marked : open
+		if(!length(source))
 			break
-		var/turf/spot = pick(open)
-		open -= spot
-		new /mob/living/carbon/human/npc_in_distress/dungeon(spot)
+		new /mob/living/carbon/human/npc_in_distress/dungeon(pick_n_take(source))
 
 /// A dungeon captive: the ambient-captive mob (randomized species, so it
 /// renders properly) sharing the guardians' faction so they don't maul their

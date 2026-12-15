@@ -19,6 +19,26 @@
 	var/should_reset_stats = TRUE
 	/// Should this advclass spawn with a torch?
 	var/spawn_with_torch = FALSE
+	/// Sea-themed class open only on the ship map.
+	var/voyage_only = FALSE
+
+/// TRUE when the loaded map is the ship voyage map.
+/proc/is_voyage_map()
+	return istype(SSmapping.map_adjustment, /datum/map_adjustment/voyager)
+
+/// TRUE when this map's adjustment removes the class, or it is a ship class off the ship map.
+/datum/job/advclass/proc/closed_on_this_map()
+	if(voyage_only && !is_voyage_map())
+		return TRUE
+	var/datum/map_adjustment/adjustment = SSmapping.map_adjustment
+	return !!(adjustment && (type in adjustment.blacklist))
+
+/// Classes the "No Advanced Class Restrictions" triumph offers: every sorted class open on this map.
+/proc/any_class_triumph_choices()
+	. = list()
+	for(var/datum/job/advclass/class as anything in SSrole_class_handler.sorted_class_categories[CTAG_ALLCLASS])
+		if(length(class.category_tags) && !class.closed_on_this_map())
+			. += class
 
 /datum/job/advclass/after_spawn(mob/living/carbon/human/spawned, client/player_client)
 	. = ..()
@@ -33,6 +53,9 @@
 
 /datum/job/advclass/proc/check_requirements(mob/living/carbon/human/to_check)
 	if(!player_has_job_whitelist(to_check?.client))
+		return FALSE
+
+	if(closed_on_this_map())
 		return FALSE
 
 	if(!prob(roll_chance))
