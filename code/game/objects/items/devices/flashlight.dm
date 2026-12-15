@@ -282,11 +282,7 @@
 	name = "iron lamptern"
 	icon_state = "lamp"
 	desc = "A light to guide the way."
-	light_outer_range = 7
-	on = FALSE
 	flags_1 = CONDUCT_1
-	slot_flags = ITEM_SLOT_HIP
-	force = 1
 	on_damage = 5
 	fuel = 120 MINUTES
 	should_self_destruct = FALSE
@@ -327,30 +323,19 @@
 	icon_state = "bronzelamp"
 	item_state = "bronzelamp"
 	desc = "A marvel of engineering that emits a strange green glow."
-	light_outer_range = 9
+	light_outer_range = 6
 	light_power = 2
 	light_color ="#3fff8f"
-	on = FALSE
 	extinguish_prob = 0
 	melting_material = /datum/material/bronze
-	melt_amount = 75
 
 /obj/item/flashlight/flare/torch/lantern/copper
 	item_weight = 375 GRAMS
 	name = "copper lamptern"
 	icon_state = "clamp"
 	desc = "A simple and cheap lamptern."
-	light_outer_range = 7
-	on = FALSE
-	flags_1 = CONDUCT_1
-	slot_flags = ITEM_SLOT_HIP
-	force = 1
-	on_damage = 5
-	fuel = 120 MINUTES
-	should_self_destruct = FALSE
 	extinguish_prob = 15
 	melting_material = /datum/material/copper
-	melt_amount = 75
 
 /obj/item/flashlight/flare/torch/lantern/copper/getonmobprop(tag)
 	. = ..()
