@@ -6,21 +6,21 @@
 	density = FALSE
 	blade_dulling = DULLING_BASH
 	SET_BASE_PIXEL(0, 32)
-	var/stockpile_index = 1
 	var/datum/withdraw_tab/withdraw_tab = null
-	//RMH EDITED START
-	/// Which TGUI tab is shown: "withdraw" (Extract) or "deposit" (Feed).
-	var/ui_view = "withdraw"
-	//RMH EDITED END
+	var/stockpile_title = "TOWN STOCKPILE"
+	var/extractor_only = FALSE
+	trade_warehouse_id = "waterdeep_banker_main"
 
 /obj/structure/fake_machine/stockpile/Initialize()
 	. = ..()
 	SSroguemachine.stock_machines += src
-	withdraw_tab = new(stockpile_index, src)
+	withdraw_tab = new(src)
 
 /obj/structure/fake_machine/stockpile/Destroy()
+	var/datum/withdraw_tab/cash = withdraw_tab
+	withdraw_tab = null
+	cash?.settle_teardown(get_turf(src), delete_cash_datum = TRUE)
 	SSroguemachine.stock_machines -= src
-	QDEL_NULL(withdraw_tab)
 	return ..()
 
 //RMH EDITED START
@@ -28,7 +28,7 @@
 	. = ..()
 	if(.)
 		return
-	if(!ishuman(user))
+	if(!ishuman(user) || obj_broken || !withdraw_tab)
 		return
 	user.changeNext_move(CLICK_CD_MELEE)
 	playsound(src, 'sound/misc/keyboard_enter.ogg', 100, FALSE, -1)
@@ -40,37 +40,36 @@
 /obj/structure/fake_machine/stockpile/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "Stockpile", "TOWN STOCKPILE", 520, 700)
+		ui = new(user, src, "Stockpile", stockpile_title, 780, 720)
+		if(SStreasury.city_virtual_enabled)
+			ui.set_autoupdate(FALSE)
 		ui.open()
 
 /obj/structure/fake_machine/stockpile/ui_data(mob/user)
 	var/list/data = list()
-	data["title"] = "TOWN STOCKPILE"
+	data["title"] = stockpile_title
+	if(!withdraw_tab)
+		return data
 	data["budget"] = withdraw_tab.budget
-	data["compact"] = withdraw_tab.compact
-	data["can_read"] = user.can_read(src, TRUE) ? TRUE : FALSE
-	data["is_full"] = TRUE
-	data["view"] = ui_view
-	data["items"] = withdraw_tab.get_ui_items()
-	if(ui_view == "deposit")
+	var/can_read = user.can_read(src, TRUE)
+	data["can_read"] = can_read ? TRUE : FALSE
+	data["is_full"] = !extractor_only
+	data["categories"] = rmh_city_category_labels()
+	data["items"] = withdraw_tab.get_ui_items(can_read)
+	var/datum/rmh_trade_warehouse/warehouse = rmh_trade_warehouse(trade_warehouse_id, "banker", src)
+	if(warehouse)
+		data["local_categories"] = warehouse.public_categories(can_read)
+		data["local_rows"] = warehouse.public_rows(can_read)
+	if(!extractor_only)
 		var/list/bounties = list()
 		for(var/datum/stock/bounty/R in SStreasury.stockpile_datums)
 			bounties += list(list(
-				"name" = R.name,
+				"id" = R.city_trade_id,
+				"name" = can_read ? R.name : stars(R.name),
 				"payout" = R.payout_price,
 				"percent" = R.percent_bounty ? TRUE : FALSE,
 			))
 		data["bounties"] = bounties
-		var/list/stocks = list()
-		for(var/datum/stock/stockpile/R in SStreasury.stockpile_datums)
-			stocks += list(list(
-				"name" = R.name,
-				"payout" = R.get_payout_price(),
-				"held" = R.get_held_count(),
-				"oversupply" = R.oversupply_amount,
-				"oversupplied" = (R.get_held_count() >= R.oversupply_amount) ? TRUE : FALSE,
-			))
-		data["stocks"] = stocks
 	return data
 
 /obj/structure/fake_machine/stockpile/ui_act(action, list/params)
@@ -79,27 +78,36 @@
 		return
 	if(!ishuman(usr))
 		return
-	if(!usr.can_perform_action(src, NEED_DEXTERITY|FORBID_TELEKINESIS_REACH))
+	if(!withdraw_tab || obj_broken || !usr.can_perform_action(src, NEED_DEXTERITY|FORBID_TELEKINESIS_REACH))
+		return
+	if(!extractor_only && (usr.real_name in GLOB.outlawed_players))
 		return
 	switch(action)
-		if("set_view")
-			var/v = params["view"]
-			if(v == "withdraw" || v == "deposit")
-				ui_view = v
-			return TRUE
-		if("toggle_compact")
-			withdraw_tab.perform_action(null, list("compact" = "1"))
-			return TRUE
 		if("change")
-			withdraw_tab.perform_action(null, list("change" = "1"))
+			if(!withdraw_tab.refund(get_turf(usr)) && withdraw_tab.budget)
+				say("Could not dispense the balance.")
 			return TRUE
 		if("withdraw")
-			if(withdraw_tab.perform_action(null, list("withdraw" = params["ref"])))
-				playsound(src, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
+			if(withdraw_tab.buy_city_stock(params["ref"], params["price"], usr, params["quality_key"], params["revision"]) && !QDELETED(src))
+				play_stockpile_delivery()
+			return TRUE
+		if("buy_local")
+			if(withdraw_tab.buy_banker_lot(params, usr) && !QDELETED(src))
+				play_stockpile_delivery()
 			return TRUE
 //RMH EDITED END
 
+/obj/structure/fake_machine/stockpile/proc/play_stockpile_delivery()
+	playsound(src, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
+
+/obj/structure/fake_machine/stockpile/atom_break(damage_flag)
+	. = ..()
+	withdraw_tab?.settle_teardown(get_turf(src))
+	SStgui.update_uis(src)
+
 /obj/structure/fake_machine/stockpile/proc/attemptsell(obj/item/I, mob/H, message = TRUE, sound = TRUE)
+	if(SStreasury.city_virtual_enabled || QDELETED(I) || I.has_city_trade_origin())
+		return
 	for(var/datum/stock/R in SStreasury.stockpile_datums)
 		if(istype(I, /obj/item/natural/bundle))
 			var/obj/item/natural/bundle/B = I
@@ -157,114 +165,121 @@
 
 /obj/structure/fake_machine/stockpile/attackby(obj/item/P, mob/user, list/modifiers)
 	if(ishuman(user))
+		if(obj_broken || !withdraw_tab || !user.can_perform_action(src, NEED_DEXTERITY|FORBID_TELEKINESIS_REACH))
+			return
 		if(user.real_name in GLOB.outlawed_players)
 			say("OUTLAW DETECTED! REFUSING SERVICE!")
 			return
 		if(istype(P, /obj/item/coin))
-			withdraw_tab.insert_coins(P)
-			SStgui.update_uis(src) //RMH EDITED
-			return attack_hand(user)
-		else
+			if(withdraw_tab.insert_coins(P, user))
+				SStgui.update_uis(src)
+				return attack_hand(user)
+			return
+		if(extractor_only)
+			return
+		if(!SStreasury.city_virtual_enabled)
 			attemptsell(P, user, TRUE, TRUE)
-			SStgui.update_uis(src) //RMH EDITED
+			SStgui.update_uis(src)
+			return TRUE
+		var/list/sale = city_intake(P, user, TRUE)
+		if(sale)
+			var/payout = sale["payout"]
+			if(payout)
+				to_chat(user, span_notice("[payout] amna was credited to your bank account."))
+			else
+				to_chat(user, span_notice("The stockpile accepted your goods without payment."))
+			if(!QDELETED(src))
+				playsound(src, 'sound/misc/hiss.ogg', 100, FALSE, -1)
+			SStreasury.refresh_city_trade_uis()
+		return TRUE
 
 /obj/structure/fake_machine/stockpile/attack_hand_secondary(mob/user, list/modifiers)
-	. = ..()
-	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
+	if(extractor_only)
+		return ..()
+	sell_goods_on_tile(user)
+	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
+/obj/structure/fake_machine/stockpile/attackby_secondary(obj/item/weapon, mob/user, list/modifiers)
+	if(extractor_only)
+		return ..()
+	sell_goods_on_tile(user)
+	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
+/obj/structure/fake_machine/stockpile/proc/sell_goods_on_tile(mob/user)
+	if(extractor_only || obj_broken || !withdraw_tab || !ishuman(user) || !user.can_perform_action(src, NEED_DEXTERITY|FORBID_TELEKINESIS_REACH))
 		return
-	. = SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
-	if(ishuman(user))
-		if(user.real_name in GLOB.outlawed_players)
-			say("OUTLAW DETECTED! REFUSING SERVICE!")
-			return
-		var/total_value = 0
-		for(var/obj/I in get_turf(src))
-			total_value += attemptsell(I, user, FALSE, FALSE)
-		playsound(src, 'sound/misc/hiss.ogg', 100, FALSE, -1)
-		playsound(src, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
-		if(user in SStreasury.bank_accounts)
-			say("Bulk sold for [total_value] amna...")
-		else
-			say("No account found. Submit your fingers to a Meister for inspection.")
-		SStgui.update_uis(src) //RMH EDITED
+	if(user.real_name in GLOB.outlawed_players)
+		say("OUTLAW DETECTED! REFUSING SERVICE!")
+		return
+	if(SStreasury.city_virtual_enabled)
+		city_bulk_intake(user, TRUE, max_items = 0)
+		return
+	var/total_value = 0
+	for(var/obj/item/item in get_turf(src))
+		total_value += attemptsell(item, user, FALSE, FALSE)
+	playsound(src, 'sound/misc/hiss.ogg', 100, FALSE, -1)
+	playsound(src, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
+	if(user in SStreasury.bank_accounts)
+		say("Bulk sold for [total_value] amna...")
+	else
+		say("No account found. Submit your fingers to a Meister for inspection.")
+	SStgui.update_uis(src)
 
 /datum/withdraw_tab
-	var/stockpile_index = -1
 	var/budget = 0
-	var/compact = FALSE
 	var/obj/structure/fake_machine/parent_structure = null
 
-/datum/withdraw_tab/New(stockpile_param, obj/structure/fake_machine/structure_param)
+/datum/withdraw_tab/New(obj/structure/fake_machine/structure_param)
 	. = ..()
-	stockpile_index = stockpile_param
 	parent_structure = structure_param
 
 //RMH EDITED START
 /// Builds the list of withdrawable stockpile entries for the TGUI.
-/datum/withdraw_tab/proc/get_ui_items()
+/datum/withdraw_tab/proc/get_ui_items(can_read)
 	var/list/items = list()
 	for(var/datum/stock/stockpile/A in SStreasury.stockpile_datums)
-		items += list(list(
-			"ref" = "[REF(A)]",
-			"name" = A.name,
-			"desc" = A.desc,
-			"held" = A.get_held_count(),
-			"price" = A.withdraw_price,
+		var/virtual = SStreasury.city_virtual_enabled
+		var/price = virtual ? A.city_buy_price() : A.withdraw_price
+		var/list/row = list(
+			"ref" = A.city_trade_id,
+			"name" = can_read ? A.name : stars(A.name),
+			"desc" = can_read ? A.desc : stars(A.desc),
+			"tooltip" = can_read ? rmh_trade_tooltip(A.item_type) : null,
+			"category" = A.city_category,
+			"held" = virtual ? A.get_city_amount() : A.get_held_count(),
+			"limit" = virtual ? A.get_quality_limit(1) : null,
+			"price" = price,
+			"payout" = A.get_payout_price(),
+			"accept_enabled" = A.accept_enabled,
+			"oversupply" = virtual ? null : A.oversupply_amount,
 			"disabled" = A.withdraw_disabled ? TRUE : FALSE,
-			"affordable" = (budget >= A.withdraw_price) ? TRUE : FALSE,
-		))
+			"affordable" = budget >= price ? TRUE : FALSE,
+		)
+		if(virtual)
+			row["quality_key"] = "q1"
+			row["revision"] = A.city_revision
+			row["variants"] = A.city_variant_rows(can_read)
+		items += list(row)
 	return items
 //RMH EDITED END
 
-/datum/withdraw_tab/proc/perform_action(href, href_list)
-	if(href_list["withdraw"])
-		var/datum/stock/D = locate(href_list["withdraw"]) in SStreasury.stockpile_datums
-
-		var/total_price = D.withdraw_price
-
-		if(!D)
-			return FALSE
-		if(D.withdraw_disabled)
-			return FALSE
-		if(D.get_held_count() <= 0)
-			parent_structure.say("Insufficient stock.")
-		else if(total_price > budget)
-			parent_structure.say("Insufficient amna.")
-		else
-			var/obj/item/I = D.withdraw_item()
-			if(!I)
-				parent_structure.say("Could not retrieve item from stockpile.")
-				return FALSE
-
-			budget -= total_price
-			record_round_statistic(STATS_STOCKPILE_REVENUE, total_price)
-			SStreasury.give_money_treasury(D.withdraw_price, "stockpile withdraw")
-
-			var/mob/user = usr
-			if(!user.put_in_hands(I))
-				I.forceMove(get_turf(user))
-			playsound(parent_structure, 'sound/misc/hiss.ogg', 100, FALSE, -1)
-		return TRUE
-	if(href_list["compact"])
-		if(!usr.can_perform_action(parent_structure, NEED_DEXTERITY|FORBID_TELEKINESIS_REACH))
-			return FALSE
-		if(ishuman(usr))
-			compact = !compact
-		return TRUE
-	if(href_list["change"])
-		if(!usr.can_perform_action(parent_structure, NEED_DEXTERITY|FORBID_TELEKINESIS_REACH))
-			return FALSE
-		if(ishuman(usr))
-			if(budget > 0)
-				parent_structure.budget2change(budget, usr)
-				budget = 0
-		return TRUE
-
-/datum/withdraw_tab/proc/insert_coins(obj/item/coin/C)
-	budget += C.get_real_price()
-	qdel(C)
-	playsound(parent_structure, 'sound/misc/coininsert.ogg', 100, TRUE, -1)
+/datum/withdraw_tab/proc/insert_coins(obj/item/coin/coins, mob/user)
+	if(transaction_active || coins.loc != user || !rmh_city_integer(coins.get_real_price(), 1, 1000000 - budget))
+		return FALSE
+	transaction_active = TRUE
+	var/amount = coins.get_real_price()
+	if(!rmh_city_secure_item(coins, user, parent_structure) || coins.get_real_price() != amount)
+		rmh_city_restore_item(coins, user, get_turf(user), TRUE)
+		complete_transaction()
+		return FALSE
+	budget += amount
+	qdel(coins)
+	if(!QDELETED(parent_structure))
+		playsound(parent_structure, 'sound/misc/coininsert.ogg', 100, TRUE, -1)
+	complete_transaction()
+	return TRUE
 
 /proc/stock_announce(message)
 	for(var/obj/structure/fake_machine/stockpile/S in SSroguemachine.stock_machines)
-		S.say(message, spans = list("info"))
+		if(!S.extractor_only)
+			S.say(message, spans = list("info"))

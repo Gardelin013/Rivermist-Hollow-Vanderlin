@@ -281,6 +281,9 @@ function constraintPosition(pos: Point, size: Point): [boolean, Point] {
 
 // Start dragging the window
 export function dragStartHandler(event): void {
+  if (event.button !== 0) {
+    return;
+  }
   logger.log('drag start');
   dragging = true;
   dragPointOffset = vecSubtract(
@@ -323,6 +326,9 @@ function dragMoveHandler(event: MouseEvent): void {
 export const resizeStartHandler =
   (x: number, y: number) =>
   (event: MouseEvent): void => {
+    if (event.button !== 0) {
+      return;
+    }
     resizeMatrix = [x, y];
     logger.log('resize start', resizeMatrix);
     resizing = true;

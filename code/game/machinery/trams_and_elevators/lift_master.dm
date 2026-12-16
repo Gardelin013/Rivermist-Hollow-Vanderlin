@@ -837,6 +837,8 @@ GLOBAL_LIST_EMPTY(active_lifts_by_type)
 				continue
 			if(istype(listed_atom, /obj/item/paper/scroll) || istype(listed_atom, /obj/item/coin))
 				continue
+			if(rmh_trade_has_city_cargo(listed_atom))
+				continue
 
 			var/old_price = faction.get_actual_sell_price(listed_atom.type, sell_modifier)
 			var/bounty_status = faction.handle_selling(listed_atom)

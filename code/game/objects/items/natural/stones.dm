@@ -147,10 +147,11 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 	var/magicstone = FALSE
 	resistance_flags = FIRE_PROOF
 
-/obj/item/natural/stone/Initialize()
+/obj/item/natural/stone/Initialize(mapload, generate_lore = TRUE)
 	. = ..()
 	icon_state = "stone[rand(1,4)]"
-	stone_lore()
+	if(generate_lore)
+		stone_lore()
 
 /obj/item/natural/stone/on_consume(mob/living/eater)
 	. = ..()

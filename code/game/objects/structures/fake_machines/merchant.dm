@@ -175,6 +175,7 @@ GLOBAL_VAR_INIT(sky_handler_levy, 0.5)
 		if(!E)
 			continue
 		var/gross = 0
+		var/refused_city_cargo = FALSE
 		for(var/obj/I in T)
 			if(I.anchored)
 				continue
@@ -184,6 +185,9 @@ GLOBAL_VAR_INIT(sky_handler_levy, 0.5)
 			// port excludes /obj/item/roguecoin (which does not exist in Vanderlin),
 			// so the beacon would keep selling coins - including its own change.
 			if(istype(I, /obj/item/coin))
+				continue
+			if(rmh_trade_has_city_cargo(I))
+				refused_city_cargo = TRUE
 				continue
 			var/datum/world_faction/faction = SSmerchant.active_faction
 			var/market_modifier = faction?.return_sell_modifier(I.type) || 1
@@ -219,6 +223,8 @@ GLOBAL_VAR_INIT(sky_handler_levy, 0.5)
 				I.visible_message(span_warning("[I] is sucked into the air!"))
 				qdel(I)
 				play_sound = TRUE
+		if(refused_city_cargo)
+			E.visible_message(span_notice("[src] refuses to airlift goods issued by the city stockpile."))
 		gross = round(gross)
 		if(gross > 0)
 			settle_export(gross, E, guild_exempt)
@@ -332,13 +338,9 @@ GLOBAL_VAR_INIT(sky_handler_levy, 0.5)
 	unlock_sound = 'sound/misc/beep.ogg'
 	lock_sound = 'sound/misc/beep.ogg'
 	lock = /datum/lock/key/goldface
-	var/list/held_items = list()
+	trade_warehouse_id = "waterdeep_merchant_main"
 	var/budget = 200
 	var/upgrade_flags
-	var/current_cat
-	var/base_price = 0
-	var/final_price = 0
-	var/taxes = 0
 	//RMH EDITED START
 	/// Flat percentage markup added on top of the base pack cost (0.5 = +50%).
 	/// Used by the public SILVERFACE tier; GOLDFACE keeps it at 0.
@@ -349,10 +351,8 @@ GLOBAL_VAR_INIT(sky_handler_levy, 0.5)
 	var/motto = "GOLDFACE - In the name of greed."
 	/// TRUE on the public SILVERFACE tier (anyone may buy; cannot be locked).
 	var/is_public = FALSE
-	/// Active text search across all categories (empty = browse by category).
-	var/search = ""
-	/// Cap on search results sent to the UI.
-	var/result_cap = 60
+	/// A batch is being prepared or delivered. The cash is already reserved.
+	var/sale_in_progress = FALSE
 	/// Running tally of import tax paid / dodged through this machine.
 	var/tariff_paid = 0
 	var/tariff_evaded = 0
@@ -368,18 +368,20 @@ GLOBAL_VAR_INIT(sky_handler_levy, 0.5)
 
 /obj/structure/fake_machine/merchantvend/atom_break(damage_flag)
 	. = ..()
-	budget2change(budget)
+	claim_refundable_cash(get_turf(src))
 	set_light(0)
+	SStgui.update_uis(src)
 
 /obj/structure/fake_machine/merchantvend/atom_fix()
 	. = ..()
 	set_light(1, 1, 1, l_color =  "#1b7bf1")
+	SStgui.update_uis(src)
 
 /obj/structure/fake_machine/merchantvend/Destroy()
-	. = ..()
 	GLOB.goldface_vendors -= src //RMH EDITED
-	budget2change(budget)
+	claim_refundable_cash(get_turf(src))
 	set_light(0)
+	return ..()
 
 //RMH EDITED START
 /// The effective service-fee multiplier for this machine (0 on GOLDFACE).
@@ -390,12 +392,14 @@ GLOBAL_VAR_INIT(sky_handler_levy, 0.5)
 /// Single source of truth for browsing, searching AND buying, so the search
 /// can never surface (or sell) goods outside the machine's own trade.
 /obj/structure/fake_machine/merchantvend/proc/pack_in_stock(datum/supply_pack/P)
-	if(!P)
+	if(QDELETED(P))
 		return FALSE
 	if(P.hidden || P.contraband || !P.unlocked || (P.special && !P.special_enabled))
 		return FALSE
-	var/pack_cat = length(P.group) ? P.group : MERCHANT_CAT_MISC
-	return (pack_cat in unlocked_cats)
+	return (get_pack_category(P) in unlocked_cats)
+
+/obj/structure/fake_machine/merchantvend/proc/get_pack_category(datum/supply_pack/pack)
+	return length(pack.group) ? pack.group : MERCHANT_CAT_MISC
 
 /// Resolve a base pack path to the active faction's independently priced market datum.
 /obj/structure/fake_machine/merchantvend/proc/get_market_pack(pack_type)
@@ -410,19 +414,28 @@ GLOBAL_VAR_INIT(sky_handler_levy, 0.5)
 /// Shared price calc so the display and the buy path can never disagree.
 /// The service fee is a markup on the good; import tax is charged on the
 /// raw pack cost only (mirrors the original GOLDFACE tax behaviour).
-/obj/structure/fake_machine/merchantvend/proc/get_pack_price(datum/supply_pack/PA, include_tax = TRUE)
-	PA = get_market_pack(PA)
-	if(!pack_in_stock(PA))
-		return 0
-	var/cost = PA.cost + (PA.cost * get_effective_fee())
-	if(include_tax && !(upgrade_flags & UPGRADE_NOTAX))
-		cost += round(SStreasury.tax_value * PA.cost)
-	return round(cost)
+/obj/structure/fake_machine/merchantvend/proc/get_pack_quote(datum/supply_pack/pack, resale_rate)
+	var/base_price = round(pack.cost + (pack.cost * get_effective_fee()))
+	var/import_tax = round(SStreasury.tax_value * pack.cost)
+	var/free_from_import_tax = (upgrade_flags & UPGRADE_NOTAX) != 0
+	var/charged_import_tax = free_from_import_tax ? 0 : import_tax
+	var/resale_tax = round(pack.cost * (resale_rate / 100))
+	return list(
+		"price" = base_price + charged_import_tax + resale_tax,
+		"price_tariff" = charged_import_tax,
+		"price_resale" = resale_tax,
+		"avoided_tariff" = free_from_import_tax ? import_tax : 0,
+		"price_revision" = "[SSmerchant.trade_market_epoch]:[pack.cost]:[base_price]:[free_from_import_tax]:[import_tax]:[resale_rate]",
+	)
 //RMH EDITED END
 
 /obj/structure/fake_machine/merchantvend/attackby(obj/item/I, mob/user, list/modifiers)
 	if(istype(I, /obj/item/coin))
+		if(obj_broken || sale_in_progress || QDELETED(I))
+			return
 		var/money = I.get_real_price()
+		if(money <= 0)
+			return
 		budget += money
 		qdel(I)
 		to_chat(user, span_info("I put [money] amna in [src]."))
@@ -438,6 +451,9 @@ GLOBAL_VAR_INIT(sky_handler_levy, 0.5)
 		return
 	if(!ishuman(user))
 		return
+	if(obj_broken)
+		to_chat(user, span_warning("It's broken."))
+		return
 	if(locked() && !is_public)
 		to_chat(user, span_warning("It's locked. Of course."))
 		return
@@ -449,169 +465,77 @@ GLOBAL_VAR_INIT(sky_handler_levy, 0.5)
 	return GLOB.physical_state
 
 /obj/structure/fake_machine/merchantvend/ui_interact(mob/user, datum/tgui/ui)
+	if(!can_trade(user))
+		return
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "Goldface", name, 880, 800)
+		ui.set_autoupdate(FALSE)
 		ui.open()
 
 /obj/structure/fake_machine/merchantvend/proc/is_proprietor(mob/user)
 	if(!ishuman(user))
 		return FALSE
 	var/mob/living/carbon/human/H = user
-	return H.job == "Merchant"
+	return is_merchant_job(H.mind?.assigned_role) || H.job == "Merchant"
 
 /obj/structure/fake_machine/merchantvend/ui_data(mob/user)
-	var/list/data = list()
-	var/dodging = (upgrade_flags & UPGRADE_NOTAX) ? TRUE : FALSE
-	data["motto"] = motto
-	data["budget"] = budget
-	data["can_read"] = user.can_read(src, TRUE) ? TRUE : FALSE
-	data["locked"] = locked() ? TRUE : FALSE
-	data["is_public"] = is_public
-	data["is_proprietor"] = is_proprietor(user)
-	data["is_agent"] = FALSE
-	data["is_command_center"] = FALSE
-	data["tariff_rate_pct"] = round(SStreasury.tax_value * 100)
-	data["tariff_paid"] = tariff_paid
-	data["tariff_evaded"] = tariff_evaded
-	data["dodging"] = dodging
+	var/list/data = list(
+		"motto" = motto,
+		"budget" = budget,
+		"can_read" = user.can_read(src, TRUE) ? TRUE : FALSE,
+		"locked" = locked() || obj_broken,
+		"is_public" = is_public,
+		"is_proprietor" = !is_public && is_proprietor(user),
+		"tariff_rate_pct" = round(SStreasury.tax_value * 100),
+		"tariff_paid" = tariff_paid,
+		"tariff_evaded" = tariff_evaded,
+		"dodging" = (upgrade_flags & UPGRADE_NOTAX) != 0,
+	)
 	if(get_effective_fee() > 0)
 		data["public_margin_pct"] = round(get_effective_fee() * 100)
 		data["public_margin_label"] = "Waterdeep's Margin"
-	data["categories"] = unlocked_cats
-	data["current_category"] = current_cat
-	data["search"] = search
-	data["search_mode"] = (length(search) > 0) ? TRUE : FALSE
-	data["result_cap"] = result_cap
+	if(!can_trade(user))
+		return data
 
-	var/list/packs = list()
-	var/total_matches = 0
-	var/searching = (length(search) > 0)
-	var/browsing_misc = (current_cat == MERCHANT_CAT_MISC)
-	if(searching || (current_cat && (current_cat in unlocked_cats)))
-		var/list/matched = list()
-		var/datum/world_faction/faction = SSmerchant.active_faction
-		for(var/pack in faction?.faction_supply_packs)
-			var/datum/supply_pack/P = faction.faction_supply_packs[pack]
-			// Never leave this machine's own catalogue, search included.
-			if(!pack_in_stock(P))
-				continue
-			if(searching)
-				if(!findtext(P.name, search))
-					continue
-			else if(browsing_misc)
-				if(length(P.group))
-					continue
-			else if(P.group != current_cat)
-				continue
-			matched += P
-		total_matches = length(matched)
-		var/count = 0
-		for(var/datum/supply_pack/P in sortList(matched))
-			count++
-			if(searching && count > result_cap)
-				break
-			var/price_base = round(P.cost + (P.cost * get_effective_fee()))
-			var/price_tariff = dodging ? 0 : round(SStreasury.tax_value * P.cost)
-			packs += list(list(
-				"ref" = "[P.type]",
-				"name" = P.name,
-				"category" = length(P.group) ? P.group : MERCHANT_CAT_MISC,
-				"qty" = (islist(P.contains) ? length(P.contains) : 1),
-				"price" = price_base + price_tariff,
-				"price_base" = price_base,
-				"price_tariff" = price_tariff,
-			))
-	data["total_matches"] = total_matches
-	data["packs"] = packs
+	var/datum/rmh_trade_warehouse/warehouse = get_merchant_warehouse()
+	var/list/catalog = get_trade_catalog(data["can_read"], warehouse)
+	data += catalog
+	if(can_manage_warehouse(user))
+		data["can_manage_warehouse"] = TRUE
+		data["warehouse"] = warehouse?.owner_data(data["can_read"])
 	return data
 
-/obj/structure/fake_machine/merchantvend/ui_act(action, list/params)
+/obj/structure/fake_machine/merchantvend/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
 	if(.)
 		return
-	if(!ishuman(usr))
+	var/mob/living/carbon/human/customer = ui?.user
+	if(!can_trade(customer) || sale_in_progress)
 		return
-	if(!usr.can_perform_action(src, NEED_DEXTERITY|FORBID_TELEKINESIS_REACH) || (locked() && !is_public))
-		return
-	var/mob/living/carbon/human/human_mob = usr
 	switch(action)
-		if("changecat")
-			var/selected_category = params["category"]
-			if(selected_category && (selected_category in unlocked_cats))
-				current_cat = selected_category
-			else
-				current_cat = null
-			return TRUE
-		if("set_search")
-			search = trim(params["search"])
-			return TRUE
-		if("clear_search")
-			search = ""
-			return TRUE
-		if("change")
-			if(budget > 0)
-				budget2change(budget, human_mob)
-				budget = 0
+		if("refund")
+			if(claim_refundable_cash(get_turf(customer)))
 				playsound(src, 'sound/misc/beep.ogg', 100, FALSE, -1)
 			return TRUE
 		if("secrets")
-			if(!is_proprietor(human_mob) || is_public)
-				return TRUE
-			if(upgrade_flags & UPGRADE_NOTAX)
-				upgrade_flags &= ~UPGRADE_NOTAX
-			else
-				upgrade_flags |= UPGRADE_NOTAX
+			if(!is_proprietor(customer) || is_public)
+				return FALSE
+			upgrade_flags ^= UPGRADE_NOTAX
 			playsound(src, 'sound/misc/beep.ogg', 100, FALSE, -1)
 			return TRUE
 		if("buy")
-			var/path = text2path(params["ref"])
-			if(!ispath(path, /datum/supply_pack))
-				message_admins("MERCHANT [usr.key] IS TRYING TO BUY A [path] WITH THE GOLDFACE. THIS IS AN EXPLOIT.")
-				return TRUE
-			var/datum/supply_pack/picked_pack = get_market_pack(path)
-			if(!picked_pack)
-				return TRUE
-			// Server-side stock check: a stale UI or a spoofed ref cannot buy
-			// goods this machine does not trade in.
-			if(!pack_in_stock(picked_pack))
-				say("We don't deal in that here!")
-				return TRUE
-			base_price = round(picked_pack.cost + (picked_pack.cost * get_effective_fee()))
-			taxes = round(SStreasury.tax_value * picked_pack.cost)
-			final_price = round(base_price + taxes)
-			if(upgrade_flags & UPGRADE_NOTAX)
-				final_price = base_price
-			if(budget < final_price)
-				say("Not enough!")
-				return TRUE
-			budget -= final_price
-			record_round_statistic(value_record_key, final_price)
-			if(!(upgrade_flags & UPGRADE_NOTAX))
-				SStreasury.give_money_treasury(taxes, "goldface import tax")
-				record_featured_stat(FEATURED_STATS_TAX_PAYERS, human_mob, taxes)
-				record_round_statistic(STATS_TAXES_COLLECTED, taxes)
-				tariff_paid += taxes
-			else
-				record_round_statistic(STATS_TAXES_EVADED, taxes)
-				tariff_evaded += taxes
-			for(var/spawn_type in picked_pack.contains)
-				var/atom/movable/purchased_item = new spawn_type(get_turf(human_mob))
-				if(picked_pack.admin_spawned)
-					purchased_item.flags_1 |= ADMIN_SPAWNED_1
-				if(isitem(purchased_item))
-					var/list/quality_result = SSmerchant.active_faction?.get_faction_quality_calculator(purchased_item)
-					if(quality_result)
-						create_quality_item(purchased_item, quality_result[1], quality_override = quality_result[2])
-			SSmerchant.active_faction?.apply_purchase_demand_pressure(picked_pack, 1)
-			SSmerchant.active_faction?.handle_supply_purchase(picked_pack)
-			SSmerchant.refresh_ledger_uis()
-			// NOTE: do NOT qdel(picked_pack) here. Supply packs are shared
-			// singletons owned by SSmerchant; deleting one hard-deletes a datum
-			// that stays referenced in SSmerchant.supply_packs and the faction
-			// pools, and would corrupt the catalogue for every other vendor.
-			playsound(src, 'sound/misc/beep.ogg', 100, FALSE, -1)
+			var/row_id = params["row_id"]
+			if(!istext(row_id) || length(row_id) > 80)
+				return FALSE
+			if(findtext(row_id, "merchant_import:") == 1)
+				buy_import(customer, row_id, params["expected_revision"], params["expected_price"])
+			else if(is_public)
+				buy_warehouse_listing(customer, row_id, params["expected_revision"], params["expected_price"])
 			return TRUE
+	if(can_manage_warehouse(customer))
+		return perform_merchant_warehouse_action(action, params, customer)
+	return FALSE
 //RMH EDITED END
 
 #undef UPGRADE_NOTAX
@@ -659,6 +583,7 @@ GLOBAL_VAR_INIT(sky_handler_levy, 0.5)
 
 /obj/structure/fake_machine/merchantvend/public/smith
 	name = "Smithy's SILVERFACE"
+	trade_warehouse_id = null
 	desc = "A public SILVERFACE stocked with the wares of the smithing trade."
 	// Metalwork only: every piece here needs a bar on the anvil, even the ones
 	// that also use leather or cloth (splint, chain, etc).
@@ -674,6 +599,7 @@ GLOBAL_VAR_INIT(sky_handler_levy, 0.5)
 
 /obj/structure/fake_machine/merchantvend/public/tailor
 	name = "Tailor's SILVERFACE"
+	trade_warehouse_id = null
 	desc = "A public SILVERFACE stocked with garments and light protection."
 	// Cloth and leather only: nothing here carries a scrap of metal.
 	unlocked_cats = list(
@@ -695,6 +621,7 @@ GLOBAL_VAR_INIT(sky_handler_levy, 0.5)
 
 /obj/structure/fake_machine/merchantvend/public/apothecary
 	name = "Apothecary's SILVERFACE"
+	trade_warehouse_id = null
 	desc = "A public SILVERFACE stocked with tinctures and remedies."
 	unlocked_cats = list(
 		"Medicine",

@@ -14,6 +14,11 @@ GLOBAL_LIST_EMPTY(storage_objects)
 
 /obj/structure/stockpile_storage/Initialize(mapload)
 	. = ..()
+	if(istype(src, /obj/structure/stockpile_storage/trade_warehouse))
+		return
+	if(CONFIG_GET(flag/rmh_virtual_city_stockpile))
+		REGISTER_REQUIRED_MAP_ITEM(0, INFINITY)
+		return
 	REGISTER_REQUIRED_MAP_ITEM(1, INFINITY)
 	LAZYADD(GLOB.storage_objects, src)
 

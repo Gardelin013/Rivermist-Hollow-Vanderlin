@@ -8,6 +8,8 @@
 	SET_BASE_PIXEL(0, 32)
 
 /obj/structure/fake_machine/submission/proc/attemptsell(obj/item/I, mob/H, message = TRUE, sound = TRUE)
+	if(SStreasury.city_virtual_enabled)
+		return
 	for(var/datum/stock/R in SStreasury.stockpile_datums)
 		if(istype(I, /obj/item/natural/bundle))
 			var/obj/item/natural/bundle/B = I
@@ -75,6 +77,11 @@
 
 /obj/structure/fake_machine/submission/attackby(obj/item/P, mob/user, list/modifiers)
 	if(ishuman(user))
+		if(SStreasury.city_virtual_enabled)
+			if(city_intake(P, user, FALSE))
+				playsound(src, 'sound/misc/hiss.ogg', 100, FALSE, -1)
+				SStreasury.refresh_city_trade_uis()
+			return TRUE
 		attemptsell(P, user, TRUE, TRUE)
 		return TRUE
 
@@ -84,6 +91,9 @@
 		return
 	. = SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 	if(ishuman(user))
+		if(SStreasury.city_virtual_enabled)
+			city_bulk_intake(user, FALSE)
+			return TRUE
 		for(var/obj/I in get_turf(src))
 			attemptsell(I, user, FALSE, FALSE)
 		say("Bulk submission in progress...")

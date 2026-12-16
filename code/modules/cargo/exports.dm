@@ -69,7 +69,7 @@
 //				sold = E.sell_object(thing, report, dry_run, allowed_categories , apply_elastic)
 //				report.exported_atoms += " [thing.name]"
 //				break
-		if(thing.get_real_price() > 0)
+		if(thing.get_real_price() > 0 && !rmh_trade_has_city_cargo(thing))
 			newbudget += thing.sellprice
 			report.total_value[thing] += thing.sellprice
 			report.total_amount[thing] += 1

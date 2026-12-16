@@ -76,7 +76,7 @@
 					continue
 				if(!isturf(I.loc))
 					continue
-				if(!(I.type in accepted_items))
+				if(!(I.type in accepted_items) || rmh_trade_has_city_cargo(I))
 					continue
 				var/prize = I.get_real_price() * 1 // 500% was a bit ridiculous, they've been rebalanced anyhow.
 				if(prize >= 1)
@@ -97,6 +97,8 @@
 
 #define UPGRADE_NOTAX		(1<<0)
 
+GLOBAL_LIST_EMPTY(purity_vendors)
+
 /obj/structure/fake_machine/drugmachine
 	name = "PURITY"
 	desc = "You want to destroy your life."
@@ -107,172 +109,203 @@
 	anchored = TRUE
 	layer = BELOW_OBJ_LAYER
 	lock = /datum/lock/key/purity
-	var/list/held_items = list()
 	var/budget = 0
 	var/upgrade_flags
-	var/current_cat
+	var/purchase_in_progress = FALSE
 	var/list/available_categories = list("Narcotics", "Instruments")
 
 /obj/structure/fake_machine/drugmachine/Initialize()
 	. = ..()
+	GLOB.purity_vendors += src
 	set_light(1, 1, 1, l_color =  "#8f06b5")
 
 /obj/structure/fake_machine/drugmachine/atom_break(damage_flag)
 	. = ..()
-	budget2change(budget)
+	refund_purity_budget(get_turf(src))
+	SStgui.update_uis(src)
 	set_light(0)
 
 /obj/structure/fake_machine/drugmachine/atom_fix()
 	. = ..()
 	set_light(1, 1, 1, l_color =  "#8f06b5")
+	SStgui.update_uis(src)
 
 /obj/structure/fake_machine/drugmachine/Destroy()
-	. = ..()
-	budget2change(budget)
+	GLOB.purity_vendors -= src
+	refund_purity_budget(get_turf(src))
 	set_light(0)
+	return ..()
 
 /obj/structure/fake_machine/drugmachine/attackby(obj/item/I, mob/user, list/modifiers)
 	. = ..()
-	if(istype(I, /obj/item/coin/inqcoin))
+	if(. || QDELETED(I) || !istype(I, /obj/item/coin) || istype(I, /obj/item/coin/inqcoin) || !can_use_purity(user))
 		return
-	if(istype(I, /obj/item/coin))
-		var/money = I.get_real_price()
-		budget += money
-		qdel(I)
-		to_chat(user, span_info("I put [money] amna in [src]."))
-		playsound(src, 'sound/misc/machinevomit.ogg', 100, TRUE, -1)
-		return attack_hand(user)
-
-/obj/structure/fake_machine/drugmachine/Topic(href, href_list)
-	. = ..()
-	if(!ishuman(usr))
+	var/money = I.get_real_price()
+	if(!isnum(money) || money < 1)
 		return
-	if(!usr.can_perform_action(src, NEED_DEXTERITY|FORBID_TELEKINESIS_REACH) || locked())
-		return
-	var/mob/living/carbon/human/human_mob = usr
-	if(href_list["buy"])
-		var/path = text2path(href_list["buy"])
-		if(!ispath(path, /datum/supply_pack))
-			message_admins("APOTHECARY [usr.key] IS TRYING TO BUY A [path] WITH THE GOLDFACE. THIS IS AN EXPLOIT.")
-			return
-		var/datum/supply_pack/PA = SSmerchant.supply_packs[path]
-		//RMH EDITED START
-		// Abstract packs never enter SSmerchant.supply_packs, so a valid-looking
-		// path can still resolve to null and runtime on PA.cost below.
-		if(!PA)
-			return
-		// This is an href UI: the buy link can be forged with any pack type.
-		// Only sell what this machine actually stocks.
-		if(!(PA.group in available_categories))
-			say("We don't deal in that here!")
-			return
-		//RMH EDITED END
-		var/cost = PA.cost
-		var/tax_amt=round(SStreasury.tax_value * cost)
-		cost=cost+tax_amt
-		if(upgrade_flags & UPGRADE_NOTAX)
-			cost = PA.cost
-		if(budget >= cost)
-			budget -= cost
-			record_round_statistic(STATS_PURITY_VALUE_SPENT, cost)
-			if(!(upgrade_flags & UPGRADE_NOTAX))
-				SStreasury.give_money_treasury(tax_amt, "goldface import tax")
-				record_featured_stat(FEATURED_STATS_TAX_PAYERS, human_mob, tax_amt)
-				record_round_statistic(STATS_TAXES_COLLECTED, tax_amt)
-			else
-				record_round_statistic(STATS_TAXES_EVADED, tax_amt)
-		else
-			say("Not enough!")
-			return
-		var/pathi = pick(PA.contains)
-		var/obj/item/I = new pathi(get_turf(src))
-		human_mob.put_in_hands(I)
-		//RMH EDITED START
-		// Do NOT qdel(PA). Supply packs are shared singletons owned by
-		// SSmerchant; the list keeps referencing it, so this only produced a
-		// hard delete per purchase and corrupted the catalogue for every other
-		// vendor reading the same datum.
-		//RMH EDITED END
-	if(href_list["change"])
-		if(budget > 0)
-			budget2change(budget, usr)
-			budget = 0
-	if(href_list["changecat"])
-		var/selected_category = href_list["changecat"]
-
-		if (selected_category in available_categories)
-			current_cat = selected_category
-		else
-			current_cat = null
-	if(href_list["secrets"])
-		var/list/options = list()
-		if(upgrade_flags & UPGRADE_NOTAX)
-			options += "Enable Paying Taxes"
-		else
-			options += "Stop Paying Taxes"
-		var/select = input(usr, "Please select an option.", "", null) as null|anything in options
-		if(!select)
-			return
-		if(!usr.can_perform_action(src, NEED_DEXTERITY|FORBID_TELEKINESIS_REACH) || locked())
-			return
-		switch(select)
-			if("Enable Paying Taxes")
-				upgrade_flags &= ~UPGRADE_NOTAX
-				playsound(src, 'sound/misc/beep.ogg', 100, FALSE, -1)
-			if("Stop Paying Taxes")
-				upgrade_flags |= UPGRADE_NOTAX
-				playsound(src, 'sound/misc/beep.ogg', 100, FALSE, -1)
-	return attack_hand(usr)
+	budget += money
+	qdel(I)
+	to_chat(user, span_info("I put [money] amna in [src]."))
+	playsound(src, 'sound/misc/machinevomit.ogg', 100, TRUE, -1)
+	SStgui.update_uis(src)
+	ui_interact(user)
+	return TRUE
 
 /obj/structure/fake_machine/drugmachine/attack_hand(mob/living/user)
 	. = ..()
 	if(.)
 		return
-	if(!ishuman(user))
-		return
 	if(locked())
-		to_chat(user, "<span class='warning'>It's locked. Of course.</span>")
+		to_chat(user, span_warning("It's locked. Of course."))
+		return
+	if(!can_use_purity(user))
 		return
 	user.changeNext_move(CLICK_CD_MELEE)
 	playsound(src, 'sound/misc/beep.ogg', 100, FALSE, -1)
-	var/canread = user.can_read(src, TRUE)
-	var/contents
-	contents = "<center>PURITY - In the pursuit of pleasure.<BR>"
-	contents += "<a href='byond://?src=[REF(src)];change=1'>AMNA LOADED:</a> [budget]<BR>"
+	ui_interact(user)
 
-	var/mob/living/carbon/human/H = user
-	if(H.job == "Apothecary")
-		if(canread)
-			contents += "<a href='byond://?src=[REF(src)];secrets=1'>Secrets</a>"
-		else
-			contents += "<a href='byond://?src=[REF(src)];secrets=1'>[stars("Secrets")]</a>"
+/obj/structure/fake_machine/drugmachine/ui_state(mob/user)
+	return GLOB.physical_state
 
-	contents += "</center><BR>"
+/obj/structure/fake_machine/drugmachine/ui_interact(mob/user, datum/tgui/ui)
+	if(!can_use_purity(user))
+		return
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "Purity", name, 760, 680)
+		ui.set_autoupdate(FALSE)
+		ui.open()
 
-	if(isnull(current_cat))
-		contents += "<center>"
+/obj/structure/fake_machine/drugmachine/proc/can_use_purity(mob/user)
+	return !QDELETED(src) && ishuman(user) && !QDELETED(user) && !locked() && !obj_broken && user.can_perform_action(src, NEED_DEXTERITY | FORBID_TELEKINESIS_REACH)
+
+/obj/structure/fake_machine/drugmachine/proc/can_change_purity_tax(mob/living/carbon/human/user)
+	if(!can_use_purity(user))
+		return FALSE
+	return user.job == "Apothecary" || istype(user.mind?.assigned_role, /datum/job/advclass/town_scholar/town_physician)
+
+/obj/structure/fake_machine/drugmachine/proc/purity_packs()
+	var/list/packs = list()
+	for(var/pack_type in SSmerchant.supply_packs)
+		var/datum/supply_pack/pack = SSmerchant.supply_packs[pack_type]
+		// Contraband is part of PURITY's ordinary Narcotics assortment.
+		if((pack.group in available_categories) && pack.unlocked && !pack.hidden && (!pack.special || pack.special_enabled) && length(pack.contains))
+			packs += pack
+	return packs
+
+/obj/structure/fake_machine/drugmachine/proc/purity_quote(datum/supply_pack/pack)
+	var/tax = round(SStreasury.tax_value * pack.cost)
+	var/tax_exempt = !!(upgrade_flags & UPGRADE_NOTAX)
+	return list("price" = pack.cost + (tax_exempt ? 0 : tax), "tax" = tax, "exempt" = tax_exempt, "revision" = "[pack.cost]:[tax]:[tax_exempt]")
+
+/obj/structure/fake_machine/drugmachine/ui_data(mob/user)
+	var/list/categories = list()
+	var/list/rows = list()
+	var/can_use = can_use_purity(user)
+	var/can_read = can_use && user.can_read(src, TRUE)
+	if(can_use)
 		for(var/category in available_categories)
-			contents += "<a href='byond://?src=[REF(src)];changecat=[category]'>[category]</a><BR>"
-		contents += "</center>"
+			categories += list(list("id" = category, "name" = can_read ? category : stars(category)))
+		for(var/datum/supply_pack/pack as anything in sortList(purity_packs()))
+			var/list/quote = purity_quote(pack)
+			var/list/tooltips = can_read ? rmh_trade_pack_tooltips(pack.contains, include_quantity = FALSE) : null
+			rows += list(list(
+				"id" = "purity:[REF(pack)]",
+				"category_id" = pack.group,
+				"name" = can_read ? pack.name : stars(pack.name),
+				"tooltip_items" = tooltips,
+				"tooltip_random" = length(tooltips) > 1,
+				"price" = quote["price"],
+				"price_revision" = quote["revision"],
+				"can_buy" = budget >= quote["price"],
+			))
+	return list(
+		"budget" = budget,
+		"can_read" = can_read,
+		"can_use" = can_use,
+		"can_change_tax" = can_change_purity_tax(user),
+		"tax_exempt" = !!(upgrade_flags & UPGRADE_NOTAX),
+		"categories" = categories,
+		"rows" = rows,
+	)
+
+/obj/structure/fake_machine/drugmachine/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(. || !can_use_purity(ui.user) || purchase_in_progress)
+		return
+	var/mob/living/carbon/human/user = ui.user
+	switch(action)
+		if("buy")
+			for(var/datum/supply_pack/pack as anything in purity_packs())
+				if(params["row_id"] == "purity:[REF(pack)]")
+					return buy_purity_pack(pack, user, params["expected_price"], params["expected_revision"])
+		if("refund")
+			return refund_purity_budget(get_turf(user))
+		if("secrets")
+			if(!can_change_purity_tax(user))
+				return FALSE
+			upgrade_flags ^= UPGRADE_NOTAX
+			playsound(src, 'sound/misc/beep.ogg', 100, FALSE, -1)
+			return TRUE
+	return FALSE
+
+/obj/structure/fake_machine/drugmachine/proc/refund_purity_budget(turf/destination)
+	if(!destination || budget < 1)
+		return FALSE
+	var/amount = budget
+	budget = 0
+	if(!rmh_trade_dispense_coins(amount, destination))
+		budget += amount
+		return FALSE
+	return TRUE
+
+/obj/structure/fake_machine/drugmachine/proc/buy_purity_pack(datum/supply_pack/pack, mob/living/carbon/human/user, expected_price, expected_revision)
+	var/list/quote = purity_quote(pack)
+	var/price = quote["price"]
+	if(price < 1 || expected_price != price || expected_revision != quote["revision"] || budget < price)
+		to_chat(user, span_warning("The offer has changed or there is not enough amna."))
+		return TRUE
+	var/turf/destination = get_turf(src)
+	var/item_type = pick(pack.contains)
+	if(!destination || destination.density || !ispath(item_type, /obj/item))
+		return FALSE
+	purchase_in_progress = TRUE
+	budget -= price
+	var/obj/effect/abstract/rmh_trade_staging/staging
+	var/obj/item/item
+	var/delivered = FALSE
+	try
+		staging = new(destination)
+		if(!QDELETED(staging))
+			item = new item_type(staging)
+		var/list/current_quote = purity_quote(pack)
+		if(!QDELETED(item) && item.loc == staging && can_use_purity(user) && get_turf(src) == destination && current_quote["revision"] == expected_revision)
+			if(pack.admin_spawned)
+				item.flags_1 |= ADMIN_SPAWNED_1
+			delivered = rmh_trade_deliver_prepared(list(item), destination)
+	catch(var/exception/error)
+		stack_trace("PURITY delivery failed: [error]")
+	if(!delivered)
+		qdel(item)
+	qdel(staging)
+	if(!delivered)
+		budget += price
+		if(QDELETED(src) || obj_broken)
+			refund_purity_budget(destination)
+		purchase_in_progress = FALSE
+		to_chat(user, span_warning("The delivery could not be completed."))
+		return FALSE
+	var/tax = quote["tax"]
+	record_round_statistic(STATS_PURITY_VALUE_SPENT, price)
+	if(quote["exempt"])
+		record_round_statistic(STATS_TAXES_EVADED, tax)
 	else
-		contents += "<center>[current_cat]<BR></center>"
-		contents += "<center><a href='byond://?src=[REF(src)];changecat=0'>\[RETURN\]</a><BR><BR></center>"
-		var/list/pax = list()
-		for(var/pack in SSmerchant.supply_packs)
-			var/datum/supply_pack/PA = SSmerchant.supply_packs[pack]
-			if(PA.group == current_cat)
-				pax += PA
-		for(var/datum/supply_pack/PA in sortList(pax))
-			var/costy = PA.cost
-			if(!(upgrade_flags & UPGRADE_NOTAX))
-				costy=round(costy+(SStreasury.tax_value * costy))
-			contents += "[PA.name] - ([costy])<a href='byond://?src=[REF(src)];buy=[PA.type]'>BUY</a><BR>"
-
-	if(!canread)
-		contents = stars(contents)
-
-	var/datum/browser/popup = new(user, "VENDORTHING", "", 370, 400)
-	popup.set_content(contents)
-	popup.open()
+		SStreasury.give_money_treasury(tax, "PURITY import tax")
+		record_featured_stat(FEATURED_STATS_TAX_PAYERS, user, tax)
+		record_round_statistic(STATS_TAXES_COLLECTED, tax)
+	if(can_use_purity(user) && !QDELETED(item) && item.loc == destination)
+		user.put_in_hands(item)
+	purchase_in_progress = FALSE
+	return TRUE
 
 #undef UPGRADE_NOTAX

@@ -42,6 +42,10 @@
     font-size: base.rem(14px);
   }
 
+  &__title--noStatus {
+    margin-left: base.rem(12px);
+  }
+
   &__buttons {
     pointer-events: all;
     overflow: hidden;

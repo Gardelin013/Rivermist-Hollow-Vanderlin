@@ -176,7 +176,9 @@ GLOBAL_DATUM_INIT(acid_overlay, /mutable_appearance, mutable_appearance('icons/e
 	if(islist(static_debris))
 		for(var/I in static_debris)
 			for(var/i in 1 to static_debris[I])
-				new I (get_turf(src))
+				var/obj/item/debris_item = new I(get_turf(src))
+				if(isitem(debris_item))
+					debris_item.inherit_city_trade_origin(src)
 	qdel(src)
 
 /obj/atom_break(damage_flag, silent)

@@ -39,9 +39,11 @@ PROCESSING_SUBSYSTEM_DEF(fishing)
 		unknown_icon.Blend(questionmark, ICON_OVERLAY, x = width, y = height)
 		cached_unknown_fish_icons[fish_type] = icon2base64(unknown_icon)
 
-		var/obj/item/reagent_containers/food/snacks/fish/fish = new fish_type
+		var/obj/item/reagent_containers/food/snacks/fish/fish = new fish_type(null, FALSE)
 		spawned_fish += fish
-		var/list/properties = list()
+		var/list/properties = list("native_traits" = fish.fish_traits.Copy())
+		fish.apply_traits()
+		fish.update_size_and_weight()
 		fish_properties[fish_type] = properties
 		properties[FISH_PROPERTIES_FAV_BAIT] = fish.favorite_bait.Copy()
 		properties[FISH_PROPERTIES_BAD_BAIT] = fish.disliked_bait.Copy()

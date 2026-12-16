@@ -65,6 +65,8 @@ SUBSYSTEM_DEF(merchant)
 
 	// New faction management
 	var/datum/world_faction/active_faction // Currently selected faction for trading
+	/// Changes on rotation so stale import quotes cannot be used after the market returns to a faction.
+	var/trade_market_epoch = 0
 	var/list/faction_rotation_schedule = list() // When each faction becomes active
 	var/list/active_faction_traders = list()
 
@@ -334,6 +336,7 @@ SUBSYSTEM_DEF(merchant)
 	if(new_faction == active_faction)
 		return TRUE
 	active_faction = new_faction
+	trade_market_epoch++
 	if(manual)
 		reschedule_faction_queue(new_faction)
 		manual_rotation_ready_time = world.time + manual_rotation_cooldown
@@ -370,6 +373,15 @@ SUBSYSTEM_DEF(merchant)
 			catatoma_ledgers -= ledger
 			continue
 		SStgui.update_uis(ledger)
+	refresh_trade_uis()
+
+/// Base PURITY packs do not reprice with the faction market. Include them for changes to common import tax.
+/datum/controller/subsystem/merchant/proc/refresh_trade_uis(include_purity = FALSE)
+	for(var/obj/structure/fake_machine/merchantvend/vendor as anything in GLOB.goldface_vendors)
+		SStgui.update_uis(vendor)
+	if(include_purity)
+		for(var/obj/structure/fake_machine/drugmachine/vendor as anything in GLOB.purity_vendors)
+			SStgui.update_uis(vendor)
 
 
 /datum/controller/subsystem/merchant/proc/get_active_faction_rotation_seconds_left()

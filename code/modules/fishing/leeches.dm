@@ -87,9 +87,10 @@
 	has_body_storage_overlay = TRUE
 	storage_overlay_icon = 'modular_rmh/icons/obj/lewd/leeches_overlay.dmi'
 
-/obj/item/natural/worms/leech/Initialize()
+/obj/item/natural/worms/leech/Initialize(mapload, standard_lore = FALSE)
 	. = ..()
-	apply_leech_lore()
+	if(!standard_lore)
+		apply_leech_lore()
 	create_reagents(max_storage)
 	if(drainage)
 		START_PROCESSING(SSobj, src)

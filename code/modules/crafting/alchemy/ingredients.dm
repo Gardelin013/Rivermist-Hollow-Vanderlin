@@ -99,6 +99,22 @@
 	create_reagents(20)
 	reagents.add_reagent(/datum/reagent/consumable/nutriment/bone_marrow, 20)
 
+/obj/item/alch/bone/item_interaction_secondary(mob/living/user, obj/item/tool, list/modifiers)
+	if(user.cmode || tool == src || tool.type != type)
+		return ..()
+	if(!rmh_city_standard_goods(src) || !rmh_city_standard_goods(tool))
+		return ITEM_INTERACT_BLOCKING
+	if(recipe_quality != tool.recipe_quality || city_origin_for_salvage() != tool.city_origin_for_salvage())
+		user.balloon_alert(user, "bundle matching bones together")
+		return ITEM_INTERACT_BLOCKING
+	var/obj/item/natural/bundle/bone/tail/bundle = new(get_turf(src))
+	bundle.set_quality(recipe_quality)
+	bundle.inherit_city_trade_origin(src)
+	qdel(tool)
+	qdel(src)
+	user.put_in_hands(bundle, merge_stacks = FALSE)
+	return ITEM_INTERACT_SUCCESS
+
 /obj/item/alch/horn
 	item_weight = 95 GRAMS
 	name = "troll horn"

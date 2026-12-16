@@ -4,9 +4,32 @@
 /datum/stock/stockpile
 	var/oversupply_amount = 999
 	var/oversupply_payout = 0
+	var/city_category = "Materials"
+	var/city_amount = 0
+	var/city_limit = 100
+	var/accept_enabled = TRUE
+	/// Catalog additions which depend on numeric stock are omitted on legacy rounds.
+	var/virtual_only = FALSE
+	/// Hold the stock through item/coin movement signals.
+	var/city_stock_busy = FALSE
+	/// Derived from the registered CITY categories at round start. Purchases require a separate opt-in.
+	var/auto_eligible = FALSE
+	var/auto_enabled = FALSE
+	var/auto_floor = 10
+	var/auto_batch = 5
+
+/datum/stock/stockpile/New()
+	. = ..()
+	if(SStreasury.city_virtual_enabled)
+		initialize_city_stock()
+
+/datum/stock/stockpile/get_held_count()
+	return SStreasury.city_virtual_enabled ? city_amount : ..()
 
 /datum/stock/stockpile/get_payout_price(obj/item/I)
-	return (held_items >= oversupply_amount) ? oversupply_payout : payout_price
+	if(SStreasury.city_virtual_enabled)
+		return city_payout(I ? I.recipe_quality : 1)
+	return held_items >= oversupply_amount ? oversupply_payout : payout_price
 
 /datum/stock/stockpile/wood
 	name = "Small Log"
@@ -72,6 +95,7 @@
 	importexport_amt = 10
 
 /datum/stock/stockpile/salt
+	city_category = "Food"
 	name = "Salt"
 	desc = "Rock salt useful for curing and cooking."
 	item_type = /obj/item/reagent_containers/powder/salt
@@ -83,6 +107,7 @@
 	stockpile_id = STOCK_FOOD
 
 /datum/stock/stockpile/grain
+	city_category = "Food"
 	name = "Grain"
 	desc = "Wheat grains primed for milling."
 	item_type = /obj/item/reagent_containers/food/snacks/produce/grain/wheat
@@ -94,6 +119,7 @@
 	stockpile_id = STOCK_FOOD
 
 /datum/stock/stockpile/oat
+	city_category = "Food"
 	name = "Oat"
 	desc = "Oat grains primed for milling."
 	item_type = /obj/item/reagent_containers/food/snacks/produce/grain/oat
@@ -105,6 +131,7 @@
 	stockpile_id = STOCK_FOOD
 
 /datum/stock/stockpile/turnip
+	city_category = "Food"
 	name = "Turnips"
 	desc = "A hearty root vegetable fit for soup."
 	item_type = /obj/item/reagent_containers/food/snacks/produce/vegetable/turnip
@@ -116,6 +143,7 @@
 	stockpile_id = STOCK_FOOD
 
 /datum/stock/stockpile/potato
+	city_category = "Food"
 	name = "Potatoes"
 	desc = "A reliable if tough vegetable of Dwarven popularity."
 	item_type = /obj/item/reagent_containers/food/snacks/produce/vegetable/potato
@@ -127,6 +155,7 @@
 	stockpile_id = STOCK_FOOD
 
 /datum/stock/stockpile/borowiki
+	city_category = "Food"
 	name = "Borowiki"
 	desc = "A hearty mushroom fit for stews and pies."
 	item_type = /obj/item/reagent_containers/food/snacks/produce/mushroom/borowiki
@@ -138,6 +167,7 @@
 	stockpile_id = STOCK_FOOD
 
 /datum/stock/stockpile/coal
+	city_category = "Ore"
 	name = "Coal"
 	desc = "Chunks of coal used for fuel and alloying."
 	item_type = /obj/item/ore/coal
@@ -149,6 +179,7 @@
 	stockpile_id = STOCK_METAL
 
 /datum/stock/stockpile/copper
+	city_category = "Ore"
 	name = "Copper Ore"
 	desc = "Raw unrefined copper."
 	item_type = /obj/item/ore/copper
@@ -160,6 +191,7 @@
 	stockpile_id = STOCK_METAL
 
 /datum/stock/stockpile/tin
+	city_category = "Ore"
 	name = "Tin Ore"
 	desc = "Raw tin fit for alloying."
 	item_type = /obj/item/ore/tin
@@ -171,6 +203,7 @@
 	stockpile_id = STOCK_METAL
 
 /datum/stock/stockpile/iron
+	city_category = "Ore"
 	name = "Iron Ore"
 	desc = "Raw unrefined iron."
 	item_type = /obj/item/ore/iron
@@ -182,6 +215,7 @@
 	stockpile_id = STOCK_METAL
 
 /datum/stock/stockpile/silver
+	city_category = "Ore"
 	name = "Silver Ore"
 	desc = "Raw unrefined silver."
 	item_type = /obj/item/ore/silver
@@ -193,6 +227,7 @@
 	stockpile_id = STOCK_METAL
 
 /datum/stock/stockpile/gold
+	city_category = "Ore"
 	name = "Gold Ore"
 	desc = "Raw unrefined gold."
 	item_type = /obj/item/ore/gold

@@ -286,7 +286,9 @@
 	addtimer(CALLBACK(src, PROC_REF(popcorn_smelt_result), T), rand(10, 40))
 
 /obj/proc/popcorn_smelt_result(turf)
-	new smeltresult(turf)
+	var/obj/item/result = new smeltresult(turf)
+	if(isitem(result))
+		result.inherit_city_trade_origin(src)
 	playsound(turf, pick('sound/combat/hits/onmetal/sheet (1).ogg', 'sound/combat/hits/onmetal/sheet (2).ogg'), 100, TRUE)
 	qdel(src)
 

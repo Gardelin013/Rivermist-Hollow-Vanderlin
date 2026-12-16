@@ -863,6 +863,12 @@
 		return FAIL_CONTINUE_CRAFT
 
 	var/list/outputs = create_outputs(to_delete, user)
+	for(var/obj/item/ingredient in to_delete)
+		if(!ingredient.city_origin_for_salvage())
+			continue
+		for(var/obj/item/product in outputs)
+			product.mark_city_trade_origin()
+		break
 
 	clean_up_items(to_delete)
 

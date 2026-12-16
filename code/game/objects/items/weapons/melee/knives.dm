@@ -157,6 +157,7 @@
 	item.salvage_amount -= item.torn_sleeve_number
 	for(var/i in 1 to item.salvage_amount)
 		var/obj/item/Sr = new item.salvage_result(get_turf(item))
+		Sr.inherit_city_trade_origin(item)
 		Sr.color = item.color
 
 	user.visible_message(span_notice("[user] salvages [item] into usable materials."))

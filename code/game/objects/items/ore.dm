@@ -12,9 +12,13 @@
 
 /obj/item/ore/set_quality(quality)
 	. = ..()
+	melt_amount = melt_amount_at_quality(recipe_quality)
+	mill_yield_bonus = (recipe_quality - 1) * 0.2
+
+/obj/item/ore/proc/melt_amount_at_quality(quality)
 	// Quality affects melt amount
 	var/quality_multiplier = 1.0
-	switch(recipe_quality)
+	switch(quality)
 		if(2)
 			quality_multiplier = 1.15
 		if(3)
@@ -22,10 +26,7 @@
 		if(4)
 			quality_multiplier = 1.5
 
-	melt_amount = round(initial(melt_amount) * quality_multiplier)
-
-	// Update mill yield bonus
-	mill_yield_bonus = (recipe_quality - 1) * 0.2
+	return round(initial(melt_amount) * quality_multiplier)
 
 /obj/item/ore/gold
 	name = "raw gold"
@@ -143,13 +144,13 @@
 	if(currecipe)
 		. += span_warning("It is currently being worked on to become [currecipe.get_display_name()].")
 
-/obj/item/ingot/Initialize(mapload, smelt_quality)
+/obj/item/ingot/Initialize(mapload, smelt_quality, track_masterworks = TRUE)
 	. = ..()
-	if(smelt_quality)
+	if(!isnull(smelt_quality))
 		recipe_quality = smelt_quality
 		smelted = TRUE
 	var/datum/quality_calculator/metallurgy/metal_calc = new()
-	metal_calc.apply_smelt_to_ingot(src, recipe_quality, TRUE)
+	metal_calc.apply_smelt_to_ingot(src, recipe_quality, track_masterworks)
 	qdel(metal_calc)
 
 /obj/item/ingot/attackby(obj/item/I, mob/user, list/modifiers)

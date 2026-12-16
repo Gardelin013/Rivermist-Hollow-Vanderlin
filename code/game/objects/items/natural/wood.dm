@@ -41,13 +41,15 @@
 		var/essence_sound_played = FALSE //This is here so the sound wont play multiple times if the essence itself spawns multiple times
 		for(var/i = 0; i < lumber_amount; i++)
 			if(prob(skill_level + prob(CLAMP((GET_MOB_ATTRIBUTE_VALUE(user, STAT_FORTUNE) - 10)*2,0,100))))
-				new /obj/item/grown/log/tree/essence(get_turf(src))
+				var/obj/item/grown/log/tree/essence/wood_essence = new(get_turf(src))
+				wood_essence.inherit_city_trade_origin(src)
 				if(!essence_sound_played)
 					essence_sound_played = TRUE
 					to_chat(user, span_warning("Silvanus watches over us..."))
 					playsound(src,pick('sound/items/gem.ogg'), 100, FALSE)
 			else
-				new lumber(get_turf(src))
+				var/obj/item/processed_wood = new lumber(get_turf(src))
+				processed_wood.inherit_city_trade_origin(src)
 		if(prob(10))
 			new /obj/effect/decal/cleanable/debris/wood(get_turf(src))
 		if(!skill_level)
@@ -77,13 +79,15 @@
 		var/essence_sound_played = FALSE //This is here so the sound wont play multiple times if the essence itself spawns multiple times
 		for(var/i = 0; i < lumber_amount; i++)
 			if(prob(skill_level + prob(CLAMP((GET_MOB_ATTRIBUTE_VALUE(user, STAT_FORTUNE) - 10)*2,0,100))))
-				new /obj/item/grown/log/tree/essence(get_turf(src))
+				var/obj/item/grown/log/tree/essence/wood_essence = new(get_turf(src))
+				wood_essence.inherit_city_trade_origin(src)
 				if(!essence_sound_played)
 					essence_sound_played = TRUE
 					to_chat(user, span_warning("Silvanus watches over us..."))
 					playsound(src,pick('sound/items/gem.ogg'), 100, FALSE)
 			else
-				new lumber_alt(get_turf(src))
+				var/obj/item/processed_wood = new lumber_alt(get_turf(src))
+				processed_wood.inherit_city_trade_origin(src)
 		if(!skill_level)
 			to_chat(user, span_info("My poor skill has me ruin some of the timber..."))
 		user.mind.add_sleep_experience(/datum/attribute/skill/labor/lumberjacking, (GET_MOB_ATTRIBUTE_VALUE(user, STAT_INTELLIGENCE)*0.5))
@@ -141,6 +145,34 @@
 /obj/item/grown/log/tree/small/apply_components()
 	return
 
+/obj/item/grown/log/tree/small/item_interaction_secondary(mob/living/user, obj/item/tool, list/modifiers)
+	if(user.cmode || tool == src || tool.type != type)
+		return ..()
+	if(!rmh_city_standard_goods(src) || !rmh_city_standard_goods(tool))
+		return ITEM_INTERACT_BLOCKING
+	if(recipe_quality != tool.recipe_quality || city_origin_for_salvage() != tool.city_origin_for_salvage())
+		user.balloon_alert(user, "bundle matching logs together")
+		return ITEM_INTERACT_BLOCKING
+	var/obj/item/natural/bundle/log/bundle = new(get_turf(src))
+	bundle.set_quality(recipe_quality)
+	bundle.inherit_city_trade_origin(src)
+	qdel(tool)
+	qdel(src)
+	user.put_in_hands(bundle, merge_stacks = FALSE)
+	return ITEM_INTERACT_SUCCESS
+
+/obj/item/natural/bundle/log
+	name = "bundle of small logs"
+	desc = "Small logs tied together for transport."
+	icon_state = "logsmall"
+	icon1 = "logsmall"
+	icon1step = 5
+	icon2 = "logsmall"
+	maxamount = 5
+	w_class = WEIGHT_CLASS_BULKY
+	stacktype = /obj/item/grown/log/tree/small
+	stackname = "small logs"
+
 /obj/item/grown/log/tree/stick
 	item_weight = 121 GRAMS
 	seed = null
@@ -196,6 +228,8 @@
 		return NONE
 
 	var/obj/item/natural/bundle/stick/B = tool
+	if(recipe_quality != B.recipe_quality || city_origin_for_salvage() != B.city_origin_for_salvage())
+		return ITEM_INTERACT_BLOCKING
 	if(B.amount < B.maxamount)
 		user.balloon_alert(user, "[name] added.")
 		B.amount += 1
@@ -211,7 +245,11 @@
 	if(!istype(tool, /obj/item/grown/log/tree/stick))
 		return NONE
 
+	if(tool == src || recipe_quality != tool.recipe_quality || city_origin_for_salvage() != tool.city_origin_for_salvage())
+		return ITEM_INTERACT_BLOCKING
 	var/obj/item/natural/bundle/stick/F = new(get_turf(user))
+	F.set_quality(recipe_quality)
+	F.inherit_city_trade_origin(src)
 	qdel(tool)
 	qdel(src)
 	user.put_in_hands(F)

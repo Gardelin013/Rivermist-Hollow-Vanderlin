@@ -37,6 +37,7 @@
 @include meta.load-css('./interfaces/Orbit.scss');
 @include meta.load-css('./interfaces/QuestBoard.scss');
 @include meta.load-css('./interfaces/RecipeBook.scss');
+@include meta.load-css('./interfaces/TradeTooltip.scss');
 
 // Layouts
 @include meta.load-css('./layouts/Layout.scss');

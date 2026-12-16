@@ -37,7 +37,7 @@
 	else
 		name = "Molten Metals"
 
-	data = incoming_data
+	data = incoming_data.Copy()
 	try_metal_merge()
 	find_largest_metal()
 
@@ -46,6 +46,8 @@
 	if(!length(incoming_data))
 		return
 	name = "Molten Metals"
+	if(incoming_data["rmh_city_origin"])
+		data["rmh_city_origin"] |= incoming_data["rmh_city_origin"]
 
 	for(var/datum/material/material as anything in incoming_data)
 		if(!ispath(material))

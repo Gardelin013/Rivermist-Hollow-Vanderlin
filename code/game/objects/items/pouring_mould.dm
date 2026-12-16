@@ -18,6 +18,7 @@
 	var/cooling_bonus = 1
 
 	// Quality tracking variables
+	var/filled_with_city_metal = FALSE
 	var/total_quality_points = 0  // Sum of (amount * quality) for weighted average
 	var/average_quality = 0       // Current weighted average quality
 
@@ -105,6 +106,7 @@
 		metal_amount = required_metal - fufilled_metal
 
 	var/pour_quality = metal.recipe_quality
+	filled_with_city_metal |= metal.data["rmh_city_origin"]
 
 	// Update weighted average quality
 	if(fufilled_metal > 0)
@@ -164,6 +166,8 @@
 /obj/item/mould/proc/create_item()
 	if(output_atom)
 		var/obj/item/new_item = new output_atom(get_turf(src))
+		if(filled_with_city_metal)
+			new_item.mark_city_trade_origin()
 
 		if(average_quality > 0)
 			var/datum/quality_calculator/metallurgy/metal_calc = new(
@@ -179,6 +183,7 @@
 
 	// Reset all variables
 	fufilled_metal = 0
+	filled_with_city_metal = FALSE
 	filling_metal = null
 	cooling = FALSE
 	cooling_progress = 0
@@ -207,6 +212,7 @@
 		record_round_statistic(STATS_BLACKSTEEL_SMELTED)
 
 	var/obj/item/new_item = new to_create(get_turf(src))
+	new_item.apply_city_refining_origin(filled_with_city_metal)
 
 	if(average_quality > 0)
 		var/datum/quality_calculator/metallurgy/metal_calc = new(
@@ -222,6 +228,7 @@
 
 	// Reset all variables
 	fufilled_metal = 0
+	filled_with_city_metal = FALSE
 	filling_metal = null
 	cooling = FALSE
 	cooling_progress = 0

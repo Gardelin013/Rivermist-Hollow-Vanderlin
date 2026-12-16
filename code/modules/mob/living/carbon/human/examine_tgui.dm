@@ -168,18 +168,19 @@ GLOBAL_LIST_EMPTY(examine_item_icon_cache)
 /proc/examine_item_icon_b64(obj/item/item)
 	// Use the item's ground/world sprite (icon + icon_state), NOT any worn
 	// mob_overlay or in-hand icon. These vars already hold the on-floor sprite.
-	var/ground_icon = item.icon
-	var/ground_state = item.icon_state
+	return examine_item_sprite_b64(item.icon, item.icon_state, item.color)
+
+/proc/examine_item_sprite_b64(ground_icon, ground_state, ground_color)
 	if(!ground_icon || !ground_state)
 		return ""
-	var/cache_key = "[ground_icon]-[ground_state]-[item.color]"
+	var/cache_key = "[ground_icon]-[ground_state]-[ground_color]"
 	if(GLOB.examine_item_icon_cache[cache_key])
 		return GLOB.examine_item_icon_cache[cache_key]
 	var/icon/item_icon = icon(ground_icon, ground_state, SOUTH, 1)
 	if(!item_icon)
 		return ""
-	if(istext(item.color))
-		item_icon.Blend(item.color, ICON_MULTIPLY)
+	if(istext(ground_color))
+		item_icon.Blend(ground_color, ICON_MULTIPLY)
 	var/encoded = icon2base64(item_icon)
 	if(!encoded)
 		return ""
@@ -220,7 +221,7 @@ GLOBAL_LIST_INIT(examine_panel_slot_layout, list(
  * Null tier (item never crafted through the quality system) returns -1 = no
  * special frame, so spawned/admin items just get the neutral default border.
  */
-/datum/examine_panel/proc/quality_frame_index(obj/item/item)
+/proc/examine_item_quality_frame(obj/item/item)
 	var/tier = item.examine_quality_tier
 	if(isnull(tier))
 		return -1
@@ -243,7 +244,7 @@ GLOBAL_LIST_INIT(examine_panel_slot_layout, list(
 /// Strips real HTML tags (not just the < > chars) and collapses the runs of
 /// newlines that span macros like span_info() leave behind, so dynamic descs
 /// (keyrings, anything using update_desc with markup) render as clean text.
-/datum/examine_panel/proc/sanitize_examine_text(text)
+/proc/sanitize_examine_text(text)
 	if(!text)
 		return ""
 	// GLOB.html_tags = regex(@"<.*?>", "g") - removes whole <...> tags, unlike
@@ -301,23 +302,16 @@ GLOBAL_LIST_INIT(examine_panel_slot_layout, list(
 		tags += twohand.require_twohands ? "Two-Handed" : "Versatile"
 	return tags
 
-/// Packs one item for the Examine Closer tooltip. Text is stripped of chat
-/// markup; price follows the same gating as get_displayed_price().
-/datum/examine_panel/proc/pack_examine_item(obj/item/item)
+/// Shared item details for hover tooltips. Prices are specific to their interface.
+/proc/examine_item_tooltip(obj/item/item)
 	var/list/packed = list(
 		"name" = sanitize_examine_text(item.name),
 		"desc" = sanitize_examine_text(item.desc),
 		"icon" = examine_item_icon_b64(item),
-		"quality" = quality_frame_index(item),
+		"quality" = examine_item_quality_frame(item),
 		"weight" = item.item_weight,
 	)
 
-	var/real_price = item.get_real_price()
-	if(real_price > 0 && (HAS_TRAIT(viewing, TRAIT_SEEPRICES) || item.simpleton_price))
-		packed["price"] = real_price
-
-	// Weight class only; the full ABSORB/REDUCE/BLOCK breakdown lives on the
-	// chat-side tooltip and the {?} popup instead.
 	if(istype(item, /obj/item/clothing))
 		var/obj/item/clothing/clothing_item = item
 		if(clothing_item.armor_class)
@@ -343,6 +337,14 @@ GLOBAL_LIST_INIT(examine_panel_slot_layout, list(
 	if(length(tag_badges))
 		packed["tags"] = tag_badges
 
+	return packed
+
+/// Apply the same price visibility rules as get_displayed_price().
+/datum/examine_panel/proc/pack_examine_item(obj/item/item)
+	var/list/packed = examine_item_tooltip(item)
+	var/real_price = item.get_real_price()
+	if(real_price > 0 && (HAS_TRAIT(viewing, TRAIT_SEEPRICES) || item.simpleton_price))
+		packed["price"] = real_price
 	return packed
 
 /**

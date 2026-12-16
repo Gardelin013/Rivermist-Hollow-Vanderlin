@@ -1807,6 +1807,8 @@ GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/e
 
 /obj/item/examine(mob/user)
 	. = ..()
+	if(has_city_trade_origin())
+		. += span_notice("City stockpile stamp. This item cannot be sold back to the City or exported.")
 	if(!get_precursor_data(src))
 		return
 	var/alch_skill = SKILL_LEVEL_LEGENDARY

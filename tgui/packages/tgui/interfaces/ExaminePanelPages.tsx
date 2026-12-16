@@ -3,6 +3,10 @@ import { Box, Button, Icon, Image, Section, Stack } from "tgui-core/components";
 
 import { resolveAsset } from "../assets";
 import { useBackend } from "../backend";
+import {
+  WeaponDamageAndIntents,
+  WeaponProperties,
+} from "./_common/WeaponTooltipDetails";
 import type {
   ExamineItem,
   ExaminePanelData,
@@ -135,96 +139,6 @@ const QUALITY_SUBTITLE_MIN_TIER = 4;
 // that existing usage.
 const FONT_DISPLAY = '"MedievalSharp", Georgia, serif';
 const FONT_BODY = '"Lora", Georgia, serif';
-
-// Same disclaimer as above - guessed icon per weapon category.
-const WEAPON_CATEGORY_ICONS: Record<string, string> = {
-  // Swords
-  Sword: "khanda",
-  Longsword: "khanda",
-  Shortsword: "khanda",
-  Greatsword: "khanda",
-  Scimitar: "khanda",
-  Rapier: "khanda",
-  Sabre: "khanda",
-  Katana: "khanda",
-  Khopesh: "khanda",
-  Gladius: "khanda",
-  // Axes
-  Axe: "gavel",
-  Greataxe: "gavel",
-  // Blunt
-  Mace: "hammer",
-  Warhammer: "hammer",
-  // Bladed sidearms
-  Knife: "khanda",
-  Dagger: "khanda",
-  Sickle: "khanda",
-  // Polearms
-  Polearm: "khanda",
-  Halberd: "khanda",
-  Spear: "khanda",
-  // Other melee
-  Flail: "link",
-  Whip: "grip-lines",
-  Katar: "hand-fist",
-  Knuckles: "hand-fist",
-  "War Pick": "hammer",
-  // Shields
-  Shield: "shield",
-  "Tower Shield": "shield",
-  "Heater Shield": "shield-halved",
-  // Ranged
-  Bow: "bow-arrow",
-  Longbow: "bow-arrow",
-  Shortbow: "bow-arrow",
-  Crossbow: "crosshairs",
-  Musket: "crosshairs",
-  Pistol: "crosshairs",
-  Blowgun: "crosshairs",
-  Airgun: "crosshairs",
-  Firearm: "crosshairs",
-};
-
-// Same disclaimer - guessed icon per BG3-style property tag.
-const TAG_ICONS: Record<string, string> = {
-  Light: "feather",
-  "Extra Reach": "arrows-left-right",
-  "Two-Handed": "hands",
-  Versatile: "shuffle",
-};
-
-// Same disclaimer - guessed icon per actual attack-intent name (the
-// intent's own `name`, e.g. "chop"/"stab"/"pick" - see
-// get_weapon_intent_names()). Unmapped names fall back to a generic blade.
-const INTENT_ICONS: Record<string, string> = {
-  chop: "khanda",
-  cut: "khanda",
-  hack: "khanda",
-  rend: "khanda",
-  "long rend": "khanda",
-  "arc slash": "khanda",
-  "precision cut": "khanda",
-  stab: "arrow-right-long",
-  thrust: "arrow-right-long",
-  impale: "arrow-right-long",
-  lunge: "arrow-right-long",
-  spear: "arrow-right-long",
-  pick: "location-crosshairs",
-  drill: "location-crosshairs",
-  strike: "hammer",
-  smash: "hammer",
-  bash: "hammer",
-  "pommel strike": "hammer",
-  "pommel bash": "hammer",
-};
-const DEFAULT_INTENT_ICON = "khanda";
-
-// One colour per grip, so grip-exclusive attacks stand out.
-const GRIP_COLOR: Record<string, string> = {
-  normal: "#8fc97a", // same green as before
-  gripped: "#5fa8d3", // two-handed/wielded-only intents
-  alt: "#c98fd0", // alt-grip-only intents (right-click reversed grip, etc)
-};
 
 // Label only. The description popup is rendered by ItemTooltip on its outer
 // wrapper instead of here: this badge sits in a row with overflow-x, and CSS
@@ -425,31 +339,11 @@ const ItemTooltip = (props: {
         {label}
       </Box>
       <Box style={{ borderTop: "1px solid rgba(138,122,102,0.35)", margin: "4px 0" }} />
-      {expanded && !!item.weaponDamage && (
-        <Box bold fontSize="13px" style={{ color: "#8fc97a" }} mb={0.25}>
-          {item.weaponDamage.force} Damage
-        </Box>
-      )}
-      {expanded && hasIntents && (
-        <>
-          <Box fontSize="11px" style={{ color: "#7fa7c9" }}>
-            <Icon name="award" mr={0.5} />
-            Proficiency
-          </Box>
-          <Box style={{ display: "flex", flexWrap: "wrap", gap: "2px 10px" }} mb={0.25}>
-            {item.intents!.map((intent) => (
-              <Box
-                key={intent.name}
-                bold
-                fontSize="10px"
-                style={{ color: GRIP_COLOR[intent.grip] ?? GRIP_COLOR.normal }}
-              >
-                <Icon name={INTENT_ICONS[intent.name] ?? DEFAULT_INTENT_ICON} mr={0.5} />
-                {intent.name.toUpperCase()}
-              </Box>
-            ))}
-          </Box>
-        </>
+      {expanded && (
+        <WeaponDamageAndIntents
+          weaponDamage={item.weaponDamage}
+          intents={item.intents}
+        />
       )}
       {!!item.desc && (
         <Box
@@ -480,18 +374,7 @@ const ItemTooltip = (props: {
                 {item.armorClassLabel}
               </Box>
             )}
-            {!!item.weaponCategory && (
-              <Box fontSize="11px" style={{ color: "#7fa7c9", whiteSpace: "nowrap" }}>
-                <Icon name={WEAPON_CATEGORY_ICONS[item.weaponCategory] ?? "question"} mr={0.5} />
-                {item.weaponCategory}
-              </Box>
-            )}
-            {item.tags?.map((tag) => (
-              <Box key={tag} fontSize="11px" style={{ color: "#8a7a66", whiteSpace: "nowrap" }}>
-                <Icon name={TAG_ICONS[tag] ?? "question"} mr={0.5} />
-                {tag}
-              </Box>
-            ))}
+            <WeaponProperties weaponCategory={item.weaponCategory} tags={item.tags} />
             {!!item.specialAttack && (
               <Box fontSize="11px" style={{ color: "#c9a76f", whiteSpace: "nowrap" }}>
                 <SpecialAttackBadge

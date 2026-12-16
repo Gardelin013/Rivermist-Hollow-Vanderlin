@@ -1,3 +1,5 @@
+#define TECHNICIAN_CITY_SOURCE_PREFIX "city:"
+
 /obj/structure/fake_machine/technician_workshop
 	name = "technician's workbench"
 	desc = "A compact workshop where a dedicated technician produces practical goods for the faction."
@@ -10,7 +12,7 @@
 	/// Each workstation instance owns an independent resource stock and mammon depot.
 	var/list/resource_stock = list()
 	/// Resource units indexed by the exact deposited item type for lossless withdrawals.
-	/// resource_source_stock[resource_id]["/obj/item/path"] = resource units represented.
+	/// Source type keys carry the quantity represented, with a prefix for CITY-issued sources.
 	var/list/resource_source_stock = list()
 	var/budget = 0
 
@@ -264,6 +266,8 @@
 		if(!islist(source_stock))
 			source_stock = list()
 		var/source_type_key = "[tool.type]"
+		if(tool.has_city_trade_origin())
+			source_type_key = "[TECHNICIAN_CITY_SOURCE_PREFIX][source_type_key]"
 		source_stock[source_type_key] = (source_stock[source_type_key] || 0) + deposit_amount
 		resource_source_stock[resource_id] = source_stock
 		var/resource_name = resource_definition.name
@@ -1458,7 +1462,7 @@
 
 	// Validate all output representations before spawning any of them.
 	for(var/source_key in source_stock)
-		var/source_type = text2path(source_key)
+		var/source_type = get_resource_source_type(source_key)
 		if(!R.can_withdraw_source_type(source_type, source_stock[source_key]))
 			log_game("Technician workshop [REF(src)] has invalid withdrawal source [source_key] for resource [resource_id].")
 			qdel(R)
@@ -1472,8 +1476,8 @@
 	suppress_surface_registration = TRUE
 	var/withdrawal_succeeded = TRUE
 	for(var/source_key in source_stock.Copy())
-		var/source_type = text2path(source_key)
-		if(!R.create_withdrawal(drop_turf, source_type, source_stock[source_key]))
+		var/source_type = get_resource_source_type(source_key)
+		if(!R.create_withdrawal(drop_turf, source_type, source_stock[source_key], is_city_resource_source(source_key)))
 			// The source type was validated above; this is a defensive fallback.
 			log_game("Technician workshop [REF(src)] failed to recreate [source_key] while withdrawing [resource_id].")
 			withdrawal_succeeded = FALSE
@@ -1490,6 +1494,16 @@
 	playsound(src, 'sound/misc/machinevomit.ogg', 75, TRUE, -1)
 	qdel(R)
 	return TRUE
+
+/obj/structure/fake_machine/technician_workshop/proc/is_city_resource_source(source_key)
+	return istext(source_key) && copytext(source_key, 1, length(TECHNICIAN_CITY_SOURCE_PREFIX) + 1) == TECHNICIAN_CITY_SOURCE_PREFIX
+
+/obj/structure/fake_machine/technician_workshop/proc/get_resource_source_type(source_key)
+	if(is_city_resource_source(source_key))
+		source_key = copytext(source_key, length(TECHNICIAN_CITY_SOURCE_PREFIX) + 1)
+	return text2path(source_key)
+
+#undef TECHNICIAN_CITY_SOURCE_PREFIX
 
 /obj/structure/fake_machine/technician_workshop/proc/dispense_mammon_change(amount, mob/living/user)
 	// Mirrors the peddler's budget2change() payout pattern, using the current
@@ -2011,6 +2025,7 @@
 	if(output_turf && ore_target && !QDELETED(ore_target) && ore_target.loc == src && ispath(result_type, /obj/item/ingot))
 		var/obj/item/output_item = new result_type(output_turf)
 		if(output_item && !QDELETED(output_item))
+			output_item.inherit_city_trade_origin(ore_target)
 			qdel(ore_target)
 			// The ingot replaces the consumed ore at the head of the staged list.
 			// Remaining staged items retain their previous relative order.

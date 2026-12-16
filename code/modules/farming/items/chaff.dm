@@ -17,17 +17,21 @@
 			user.visible_message(span_notice("[user] shucks [src]."), \
 								span_notice("I shuck [src]."))
 			var/obj/item/G = new foodextracted(get_turf(src))
+			G.inherit_city_trade_origin(src)
 			G.set_quality(recipe_quality)
 			user.put_in_active_hand(G)
-			new /obj/item/natural/fibers(get_turf(src))
+			var/obj/item/natural/fibers/fibers = new(get_turf(src))
+			fibers.inherit_city_trade_origin(src)
 			qdel(src)
 		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
 /obj/item/natural/chaff/proc/thresh()
 	if(foodextracted && canthresh)
 		var/obj/item/extracted = new foodextracted(loc)
+		extracted.inherit_city_trade_origin(src)
 		extracted.set_quality(recipe_quality)
-		new /obj/item/natural/fibers(loc)
+		var/obj/item/natural/fibers/fibers = new(loc)
+		fibers.inherit_city_trade_origin(src)
 		qdel(src)
 
 /obj/item/natural/chaff/attackby(obj/item/I, mob/living/user, list/modifiers)

@@ -1,3 +1,7 @@
+/// Read a type's default armor without creating an atom or inspecting its live armor datum.
+/proc/get_initial_armor_type(atom_type)
+	return initial(atom_type:armor_type)
+
 /// Get the atom's armor reference
 /atom/proc/get_armor()
 	RETURN_TYPE(/datum/armor)

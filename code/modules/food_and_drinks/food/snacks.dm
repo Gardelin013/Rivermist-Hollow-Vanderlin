@@ -291,6 +291,7 @@ All foods are distributed among various categories. Use common sense.
 		return TRUE
 	if(!ismob(loc) && loc)
 		var/obj/item/reagent_containers/NU = new become_rot_type(loc)
+		NU.inherit_city_trade_origin(src)
 		reagents.trans_to(NU.reagents, reagents.maximum_volume)
 		qdel(src)
 		record_round_statistic(STATS_FOOD_ROTTED)
@@ -676,6 +677,7 @@ All foods are distributed among various categories. Use common sense.
 	return TRUE
 
 /obj/item/reagent_containers/food/snacks/proc/initialize_slice(obj/item/reagent_containers/food/snacks/slice, reagents_per_slice)
+	slice.inherit_city_trade_origin(src)
 	slice.create_reagents(slice.volume)
 	reagents.trans_to(slice,reagents_per_slice)
 	slice.filling_color = filling_color

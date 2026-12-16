@@ -87,6 +87,7 @@
 #include "character_creator_qol.dm"
 #include "chat_macros.dm"
 #include "chat_text_window_style.dm"
+#include "city_trade_stock.dm"
 #include "clothing_tearing.dm"
 #include "compliance_mode.dm"
 #include "component_tests.dm"
@@ -120,6 +121,7 @@
 #include "maneater.dm"
 #include "map_landmarks.dm"
 #include "mapping.dm"
+#include "merchant_trade.dm"
 #include "mindbound_actions.dm"
 #include "mob_grudge.dm"
 #include "muffled_speech.dm"
@@ -130,6 +132,7 @@
 #include "npc_knotting.dm"
 #include "party_friendly_fire.dm"
 #include "phobias.dm"
+#include "physical_trade_warehouse.dm"
 #include "piercing_display.dm"
 #include "pocket_access.dm"
 #include "pocket_dimensions.dm"
@@ -137,6 +140,7 @@
 #include "preferences_preview_construct_cleanup.dm"
 #include "preferences_preview_taur_cleanup.dm"
 #include "projectiles.dm"
+#include "purity_trade.dm"
 #include "quirk_refusals_and_gore_wounds.dm"
 #include "random_dungeon_entrances.dm"
 #include "reagent_id_typos.dm"
@@ -181,6 +185,38 @@
 #include "weather_extras.dm"
 #include "womb_pairing.dm"
 // END_INCLUDE
+
+#ifdef FOCUS_RMH_TRADE_TESTS
+TEST_FOCUS(/datum/unit_test/city_trade_stock/catalog_and_factories)
+TEST_FOCUS(/datum/unit_test/city_trade_stock/quality_buckets)
+TEST_FOCUS(/datum/unit_test/city_trade_stock/refined_origin)
+TEST_FOCUS(/datum/unit_test/city_trade_stock/special_goods)
+TEST_FOCUS(/datum/unit_test/city_trade_stock/harvested_quality)
+TEST_FOCUS(/datum/unit_test/physical_trade_warehouse/groups)
+TEST_FOCUS(/datum/unit_test/city_trade_stock/amounts_and_limits)
+TEST_FOCUS(/datum/unit_test/city_trade_stock/stock_conservation)
+TEST_FOCUS(/datum/unit_test/city_trade_stock/failed_delivery)
+TEST_FOCUS(/datum/unit_test/city_trade_stock/teardown_refund)
+TEST_FOCUS(/datum/unit_test/city_trade_stock/paid_intake)
+TEST_FOCUS(/datum/unit_test/city_trade_stock/item_normalization)
+TEST_FOCUS(/datum/unit_test/city_trade_stock/daily_import)
+TEST_FOCUS(/datum/unit_test/city_trade_stock/remote_market)
+TEST_FOCUS(/datum/unit_test/merchant_trade_catalog)
+TEST_FOCUS(/datum/unit_test/merchant_trade_equipment_groups)
+TEST_FOCUS(/datum/unit_test/merchant_trade_warehouse_access)
+TEST_FOCUS(/datum/unit_test/merchant_trade_refund)
+TEST_FOCUS(/datum/unit_test/merchant_trade_delivery_rollback)
+TEST_FOCUS(/datum/unit_test/merchant_trade_city_airlift)
+TEST_FOCUS(/datum/unit_test/merchant_trade_city_bundles)
+TEST_FOCUS(/datum/unit_test/merchant_trade_city_resource_reissue)
+TEST_FOCUS(/datum/unit_test/physical_trade_warehouse)
+TEST_FOCUS(/datum/unit_test/steward_trade_ui)
+TEST_FOCUS(/datum/unit_test/purity_trade_catalog)
+TEST_FOCUS(/datum/unit_test/purity_trade_purchase)
+TEST_FOCUS(/datum/unit_test/purity_trade_refund)
+TEST_FOCUS(/datum/unit_test/trade_armor_tooltip)
+TEST_FOCUS(/datum/unit_test/trade_weapon_tooltip)
+#endif
 
 #ifdef REFERENCE_TRACKING_DEBUG //Don't try and parse this file if ref tracking isn't turned on. IE: don't parse ref tracking please mr linter
 #include "find_reference_sanity.dm"

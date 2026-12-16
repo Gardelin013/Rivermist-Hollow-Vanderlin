@@ -38,6 +38,7 @@
 		if(hingot)
 			if(T.held_item && istype(T.held_item, /obj/item/ingot))
 				if(hingot.currecipe && hingot.currecipe.needed_item && istype(T.held_item, hingot.currecipe.needed_item))
+					hingot.currecipe.city_ingredient_origin |= T.held_item.city_origin_for_forging()
 					hingot.currecipe.item_added(user)
 					qdel(T.held_item)
 					T.set_held_item(null)
@@ -91,6 +92,8 @@
 					repair_target.max_integrity += restore_amount
 					repair_target.integrity_restores++
 
+					if(used_ingot.city_origin_for_salvage())
+						repair_target.city_refined_salvage = TRUE
 					qdel(T.held_item)
 					T.set_held_item(null)
 					update_appearance(UPDATE_OVERLAYS)
@@ -145,6 +148,7 @@
 		return ITEM_INTERACT_SUCCESS
 
 	if(hingot && hingot.currecipe && hingot.currecipe.needed_item && istype(tool, hingot.currecipe.needed_item))
+		hingot.currecipe.city_ingredient_origin |= tool.city_origin_for_forging()
 		hingot.currecipe.item_added(user)
 		if(istype(tool, /obj/item/ingot))
 			var/obj/item/ingot/I = tool
@@ -217,29 +221,37 @@
 		return
 
 	var/datum/anvil_recipe/recipe = hingot.currecipe
-	var/obj/item/I = new recipe.created_item(loc)
-
-	I.OnCrafted(user.dir, user)
+	if(recipe.progress < 100 || length(recipe.additional_items) || recipe.needed_item)
+		return
+	var/obj/item/primary_output = new recipe.created_item()
+	if(QDELETED(primary_output))
+		return
+	var/list/outputs = list(primary_output)
+	for(var/index in 1 to recipe.createditem_extra)
+		var/obj/item/extra = new recipe.created_item()
+		if(QDELETED(extra))
+			QDEL_LIST(outputs)
+			return
+		outputs += extra
+	var/city_origin = hingot.city_origin_for_forging() | recipe.city_ingredient_origin
 
 	var/skill_level = 0
 	if(user)
 		skill_level = GET_MOB_SKILL_VALUE_OLD(user, recipe.appro_skill)
 
-	recipe.handle_creation(I, quality_score, skill_level)
+	for(var/obj/item/output as anything in outputs)
+		recipe.handle_creation(output, quality_score, skill_level)
+	qdel(hingot)
+	hingot = null
+	for(var/obj/item/output as anything in outputs)
+		output.apply_city_forging_origin(city_origin)
+		output.forceMove(loc)
+		output.OnCrafted(user?.dir, user)
 	SEND_SIGNAL(user, COMSIG_ITEM_FORGED)
 
 	record_featured_stat(FEATURED_STATS_SMITHS, user)
-	record_featured_object_stat(FEATURED_STATS_FORGED_ITEMS, I.name)
-
-	for(var/i in 1 to recipe.createditem_extra)
-		var/obj/item/extra = new recipe.created_item(loc)
-		extra.OnCrafted(user.dir, user)
-		recipe.handle_creation(extra, quality_score, skill_level)
-
-	user?.visible_message(span_info("[user] finishes crafting [I]!"))
-
-	qdel(hingot)
-	hingot = null
+	record_featured_object_stat(FEATURED_STATS_FORGED_ITEMS, primary_output.name)
+	user?.visible_message(span_info("[user] finishes crafting [primary_output]!"))
 	update_appearance(UPDATE_OVERLAYS)
 
 /obj/machinery/anvil/proc/choose_recipe(mob/living/user)

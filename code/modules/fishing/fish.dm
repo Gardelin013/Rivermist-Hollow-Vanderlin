@@ -337,12 +337,15 @@ GLOBAL_LIST_INIT(fish_compatible_fluid_types, list(
 ///A proc that returns a static reagent holder with a set reagents that you'd get when eating this fish.
 /obj/item/reagent_containers/food/snacks/fish/proc/generate_fish_reagents(multiplier = 1)
 	SHOULD_NOT_OVERRIDE(TRUE)
+	reagents.add_reagent_list(get_edible_reagents_to_add(multiplier))
+
+/obj/item/reagent_containers/food/snacks/fish/proc/get_edible_reagents_to_add(multiplier)
 	var/list/reagents_to_add = get_base_edible_reagents_to_add()
 	SEND_SIGNAL(src, COMSIG_GENERATE_REAGENTS_TO_ADD, reagents_to_add)
 	if(multiplier != 1)
 		for(var/reagent in reagents_to_add)
 			reagents_to_add[reagent] *= multiplier
-	reagents.add_reagent_list(reagents_to_add)
+	return reagents_to_add
 
 /obj/item/reagent_containers/food/snacks/fish/proc/get_fish_taste()
 	return list("raw fish" = 2.5, "scales" = 1)
@@ -510,7 +513,7 @@ GLOBAL_LIST_INIT(fish_compatible_fluid_types, list(
 		if(reagents) //This fish has reagents. Adjust the maximum volume of the reagent holder and do some math to adjut the reagents too.
 			var/new_weight_ratio = new_weight / weight
 			var/volume_diff = reagents.maximum_volume * new_weight_ratio - reagents.maximum_volume
-			if(new_weight_ratio > weight)
+			if(new_weight > weight)
 				adjust_reagents_capacity(volume_diff)
 				///As always, we want to maintain proportions here, so we need to get the ratio of bites left and initial bites left.
 				var/weight_diff = new_weight - weight
@@ -655,15 +658,16 @@ GLOBAL_LIST_INIT(fish_compatible_fluid_types, list(
 
 	apply_traits()
 
-/obj/item/reagent_containers/food/snacks/fish/proc/apply_traits()
-	var/list/potential_spontaneous_traits = GLOB.spontaneous_fish_traits[type]
-	for(var/trait_type in potential_spontaneous_traits)
-		if(!prob(potential_spontaneous_traits[trait_type]))
-			continue
-		var/datum/fish_trait/trait = GLOB.fish_traits[trait_type]
-		if(length(fish_traits & trait.incompatible_traits))
-			continue
-		fish_traits |= trait_type
+/obj/item/reagent_containers/food/snacks/fish/proc/apply_traits(allow_spontaneous = TRUE)
+	if(allow_spontaneous)
+		var/list/potential_spontaneous_traits = GLOB.spontaneous_fish_traits[type]
+		for(var/trait_type in potential_spontaneous_traits)
+			if(!prob(potential_spontaneous_traits[trait_type]))
+				continue
+			var/datum/fish_trait/trait = GLOB.fish_traits[trait_type]
+			if(length(fish_traits & trait.incompatible_traits))
+				continue
+			fish_traits |= trait_type
 
 	for(var/fish_trait_type in fish_traits)
 		var/datum/fish_trait/trait = GLOB.fish_traits[fish_trait_type]

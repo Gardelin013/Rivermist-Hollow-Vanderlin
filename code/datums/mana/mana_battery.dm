@@ -102,8 +102,9 @@
 	if(!do_after(user, 3 SECONDS, src))
 		return ITEM_INTERACT_BLOCKING
 
-	new /obj/item/mana_battery/mana_crystal/small (get_turf(src))
-	new /obj/item/mana_battery/mana_crystal/small (get_turf(src))
+	for(var/index in 1 to 2)
+		var/obj/item/mana_battery/mana_crystal/small/fragment = new(get_turf(src))
+		fragment.inherit_city_trade_origin(src)
 	visible_message(span_notice("Mana flows freely into the newly created crystals!"))
 	qdel(src)
 	return ITEM_INTERACT_SUCCESS

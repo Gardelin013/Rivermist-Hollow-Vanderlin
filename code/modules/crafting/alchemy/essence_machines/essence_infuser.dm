@@ -127,7 +127,8 @@
 	for(var/etype in current_recipe.required_essences)
 		storage.remove(etype, current_recipe.required_essences[etype])
 
-	var/atom/new_atom = new current_recipe.result_type(get_turf(src))
+	var/obj/item/new_atom = new current_recipe.result_type(get_turf(src))
+	new_atom.inherit_city_trade_origin(infusion_target)
 	if(istype(infusion_target,/obj/item/essence_node_jar))
 		var/obj/item/essence_node_jar/old_jar = infusion_target
 		var/obj/item/essence_node_jar/new_jar = new_atom

@@ -55,7 +55,7 @@
 
 /// Recreates the deposited item form on the workstation's turf.
 /// Bundles are repacked up to their normal maxamount.
-/datum/technician_resource/proc/create_withdrawal(turf/drop_turf, source_item_type, resource_amount)
+/datum/technician_resource/proc/create_withdrawal(turf/drop_turf, source_item_type, resource_amount, city_origin = FALSE)
 	if(!drop_turf || !can_withdraw_source_type(source_item_type, resource_amount))
 		return FALSE
 
@@ -68,13 +68,17 @@
 				return FALSE
 			B.stacktype = bundle_stacktype
 			B.amount = min(remaining, B.maxamount)
+			if(city_origin)
+				B.mark_city_trade_origin()
 			B.update_bundle()
 			remaining -= B.amount
 		return TRUE
 
 	var/item_count = resource_amount / units_per_item
 	for(var/i in 1 to item_count)
-		new source_item_type(drop_turf)
+		var/obj/item/item = new source_item_type(drop_turf)
+		if(city_origin)
+			item.mark_city_trade_origin()
 	return TRUE
 
 /// Returns a temporary definition datum for an ID. The caller must qdel it.

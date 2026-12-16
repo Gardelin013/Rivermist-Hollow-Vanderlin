@@ -15,7 +15,11 @@
 /// This list will just be full of typepaths that we expect.
 /// More detailed information about each item (mainly, how much of each should exist) is set on a per item basis
 /datum/unit_test/required_map_items/proc/setup_expected_types()
-	expected_types += typesof(/obj/structure/stockpile_storage)
+	// Legacy maps may still register these markers. Keep enforcing their registered limits.
+	// Dedicated trade warehouses are optional and have their own coverage checks below.
+	for(var/legacy_type in list(/obj/structure/stockpile_storage, /obj/structure/stockpile_storage/food, /obj/structure/stockpile_storage/metal))
+		if(!CONFIG_GET(flag/rmh_virtual_city_stockpile) || GLOB.required_map_items[legacy_type])
+			expected_types += legacy_type
 	expected_types += /obj/structure/fake_machine/titan
 
 /datum/unit_test/required_map_items/Run()
@@ -44,6 +48,18 @@
 	// This primarily serves as a reminder to include the typepath in the expected types list above.
 	// However we can easily delete this line in the future if it runs into false positives.
 	TEST_ASSERT(length(required_map_items) == 0, "The following paths were found in required map items, but weren't checked: [english_list(required_map_items)]")
+	check_trade_warehouse_coverage()
+
+/datum/unit_test/required_map_items/proc/check_trade_warehouse_coverage()
+	for(var/network_key in GLOB.rmh_trade_warehouses)
+		var/datum/rmh_trade_warehouse/warehouse = GLOB.rmh_trade_warehouses[network_key]
+		for(var/obj/structure/stockpile_storage/trade_warehouse/node as anything in warehouse.nodes)
+			if(!length(node.covered_turfs))
+				TEST_FAIL("Trade warehouse marker for [network_key] at [AREACOORD(node)] has no eligible floor tiles.")
+			for(var/turf/tile as anything in node.covered_turfs)
+				var/list/claims = GLOB.rmh_trade_turf_claims[tile]
+				if(length(claims) != 1 || !claims[warehouse])
+					TEST_FAIL("Trade warehouse marker for [network_key] covers an ambiguous tile at [AREACOORD(tile)].")
 
 /// Datum for tracking required map items
 /datum/required_item

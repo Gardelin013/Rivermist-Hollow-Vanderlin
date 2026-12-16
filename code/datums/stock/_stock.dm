@@ -1,6 +1,7 @@
 // Global reachability cache system
 GLOBAL_LIST_EMPTY(reachable_turfs_cache) // Cache keyed by storage REF
 GLOBAL_LIST_EMPTY(cache_timestamps) // Timestamps for each cache entry
+GLOBAL_VAR_INIT(rmh_city_next_id, 0)
 
 /datum/stock
 	var/name = ""
@@ -17,6 +18,8 @@ GLOBAL_LIST_EMPTY(cache_timestamps) // Timestamps for each cache entry
 	var/import_only = FALSE
 	var/stable_price = FALSE
 	var/percent_bounty = FALSE
+	/// Round-local opaque identifier for the relevant City or special stock row.
+	var/city_trade_id
 
 	var/stockpile_id = STOCK_GENERIC // ID to match with stockpile objects
 	var/list/tracked_items = list() // Weakref list of tracked items
@@ -26,8 +29,11 @@ GLOBAL_LIST_EMPTY(cache_timestamps) // Timestamps for each cache entry
 
 /datum/stock/New()
 	. = ..()
+	city_trade_id = "city:[++GLOB.rmh_city_next_id]"
 	if(!stable_price)
 		demand = rand(60,140)
+	if(SStreasury.city_virtual_enabled)
+		return
 	// Spawn starting items
 	spawn_starting_items()
 	// Link to existing storage objects
@@ -176,6 +182,8 @@ GLOBAL_LIST_EMPTY(cache_timestamps) // Timestamps for each cache entry
 	unregister_item(source)
 
 /datum/stock/proc/add_item_to_stockpile(obj/item/I)
+	if(SStreasury.city_virtual_enabled)
+		return FALSE
 	if(!is_valid_stockpile_item(I))
 		return FALSE
 
@@ -302,6 +310,8 @@ GLOBAL_LIST_EMPTY(cache_timestamps) // Timestamps for each cache entry
 	LAZYREMOVE(GLOB.cache_timestamps, storage_key)
 
 /datum/stock/proc/withdraw_item()
+	if(SStreasury.city_virtual_enabled)
+		return null
 	var/current_count = get_held_count()
 	if(current_count <= 0)
 		return null

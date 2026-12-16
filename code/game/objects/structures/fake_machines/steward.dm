@@ -69,6 +69,20 @@
 	if(!usr.can_perform_action(src, NEED_DEXTERITY|FORBID_TELEKINESIS_REACH) || locked())
 		return
 
+	if(href_list["warehouse"])
+		open_banker_warehouse(usr)
+		return
+	if(SStreasury.city_virtual_enabled)
+		if(href_list["createcustom"] || href_list["deletecustom"] || href_list["import"] || href_list["export"])
+			return
+		if(href_list["togglewithdraw"] || href_list["setosamount"] || href_list["setosbounty"] || href_list["setbounty"] || href_list["setprice"])
+			return
+		if(href_list["switchtab"])
+			var/tab = text2num(href_list["switchtab"])
+			if(tab in list(TAB_STOCK, TAB_IMPORT, TAB_BOUNTIES, TAB_CUSTOM))
+				open_banker_warehouse(usr)
+				return
+
 	if(href_list["createcustom"])
 		var/list/available_items = get_user_items(usr)
 		if(!available_items.len)
@@ -370,11 +384,16 @@
 			contents += "<center>MASTER OF NERVES<BR>"
 			contents += "--------------<BR>"
 			contents += "<a href='byond://?src=\ref[src];switchtab=[TAB_BANK]'>\[Bank\]</a><BR>"
-			contents += "<a href='byond://?src=\ref[src];switchtab=[TAB_STOCK]'>\[Stockpile\]</a><BR>"
-			contents += "<a href='byond://?src=\ref[src];switchtab=[TAB_IMPORT]'>\[Import\]</a><BR>"
-			contents += "<a href='byond://?src=\ref[src];switchtab=[TAB_BOUNTIES]'>\[Bounties\]</a><BR>"
+			if(SStreasury.city_virtual_enabled)
+				contents += "<a href='byond://?src=\ref[src];warehouse=1'>\[Trade and Warehouses\]</a><BR>"
+			else
+				contents += "<a href='byond://?src=\ref[src];switchtab=[TAB_STOCK]'>\[Stockpile\]</a><BR>"
+				contents += "<a href='byond://?src=\ref[src];switchtab=[TAB_IMPORT]'>\[Import\]</a><BR>"
+				contents += "<a href='byond://?src=\ref[src];switchtab=[TAB_BOUNTIES]'>\[Bounties\]</a><BR>"
+				contents += "<a href='byond://?src=\ref[src];switchtab=[TAB_CUSTOM]'>\[Custom Stocks\]</a><BR>"
+				if(can_manage_banker_warehouse(user))
+					contents += "<a href='byond://?src=\ref[src];warehouse=1'>\[Banker Warehouse\]</a><BR>"
 			contents += "<a href='byond://?src=\ref[src];switchtab=[TAB_LOG]'>\[Log\]</a><BR>"
-			contents += "<a href='byond://?src=\ref[src];switchtab=[TAB_CUSTOM]'>\[Custom Stocks\]</a><BR>"
 			contents += "</center>"
 		if(TAB_BANK)
 			contents += "<a href='byond://?src=\ref[src];switchtab=[TAB_MAIN]'>\[Return\]</a>"

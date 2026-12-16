@@ -3,8 +3,8 @@
 	icon_state = "stone1"
 	main_material = /datum/material/clay
 
-/obj/item/natural/clay/Initialize(mapload)
-	main_material = pick(typesof(/datum/material/clay))
+/obj/item/natural/clay/Initialize(mapload, clay_material)
+	main_material = ispath(clay_material, /datum/material/clay) ? clay_material : pick(typesof(/datum/material/clay))
 	. = ..()
 
 /obj/item/natural/clay/set_material_information()

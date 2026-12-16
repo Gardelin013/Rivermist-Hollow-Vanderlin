@@ -1,0 +1,176 @@
+.TradeTooltip {
+  width: min(320px, calc(100vw - 16px));
+  max-height: min(340px, calc(100vh - 16px));
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px;
+  background: rgba(22, 16, 9, 0.9);
+  backdrop-filter: blur(6px) saturate(140%);
+  border: 2px solid #8a7a66;
+  border-radius: 4px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+  color: #c7bba8;
+  font: 11px/1.4 'Lora', Georgia, serif;
+  overflow-wrap: anywhere;
+  text-align: left;
+
+  &--weapons {
+    width: min(358px, calc(100vw - 16px));
+    background-image: linear-gradient(180deg, transparent 65%, rgba(74, 26, 74, 0.4));
+    border-color: #5a4632;
+  }
+
+  &__item--weapon {
+    display: flow-root;
+
+    .TradeTooltip__heading {
+      display: block;
+    }
+
+    .TradeTooltip__icon {
+      float: right;
+      width: 64px;
+      height: 64px;
+      margin: -6px -6px 0 8px;
+    }
+
+    .TradeTooltip__subtitle {
+      color: #9a8f80;
+    }
+
+    .TradeTooltip__description {
+      margin-bottom: 6px;
+    }
+  }
+
+  &__properties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+  }
+
+  &__floating {
+    z-index: 102;
+  }
+
+  &__trigger {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    cursor: help;
+    font: inherit;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+    padding: 0;
+    text-align: left;
+    text-decoration: underline dotted;
+    text-underline-offset: 0.18em;
+  }
+
+  &__heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid rgba(138, 122, 102, 0.45);
+    margin-bottom: 5px;
+    padding-bottom: 4px;
+  }
+
+  &__name {
+    color: #f0ece0;
+    font: bold 15px 'MedievalSharp', Georgia, serif;
+    letter-spacing: 0.02em;
+    text-transform: capitalize;
+  }
+
+  &__subtitle,
+  &__pack {
+    color: #c9a76f;
+    font-style: italic;
+  }
+
+  &__pack {
+    margin-bottom: 6px;
+  }
+
+  &__icon {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.7));
+  }
+
+  &__description {
+    margin-bottom: 4px;
+    white-space: pre-wrap;
+  }
+
+  &__item + &__item {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(138, 122, 102, 0.45);
+  }
+
+  &__damage {
+    color: #8fc97a;
+    font-weight: bold;
+  }
+
+  &__meta {
+    color: #a9c5e1;
+  }
+
+  &__special {
+    color: #c9a76f;
+  }
+
+  &__armor {
+    margin: 4px 0;
+
+    > div {
+      display: flex;
+      gap: 8px;
+      margin: 3px 0;
+    }
+
+    dt {
+      width: 65px;
+      flex: 0 0 auto;
+      color: #d3c7b6;
+      font-weight: bold;
+    }
+
+    dd {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 6px;
+      margin: 0;
+    }
+  }
+
+  &__rating {
+    white-space: nowrap;
+  }
+
+  &__emptyPips {
+    color: #64605a;
+  }
+
+  &__footer {
+    margin-top: 4px;
+    text-align: right;
+
+    &--weapon {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      border-top: 1px solid rgba(138, 122, 102, 0.35);
+      padding-top: 3px;
+      color: #b8ae9c;
+      font-size: 10px;
+    }
+  }
+}

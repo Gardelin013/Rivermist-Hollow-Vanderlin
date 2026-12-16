@@ -39,6 +39,7 @@ type Props = Partial<{
   buttons: ReactNode;
   canClose: BooleanLike;
   height: number;
+  hideStatusIcon: boolean;
   /** Reopen at the size the user last gave this window. */
   rememberSize: boolean;
   /** RMH: always open at the centre of the screen. */
@@ -71,6 +72,7 @@ export function Window(props: Props) {
     buttons,
     width,
     height,
+    hideStatusIcon,
     rememberSize = false,
     centered = false,
   } = props;
@@ -141,6 +143,7 @@ export function Window(props: Props) {
       <TitleBar
         title={title || decodeHtmlEntities(config.title)}
         status={config.status}
+        hideStatusIcon={hideStatusIcon}
         onDragStart={dragStartHandler}
         onClose={suspendStart}
         canClose={canClose}

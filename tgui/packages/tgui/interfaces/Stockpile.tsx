@@ -1,49 +1,71 @@
 //RMH EDITED - new file: TGUI parchment storefront for the TOWN STOCKPILE
 //and the STOCKPILE EXTRACTOR (/obj/structure/fake_machine/stockpile and
 ///obj/structure/fake_machine/stockpile_withdraw). Shares the parchment theme.
+import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { BooleanLike } from 'tgui-core/react';
 
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
+import { TradeCatalog, tradePageStyle, tradeRowStyle } from './_common/TradeCatalog';
+import type { TradeCatalogRow, TradeCategory } from './_common/TradeCatalog';
+import { TradeItemName } from './_common/TradeItemName';
+import type { TradeTooltipFields } from './_common/TradeItemName';
 
 // ---------------------------------------------------------------------------
 // Types (match stockpile ui_data)
 // ---------------------------------------------------------------------------
-type StockItem = {
+type StockVariant = {
+  key: string;
+  name: string;
+  grade?: number | null;
+  held: number;
+  limit: number;
+  payout: number;
+  price: number;
+};
+
+type StockItem = TradeTooltipFields & {
   ref: string;
   name: string;
   desc: string;
+  category: string;
   held: number;
+  limit?: number | null;
   price: number;
+  payout?: number;
+  accept_enabled?: BooleanLike;
+  oversupply?: number | null;
+  quality_key?: string;
+  revision?: number;
+  variants?: StockVariant[];
   disabled: BooleanLike;
   affordable: BooleanLike;
 };
 
 type Bounty = {
+  id: string;
   name: string;
   payout: number;
   percent: BooleanLike;
 };
 
-type StockStat = {
-  name: string;
-  payout: number;
-  held: number;
-  oversupply: number;
-  oversupplied: BooleanLike;
-};
-
 type StockpileData = {
   title: string;
   budget: number;
-  compact: BooleanLike;
   can_read: BooleanLike;
   is_full: BooleanLike;
-  view: string;
   items: StockItem[];
+  categories?: string[];
+  local_categories?: TradeCategory[];
+  local_rows?: LocalItem[];
   bounties?: Bounty[];
-  stocks?: StockStat[];
+};
+
+type LocalItem = TradeCatalogRow & {
+  available_count?: number;
+  price: number;
+  revision: number;
 };
 
 type ActFn = (action: string, params?: Record<string, unknown>) => void;
@@ -55,7 +77,6 @@ const SERIF = '"Lora", Georgia, serif';
 const FONT_SMALL = 'var(--p-font-small)';
 const FONT_BODY = 'var(--p-font-body)';
 const FONT_LEAD = 'var(--p-font-lead)';
-const FONT_TITLE = 'var(--p-font-title)';
 const INK = 'var(--p-ink)';
 const INK_SOFT = 'var(--p-ink-soft)';
 const INK_FAINT = 'var(--p-ink-faint)';
@@ -67,16 +88,6 @@ const BUTTON_BG = 'var(--p-button-bg)';
 const TITLE = 'var(--p-title)';
 const TITLE_FONT = 'var(--p-title-font)';
 
-const pageStyle: CSSProperties = {
-  position: 'relative',
-  minHeight: '100%',
-  padding: '14px 28px 24px 28px',
-  fontFamily: SERIF,
-  color: INK,
-  fontSize: FONT_BODY,
-  lineHeight: 1.5,
-};
-
 const titleStyle: CSSProperties = {
   textAlign: 'center',
   fontSize: '20px',
@@ -86,13 +97,6 @@ const titleStyle: CSSProperties = {
   margin: '0 0 8px 0',
 };
 
-const rulerStyle: CSSProperties = {
-  height: '1px',
-  background: `linear-gradient(90deg, transparent 0%, ${INK_FAINT} 20%, ${INK_FAINT} 80%, transparent 100%)`,
-  border: 'none',
-  margin: '8px 0 12px 0',
-};
-
 const fieldRowStyle: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
@@ -100,33 +104,6 @@ const fieldRowStyle: CSSProperties = {
   borderBottom: `1px dashed ${PARCHMENT_SHADOW}`,
   fontSize: FONT_BODY,
 };
-
-const cardStyle: CSSProperties = {
-  background: 'var(--p-card-bg)',
-  border: `1px solid ${INK_FAINT}`,
-  borderRadius: '2px',
-  padding: '8px 12px',
-  marginBottom: '10px',
-  boxShadow: '1px 1px 4px var(--p-card-shadow)',
-};
-
-const subTabBarStyle: CSSProperties = {
-  display: 'flex',
-  gap: '4px',
-  margin: '6px 0 12px 0',
-};
-
-const subTabStyle = (active: boolean): CSSProperties => ({
-  fontFamily: SERIF,
-  fontSize: FONT_BODY,
-  padding: '3px 14px',
-  color: active ? INK : INK_FAINT,
-  background: active ? 'var(--p-tab-active-bg)' : 'transparent',
-  border: `1px solid ${active ? INK_SOFT : INK_FAINT}`,
-  borderRadius: '2px',
-  cursor: 'pointer',
-  fontWeight: active ? 'bold' : 'normal',
-});
 
 const inkButtonStyle = (opts: { color?: string; disabled?: boolean } = {}): CSSProperties => {
   const col = opts.color || INK;
@@ -155,143 +132,126 @@ const Amna = (props: { value: number }) => (
   </span>
 );
 
+const payoutStyle: CSSProperties = {
+  color: SEAL_GREEN,
+  fontWeight: 'bold',
+  whiteSpace: 'nowrap',
+};
+
+const PayoutLabel = ({ payout }: { payout: number }) => (
+  <span style={payoutStyle}>
+    Pays: <Amna value={payout} />
+  </span>
+);
+
 // ---------------------------------------------------------------------------
 // Components
 // ---------------------------------------------------------------------------
-const StoredRow = (props: { budget: number; compact: boolean; act: ActFn }) => {
-  const { budget, compact, act } = props;
+const StoredRow = (props: { budget: number; bounties: Bounty[]; canRead: boolean; compact: boolean; toggleCompact: () => void; act: ActFn }) => {
+  const { budget, bounties, canRead, compact, toggleCompact, act } = props;
   return (
     <div style={fieldRowStyle}>
-      <div style={{ flex: '0 0 auto', color: SEAL_AMBER, marginRight: '12px' }}>Stored Amna</div>
-      <div style={{ flex: 1, fontWeight: 'bold', color: INK }}>
-        <Amna value={budget} />
+      <div role="group" aria-label="Stockpile balance" style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '0.25rem 0.75rem', flex: 1, minWidth: 0 }}>
+        <span style={{ color: SEAL_AMBER }}>Stored Amna</span>
+        <strong><Amna value={budget} /></strong>
+        {bounties.length > 0 && (
+          <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '0.25rem 0.5rem', borderLeft: `1px solid ${INK_FAINT}`, paddingLeft: '0.75rem' }}>
+            <span style={{ color: SEAL_AMBER }}>Bounties</span>
+            {bounties.map((bounty) => {
+              const label = starsIfIlliterate(bounty.name, canRead);
+              return (
+                <span key={bounty.id} title={label} style={{ color: SEAL_GREEN }}>
+                  {bounties.length > 1 && `${label} `}
+                  <strong>{bounty.percent ? `${bounty.payout}%` : <Amna value={bounty.payout} />}</strong>
+                </span>
+              );
+            })}
+          </div>
+        )}
       </div>
       <div style={{ display: 'flex', gap: '6px' }}>
         <button type="button" style={inkButtonStyle({ disabled: budget <= 0 })} disabled={budget <= 0} onClick={() => act('change')}>
           Withdraw as Coin
         </button>
-        <button type="button" style={inkButtonStyle()} onClick={() => act('toggle_compact')}>
-          Compact: {compact ? 'ON' : 'OFF'}
+        <button type="button" style={inkButtonStyle()} onClick={toggleCompact}>
+          {compact ? 'Detailed view' : 'Compact view'}
         </button>
       </div>
     </div>
   );
 };
 
-const WithdrawButton = (props: { item: StockItem; act: ActFn }) => {
-  const { item, act } = props;
-  if (item.disabled) {
+const WithdrawButton = (props: { item: StockItem; canRead: boolean; act: ActFn }) => {
+  const { item, canRead, act } = props;
+  if (item.disabled && !item.quality_key) {
     return <span style={{ color: INK_FAINT, fontStyle: 'italic', fontSize: FONT_LEAD }}>Withdrawing Disabled</span>;
   }
-  const blocked = !item.affordable || item.held <= 0;
+  const blocked = !!item.disabled || !item.affordable || item.held <= 0;
   return (
     <button
       type="button"
       style={inkButtonStyle({ disabled: blocked, color: blocked ? undefined : SEAL_GREEN })}
       disabled={blocked}
-      onClick={() => act('withdraw', { ref: item.ref })}
-      title={`Withdraw ${item.name} for ${item.price}a`}
+      onClick={() => act('withdraw', {
+        ref: item.ref,
+        price: item.price,
+        ...(item.quality_key && { quality_key: item.quality_key, revision: item.revision }),
+      })}
+      title={canRead ? `Withdraw ${item.name} for ${item.price}a` : undefined}
     >
-      Withdraw (<Amna value={item.price} />)
+      {item.quality_key ? 'Buy' : 'Withdraw'} (<Amna value={item.price} />)
     </button>
   );
 };
 
-const ExtractView = (props: { items: StockItem[]; compact: boolean; canRead: boolean; act: ActFn }) => {
-  const { items, compact, canRead, act } = props;
-  if (items.length === 0) {
-    return <div style={{ ...cardStyle, textAlign: 'center', color: INK_SOFT }}>The stockpile holds nothing to extract.</div>;
-  }
-  if (compact) {
-    return (
-      <div>
-        {items.map((item) => (
-          <div
-            key={item.ref}
-            style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '3px 4px', borderBottom: `1px dashed ${PARCHMENT_SHADOW}` }}
-          >
-            <div style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 'bold' }}>
-              {starsIfIlliterate(item.name, canRead)}
-            </div>
-            <div style={{ flexShrink: 0, color: INK_SOFT, fontSize: FONT_LEAD }}>
-              x{item.held}
-            </div>
-            <div style={{ flexShrink: 0 }}>
-              <WithdrawButton item={item} act={act} />
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  }
+const qualityLabels = ['Awful', 'Regular', 'Silver', 'Gold', 'Diamond'];
+const qualityColors = [INK_FAINT, INK, '#6d717b', '#a16c1b', '#226598'];
+
+const StockRow = (props: { item: StockItem; budget: number; compact: boolean; canRead: boolean; isFull: boolean; searchCategory?: string; act: ActFn }) => {
+  const { item, budget, compact, canRead, isFull, searchCategory, act } = props;
+  const oversupply = item.oversupply;
   return (
-    <div>
-      {items.map((item) => (
-        <div key={item.ref} style={cardStyle}>
-          <div style={{ display: 'flex', alignItems: 'baseline' }}>
-            <div style={{ fontSize: FONT_TITLE, fontWeight: 'bold', color: INK, flex: 1 }}>
-              {starsIfIlliterate(item.name, canRead)}
-            </div>
-            <div style={{ color: SEAL_AMBER, fontSize: FONT_LEAD }}>Stockpiled: {item.held}</div>
-          </div>
-          {!!item.desc && (
-            <div style={{ color: INK_SOFT, fontStyle: 'italic', fontSize: FONT_BODY, margin: '2px 0 6px 0' }}>
-              {starsIfIlliterate(item.desc, canRead)}
+    <>
+      <div style={tradeRowStyle}>
+        <div style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+          <TradeItemName {...item} canRead={canRead} />
+          {!!searchCategory && <div style={{ color: INK_SOFT }}>{searchCategory} · City stock</div>}
+          {!compact && !!item.desc && <div style={{ color: INK_SOFT }}>{starsIfIlliterate(item.desc, canRead)}</div>}
+          {isFull && !compact && !!item.accept_enabled && oversupply != null && item.limit == null && (
+            <div style={{ color: INK_SOFT }}>
+              Oversupply at {oversupply}
+              {item.held >= oversupply && <span style={{ color: SEAL_RED }}> · Oversupplied</span>}
             </div>
           )}
-          <div style={{ textAlign: 'right' }}>
-            <WithdrawButton item={item} act={act} />
-          </div>
+        </div>
+        <div style={{ color: item.held ? SEAL_AMBER : SEAL_RED, textAlign: 'right' }}>
+          {item.held}{typeof item.limit === 'number' ? ` / ${item.limit}` : ''}
+          {!item.held && <div>Out of stock</div>}
+        </div>
+        {isFull && item.payout !== undefined && (
+          item.accept_enabled
+            ? <PayoutLabel payout={item.payout} />
+            : <span style={inkButtonStyle({ disabled: true })}>Deposits closed</span>
+        )}
+        <WithdrawButton item={item} canRead={canRead} act={act} />
+      </div>
+      {item.variants?.map((variant) => (
+        <div key={variant.key} style={{ ...tradeRowStyle, paddingLeft: '1.25rem' }}>
+          <span style={{ flex: 1, color: variant.grade == null ? undefined : qualityColors[variant.grade] }}>
+            {variant.name}
+            {variant.grade != null && ` · ${qualityLabels[variant.grade]}`}
+          </span>
+          <span>{variant.held} / {variant.limit}</span>
+          {isFull && !!item.accept_enabled && <PayoutLabel payout={variant.payout} />}
+          <WithdrawButton item={{
+            ...item,
+            ...variant,
+            quality_key: variant.key,
+            affordable: budget >= variant.price,
+          }} canRead={canRead} act={act} />
         </div>
       ))}
-    </div>
-  );
-};
-
-const FeedView = (props: { bounties: Bounty[]; stocks: StockStat[]; canRead: boolean }) => {
-  const { bounties, stocks, canRead } = props;
-  return (
-    <div>
-      <div style={{ ...cardStyle, textAlign: 'center', color: INK_SOFT, fontStyle: 'italic' }}>
-        Strike the kiosk with goods to feed the stockpile and claim your bounty.
-      </div>
-      {bounties.length > 0 && (
-        <div style={cardStyle}>
-          <div style={{ color: SEAL_AMBER, fontWeight: 'bold', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-            Bounties
-          </div>
-          {bounties.map((b) => (
-            <div key={b.name} style={{ display: 'flex', padding: '2px 0', borderBottom: `1px dashed ${PARCHMENT_SHADOW}` }}>
-              <div style={{ flex: 1 }}>{starsIfIlliterate(b.name, canRead)}</div>
-              <div style={{ color: SEAL_GREEN }}>
-                {b.percent ? `${b.payout}%` : <Amna value={b.payout} />}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-      {stocks.length > 0 && (
-        <div style={cardStyle}>
-          <div style={{ color: SEAL_AMBER, fontWeight: 'bold', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-            Stockpile
-          </div>
-          {stocks.map((s) => (
-            <div key={s.name} style={{ padding: '3px 0', borderBottom: `1px dashed ${PARCHMENT_SHADOW}` }}>
-              <div style={{ display: 'flex' }}>
-                <div style={{ flex: 1, fontWeight: 'bold' }}>{starsIfIlliterate(s.name, canRead)}</div>
-                <div style={{ color: INK_SOFT }}>
-                  Payout: <Amna value={s.payout} />
-                </div>
-              </div>
-              <div style={{ fontSize: FONT_LEAD, color: INK_SOFT }}>
-                Held: {s.held} · Oversupply at: {s.oversupply}
-                {!!s.oversupplied && <span style={{ color: SEAL_RED, fontWeight: 'bold' }}> · !OVERSUPPLIED!</span>}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+    </>
   );
 };
 
@@ -302,30 +262,47 @@ export const Stockpile = () => {
   const { act, data } = useBackend<StockpileData>();
   const canRead = !!data.can_read;
   const isFull = !!data.is_full;
-  const view = data.view || 'withdraw';
+  const [compact, setCompact] = useState(false);
+  const stockItems = data.items ?? [];
+  const bounties = isFull ? data.bounties ?? [] : [];
+  const labels = data.categories ?? [...new Set(stockItems.map((item) => item.category || 'City stock'))];
+  const categories = [
+    ...labels.map((label) => ({ id: `city:${label}`, name: label })),
+    ...(data.local_categories ?? []).map((category) => ({ ...category, kind: 'custom' })),
+  ];
+  const rows = [
+    ...stockItems.map((item) => ({ id: `city:${item.ref}:${item.category}`, category_id: `city:${item.category || 'City stock'}`, name: item.name, stock: item })),
+    ...(data.local_rows ?? []).map((item) => ({ ...item, local: item })),
+  ];
 
   return (
-    <Window width={isFull ? 520 : 480} height={isFull ? 700 : 640} theme="parchment">
-      <Window.Content scrollable>
-        <div style={pageStyle}>
+    <Window width={780} height={720} theme="parchment" hideStatusIcon>
+      <Window.Content>
+        <div style={tradePageStyle}>
           <div style={titleStyle}>{starsIfIlliterate(data.title, canRead)}</div>
-          <StoredRow budget={data.budget} compact={!!data.compact} act={act} />
-          <div style={rulerStyle} />
+          <StoredRow budget={data.budget} bounties={bounties} canRead={canRead} compact={compact} toggleCompact={() => setCompact(!compact)} act={act} />
           {isFull && (
-            <div style={subTabBarStyle}>
-              <button type="button" style={subTabStyle(view === 'withdraw')} onClick={() => act('set_view', { view: 'withdraw' })}>
-                Extract
-              </button>
-              <button type="button" style={subTabStyle(view === 'deposit')} onClick={() => act('set_view', { view: 'deposit' })}>
-                Feed
-              </button>
-            </div>
+            <div style={{ color: INK_SOFT, marginTop: '0.5rem' }}>Use an item on the stockpile to sell it. Right-click the stockpile to sell goods on its tile.</div>
           )}
-          {view === 'deposit' && isFull ? (
-            <FeedView bounties={data.bounties || []} stocks={data.stocks || []} canRead={canRead} />
-          ) : (
-            <ExtractView items={data.items} compact={!!data.compact} canRead={canRead} act={act} />
-          )}
+          <TradeCatalog categories={categories} rows={rows} canRead={canRead} renderRow={(row, category) => {
+            if ('stock' in row) {
+              return <StockRow item={row.stock} budget={data.budget} compact={compact} canRead={canRead} isFull={isFull} searchCategory={category} act={act} />;
+            }
+            const { local } = row;
+            const blocked = data.budget < local.price;
+            return (
+              <div style={tradeRowStyle}>
+                <div style={{ flex: 1 }}>
+                  <TradeItemName {...local} canRead={canRead} unitPrice={local.price} />
+                  <div style={{ color: INK_SOFT }}>{category && `${category} · `}Local warehouse · {local.available_count ?? 1} available</div>
+                </div>
+                <button type="button" disabled={blocked} style={inkButtonStyle({ disabled: blocked, color: SEAL_GREEN })}
+                  onClick={() => act('buy_local', { listing_id: local.id, revision: local.revision, price: local.price })}>
+                  Buy (<Amna value={local.price} />)
+                </button>
+              </div>
+            );
+          }} />
         </div>
       </Window.Content>
     </Window>

@@ -218,6 +218,7 @@
 					to_chat(user, span_info("You ruined a piece of leather."))
 					return
 				var/obj/item/Sr = new salvage_result(get_turf(src))
+				Sr.inherit_city_trade_origin(src)
 				Sr.color = color
 				user.put_in_hands(Sr)
 				return
@@ -245,6 +246,7 @@
 					to_chat(user, span_info("You ruined a piece of leather."))
 					return
 				var/obj/item/Sr = new salvage_result(get_turf(src))
+				Sr.inherit_city_trade_origin(src)
 				Sr.color = color
 				user.put_in_hands(Sr)
 				return

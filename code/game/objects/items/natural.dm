@@ -16,11 +16,14 @@
 
 	if(istype(tool, /obj/item/natural/bundle))
 		var/obj/item/natural/bundle/B = tool
-		if(!istype(src, B.stacktype))
+		if(type != B.stacktype || !rmh_city_standard_goods(src))
 			return NONE
 
 		if(item_flags & IN_STORAGE)
 			user.balloon_alert(user, "can't reach!")
+			return ITEM_INTERACT_BLOCKING
+		if(recipe_quality != B.recipe_quality || city_origin_for_salvage() != B.city_origin_for_salvage())
+			user.balloon_alert(user, "bundle matching goods together")
 			return ITEM_INTERACT_BLOCKING
 
 		if(B.amount < B.maxamount)
@@ -36,14 +39,19 @@
 
 	if(istype(tool, /obj/item/natural))
 		var/obj/item/natural/natural = tool
-		if(!ispath(natural.bundletype, bundletype))
+		if(natural == src || natural.type != type || !bundletype || !rmh_city_standard_goods(src) || !rmh_city_standard_goods(natural))
 			return NONE
 
 		if(item_flags & IN_STORAGE)
 			user.balloon_alert(user, "can't reach!")
 			return ITEM_INTERACT_BLOCKING
+		if(recipe_quality != natural.recipe_quality || city_origin_for_salvage() != natural.city_origin_for_salvage())
+			user.balloon_alert(user, "bundle matching goods together")
+			return ITEM_INTERACT_BLOCKING
 
 		var/obj/item/natural/bundle/N = new bundletype(loc)
+		N.set_quality(recipe_quality)
+		N.inherit_city_trade_origin(src)
 		user.balloon_alert(user, "[N.stackname] bundled.")
 		qdel(natural)
 		qdel(src)
@@ -92,9 +100,12 @@
 	if(user.cmode)
 		return NONE
 
-	if(istype(tool, stacktype))
-		if(item_flags & IN_STORAGE)
+	if(tool.type == stacktype)
+		if(!rmh_city_standard_goods(tool) || item_flags & IN_STORAGE)
 			return NONE
+		if(recipe_quality != tool.recipe_quality || city_origin_for_salvage() != tool.city_origin_for_salvage())
+			user.balloon_alert(user, "bundle matching goods together")
+			return ITEM_INTERACT_BLOCKING
 
 		if(amount >= maxamount)
 			user.balloon_alert(user, "full!")
@@ -110,23 +121,26 @@
 			return NONE
 
 		var/obj/item/natural/bundle/B = tool
-		if(!ispath(B.stacktype, stacktype))
+		if(B == src || B.stacktype != stacktype)
 			return NONE
+		if(recipe_quality != B.recipe_quality || city_origin_for_salvage() != B.city_origin_for_salvage())
+			user.balloon_alert(user, "bundle matching goods together")
+			return ITEM_INTERACT_BLOCKING
 
-		if((amount + B.amount) < maxamount)
+		if(amount + B.amount <= B.maxamount)
 			user.balloon_alert(user, "[tool.name] added.")
 			B.amount += amount
-			update_bundle()
+			B.update_bundle()
 			qdel(src)
 			return ITEM_INTERACT_SUCCESS
 
-		amount = (amount + B.amount) - maxamount
-		B.amount = maxamount
+		amount -= B.maxamount - B.amount
+		B.amount = B.maxamount
 		B.update_bundle()
 		user.balloon_alert(user, "not enough space!")
 
 		if(amount == 1)
-			var/obj/H = new stacktype(get_turf(src))
+			var/obj/item/H = spawn_loose_unit(get_turf(src))
 			user.put_in_hands(H)
 			qdel(src)
 		else
@@ -160,16 +174,18 @@
 		if(amount >= maxamount)
 			break
 
-		if(!istype(item, stacktype) && !istype(item, /obj/item/natural/bundle))
+		if(item == src || (item.type != stacktype && !istype(item, /obj/item/natural/bundle)))
+			continue
+		if(recipe_quality != item.recipe_quality || city_origin_for_salvage() != item.city_origin_for_salvage())
 			continue
 
 		if(!do_after(user, 5 DECISECONDS, src))
 			break
 
-		if(item.loc != turflocation)
+		if(item.loc != turflocation || recipe_quality != item.recipe_quality || city_origin_for_salvage() != item.city_origin_for_salvage())
 			continue
 
-		if(istype(item, stacktype))
+		if(item.type == stacktype && rmh_city_standard_goods(item))
 			amount++
 			qdel(item)
 		else if(istype(item, /obj/item/natural/bundle))
@@ -179,7 +195,7 @@
 					B.amount = (amount + B.amount) - maxamount
 					amount = maxamount
 					if(B.amount == 1)
-						new B.stacktype(B.loc)
+						B.spawn_loose_unit(B.loc)
 						qdel(B)
 					else
 						B.update_bundle()
@@ -209,8 +225,8 @@
 		if(2)
 			if(!user.temporarilyRemoveItemFromInventory(src))
 				return
-			var/obj/F = new stacktype(get_turf(src))
-			var/obj/F2 = new stacktype(get_turf(src))
+			var/obj/item/F = spawn_loose_unit(get_turf(src))
+			var/obj/item/F2 = spawn_loose_unit(get_turf(src))
 			H.put_in_hands(F)
 			H.put_in_hands(F2)
 			qdel(src)
@@ -218,17 +234,24 @@
 		if(1)
 			if(!user.temporarilyRemoveItemFromInventory(src))
 				return
-			var/obj/F = new stacktype(get_turf(src))
+			var/obj/item/F = spawn_loose_unit(get_turf(src))
 			H.put_in_hands(F)
 			qdel(src)
 			return
 		else
 			amount -= 1
-			var/obj/F = new stacktype(get_turf(src))
+			var/obj/item/F = spawn_loose_unit(get_turf(src))
 			H.put_in_hands(F)
 			user.balloon_alert(user, "i remove \a [F].")
 
 	update_bundle()
+
+/obj/item/natural/bundle/proc/spawn_loose_unit(atom/destination)
+	var/obj/item/item = new stacktype(destination)
+	item.inherit_city_trade_origin(src)
+	if(item.recipe_quality != recipe_quality)
+		item.set_quality(recipe_quality)
+	return item
 
 /obj/item/natural/bundle/examine(mob/user)
 	. = ..()

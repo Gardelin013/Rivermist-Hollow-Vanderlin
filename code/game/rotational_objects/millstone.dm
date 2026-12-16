@@ -135,6 +135,7 @@
 
 		if(result_type)
 			var/obj/item/mill_result = new result_type(get_turf(loc))
+			mill_result.inherit_city_trade_origin(millable_item)
 			mill_result.set_quality(quality)
 
 		millable_contents -= millable_item

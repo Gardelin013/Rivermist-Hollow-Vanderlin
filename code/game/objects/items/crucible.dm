@@ -141,6 +141,9 @@
 
 	// Set quality in the data for the reagent system
 	data["quality"] = item_quality
+	var/city_origin = item.city_origin_for_refining()
+	if(city_origin)
+		data["rmh_city_origin"] = city_origin
 
 	reagents.add_reagent(/datum/reagent/molten_metal, melty, data, crucible_temperature)
 	melting_pot -= item

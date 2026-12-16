@@ -401,9 +401,18 @@ GLOBAL_LIST_INIT(container_craft_to_singleton, init_container_crafts())
 		if(initiator.stat_roll(STAT_FORTUNE, 4, 9))
 			output_amount++
 
+	var/city_origin = FALSE
+	for(var/obj/item/ingredient in removing_items)
+		if(ingredient.city_origin_for_salvage() || rmh_trade_has_city_cargo(ingredient))
+			city_origin = TRUE
+			break
+
 	// Create the output items
 	for(var/j = 1 to output_amount)
 		var/atom/created_output = new output(get_turf(crafter))
+		if(city_origin && isitem(created_output))
+			var/obj/item/product = created_output
+			product.mark_city_trade_origin()
 
 		// Apply quality and freshness if the output item is food
 		if(istype(created_output, /obj/item/reagent_containers/food/snacks))

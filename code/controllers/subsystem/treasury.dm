@@ -134,19 +134,22 @@ SUBSYSTEM_DEF(treasury)
 	treasury_value = rand(800,1200)
 	force_set_round_statistic(STATS_STARTING_TREASURY, treasury_value)
 	queens_tax = pick(0.09, 0.15, 0.21, 0.30)
+	city_virtual_enabled = CONFIG_GET(flag/rmh_virtual_city_stockpile)
 
 	//For the merchants import and export.
 	for(var/path in subtypesof(/datum/stock/bounty))
 		var/datum/D = new path
 		stockpile_datums += D
-	for(var/path in subtypesof(/datum/stock/stockpile))
-		var/datum/D = new path
-		if(istype(D, /datum/stock/stockpile/custom))
+	for(var/datum/stock/stockpile/stock_path as anything in subtypesof(/datum/stock/stockpile))
+		if(!initial(stock_path.item_type) || ispath(stock_path, /datum/stock/stockpile/custom))
 			continue
-		stockpile_datums += D
+		if(city_virtual_enabled != initial(stock_path.virtual_only))
+			continue
+		stockpile_datums += new stock_path
 	for(var/path in subtypesof(/datum/stock/import))
 		var/datum/D = new path
 		stockpile_datums += D
+	RegisterSignal(SSdcs, COMSIG_GLOB_TIME_OF_DAY_CHANGED, PROC_REF(on_city_dawn))
 	return ..()
 
 /datum/controller/subsystem/treasury/fire(resumed = 0)
@@ -213,7 +216,7 @@ SUBSYSTEM_DEF(treasury)
 		objects_to_search |= storage.contents()
 	var/total_value = 0
 	for(var/atom/movable/movable_atom in objects_to_search)
-		if(is_type_in_typecache(movable_atom, GLOB.ITEM_DOES_NOT_GENERATE_VAULT_RENT))
+		if(is_type_in_typecache(movable_atom, GLOB.ITEM_DOES_NOT_GENERATE_VAULT_RENT) || rmh_trade_has_city_cargo(movable_atom))
 			continue
 		if(movable_atom.get_real_price() <= 0)
 			continue

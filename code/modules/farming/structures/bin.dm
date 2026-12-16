@@ -226,10 +226,13 @@
 	. = ..()
 
 /obj/item/proc/remove_quench(source)
+	var/anvil_finishing = (isnull(source) || source == "anvil") && HAS_TRAIT_FROM(src, TRAIT_NEEDS_QUENCH, "anvil")
 	// Source is null when removing all TRAIT_NEEDS_QUENCH.
 	if(isnull(source) || !HAS_TRAIT_NOT_FROM(src, TRAIT_NEEDS_QUENCH, source))
 		remove_filter("heated")
 	REMOVE_TRAIT(src, TRAIT_NEEDS_QUENCH, source)
+	if(anvil_finishing)
+		finish_city_forging()
 
 /obj/item/proc/add_quench_requirement(source, duration)
 	if(!HAS_TRAIT(src, TRAIT_NEEDS_QUENCH))

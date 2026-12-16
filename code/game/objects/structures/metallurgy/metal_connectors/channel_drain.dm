@@ -101,6 +101,7 @@
 		return
 
 	var/drain_quality = channel_metal.recipe_quality
+	target_mould.filled_with_city_metal |= channel_metal.data["rmh_city_origin"]
 
 	if(target_mould.fufilled_metal > 0)
 		target_mould.total_quality_points += amount_to_drain * drain_quality

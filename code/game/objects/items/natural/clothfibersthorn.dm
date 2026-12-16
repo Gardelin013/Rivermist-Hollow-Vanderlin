@@ -211,6 +211,14 @@
 	stacktype = /obj/item/natural/worms
 	stackname = "worms"
 
+/obj/item/natural/bone
+	name = "bone"
+	desc = "A plain bone left from butchering an animal."
+	icon = 'icons/roguetown/misc/alchemy.dmi'
+	icon_state = "bone"
+	item_weight = 24 GRAMS
+	bundletype = /obj/item/natural/bundle/bone
+
 /obj/item/natural/bundle/bone
 	name = "stack of bones"
 	icon_state = "bonestack1"
@@ -228,12 +236,18 @@
 	muteinmouth = TRUE
 	w_class = WEIGHT_CLASS_TINY
 	spitoutmouth = FALSE
-	stacktype = /obj/item/alch/bone
+	stacktype = /obj/item/natural/bone
 	stackname = "bones"
 	icon1 = "bonestack1"
 	icon1step = 2
 	icon2 = "bonestack2"
 	icon2step = 4
+
+/obj/item/natural/bundle/bone/tail
+	name = "stack of tail bones"
+	desc = "Alchemical tail bones stacked together."
+	stacktype = /obj/item/alch/bone
+	stackname = "tail bones"
 
 /obj/item/natural/bundle/bone/full/Initialize()
 	. = ..()
