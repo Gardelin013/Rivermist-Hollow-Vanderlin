@@ -30,6 +30,7 @@
 
 	set_preferred_ui_language(language_choices[selection])
 	prefs?.save_preferences()
+	refresh_artifact_action_language(mob)
 	to_chat(src, span_notice("Preferred UI language set to [selection]. Reopen interfaces to apply it."))
 
 /// Game UI language is independent of Character Creator; refresh active readers.

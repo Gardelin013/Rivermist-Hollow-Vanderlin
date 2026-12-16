@@ -164,8 +164,9 @@
 		energetic *= max(0.1, 1 + energetic)
 	added += energetic
 
+	var/previous_stamina = stamina
 	stamina = CLAMP(stamina+added, 0, maximum_stamina)
-	SEND_SIGNAL(src, COMSIG_LIVING_ADJUSTED, -added, STAMINA)
+	SEND_SIGNAL(src, COMSIG_LIVING_ADJUSTED, -added, STAMINA, previous_stamina - stamina)
 	if(added > 0)
 		adjust_energy(-added * energy_loss_mult)
 	if(added >= 5)

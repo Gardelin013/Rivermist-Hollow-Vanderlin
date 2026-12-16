@@ -159,6 +159,7 @@
 			if(T && T.body_offset_y)
 				inhand_overlay.pixel_y += T.body_offset_y
 				behindhand_overlay.pixel_y += T.body_offset_y
+			SEND_SIGNAL(I, COMSIG_ITEM_INHAND_APPEARANCES, inhand_overlay, behindhand_overlay)
 			hands += inhand_overlay
 			behindhands += behindhand_overlay
 			if(I.blocks_emissive != EMISSIVE_BLOCK_NONE)
@@ -185,6 +186,7 @@
 			var/obj/item/bodypart/taur/T = get_bodypart(BODY_ZONE_TAUR)
 			if(T && T.body_offset_y)
 				inhand_overlay.pixel_y += T.body_offset_y
+			SEND_SIGNAL(I, COMSIG_ITEM_INHAND_APPEARANCES, inhand_overlay, null)
 			hands += inhand_overlay
 
 	update_inv_cloak() //cloak held items

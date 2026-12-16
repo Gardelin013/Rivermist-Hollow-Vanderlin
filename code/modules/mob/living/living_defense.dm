@@ -213,12 +213,14 @@
 		if(isliving(P.firer))
 			var/mob/living/living_firer = P.firer
 			set_damage_attack_context(living_firer)
-		if(!apply_damage(P.damage, P.damage_type, def_zone, armor))
+		var/damage_dealt = apply_damage(P.damage, P.damage_type, def_zone, armor)
+		if(!damage_dealt)
 			nodmg = TRUE
 			next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 		clear_damage_attack_context()
 		apply_effects(P.stun, 0, 0, 0,0, 0, 0, 0, armor, P.jitter, P.paralyze, 0)
 		if(!nodmg)
+			P.report_artifact_damage(projectile_firer, src, iscarbon(src) ? damage_dealt : max(P.damage - armor, 0)) // Rivermist artifact hit after damage and armor.
 			if(P.dismemberment)
 				check_projectile_dismemberment(P, def_zone,armor)
 			if(P.woundclass)

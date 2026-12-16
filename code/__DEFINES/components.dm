@@ -130,6 +130,8 @@
 	#define COMSIG_BLOCK_EYECONTACT (1<<0)
 #define COMSIG_MOB_EXAMINATE_CARBON "mob_examinte_carbon"		//from base of mob/living/carbon/examine(): (mob/user, mob/target, list/pronouns, list/examine_strings)
 #define COMSIG_MOB_UPDATE_SIGHT "mob_update_sight"				//from base of /mob/update_sight(): ()
+/// From living/say before the range of ordinary local speech is selected. (list/message_mods)
+#define COMSIG_MOB_LOCAL_SPEECH_MODE "living_local_speech_mode"
 #define COMSIG_MOB_SAY "mob_say" // from /mob/living/say(): ()
 	#define COMPONENT_UPPERCASE_SPEECH 1
 	#define COMPONENT_SPEECH_CANCEL (1<<1)

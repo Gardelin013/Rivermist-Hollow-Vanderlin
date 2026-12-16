@@ -17,6 +17,9 @@
 
 ///from /datum/element/footstep/prepare_step(): (list/steps)
 #define COMSIG_MOB_PREPARE_STEP_SOUND "override_mob_stepsound"
+/// After shoe and turf overrides; return COMPONENT_HANDLED_FOOTSTEP to replace the sound. (list/steps)
+#define COMSIG_MOB_PLAY_PREPARED_STEP "mob_play_prepared_step"
+	#define COMPONENT_HANDLED_FOOTSTEP (1<<0)
 
 ///from base of mob/can_cast_magic(): (mob/user, magic_flags, charge_cost)
 #define COMSIG_MOB_RESTRICT_MAGIC "mob_cast_magic"

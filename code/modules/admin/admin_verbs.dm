@@ -75,6 +75,7 @@ GLOBAL_PROTECT(admin_verbs_admin)
 	/client/proc/toggle_jobs_for_persistent, /*toggles jobs for the persistent server*/
 	/client/proc/manage_resurrection_runes,
 	/client/proc/wave_creation_tools, /*custom job manage, custom wave manage and custom outfit manage*/
+	/client/proc/open_artifact_constructor, // Rivermist artifact tools.
 //	/datum/admins/proc/show_traitor_panel,	/*interface which shows a mob's mind*/ -Removed due to rare practical use. Moved to debug verbs ~Errorage
 //	/datum/admins/proc/show_player_panel,	/*shows an interface for individual players, with various links (links require additional flags*/
 //	/datum/verbs/menu/Admin/verb/playerpanel,

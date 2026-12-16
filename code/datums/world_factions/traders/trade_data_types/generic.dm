@@ -632,7 +632,9 @@
 /datum/trader_data/book_merchant
 	name = "Scholar"
 	base_type = list(/datum/supply_pack/rawmats, /datum/supply_pack/narcotics)
-	initial_products = list()
+	initial_products = list(
+		/obj/item/artifact_identify_scroll = list(100, 3),
+	)
 	initial_wanteds = list(
 		/obj/item/natural/feather = list(8, INFINITY, ""),
 		/obj/item/fertilizer/ash = list(5, INFINITY, ""),

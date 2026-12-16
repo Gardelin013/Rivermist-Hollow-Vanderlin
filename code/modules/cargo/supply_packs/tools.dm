@@ -39,6 +39,11 @@
 	cost = 10
 	contains = list(/obj/item/paper/scroll,/obj/item/paper/scroll,/obj/item/paper/scroll,/obj/item/paper/scroll,/obj/item/paper/scroll)
 
+/datum/supply_pack/tools/artifact_identify_scroll
+	name = "Scroll of Artifact Appraisal"
+	cost = 100
+	contains = /obj/item/artifact_identify_scroll
+
 /datum/supply_pack/tools/parchment
 	name = "Parchment x5"
 	cost = 8

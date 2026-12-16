@@ -16,7 +16,9 @@
 	name = "Artifact"
 	outfit_override = list(/obj/effect/mob_spawn/corpse/human/elf/artifact)
 
-	initial_products = list()
+	initial_products = list(
+		/obj/item/artifact_identify_scroll = list(100, 3),
+	)
 	max_custom_items = 1
 	custom_items = list(
 		/obj/item/weapon/flail/peasantwarflail/matthios = list(1, PRICE_SUBGOD_ARTIFACT, 1),

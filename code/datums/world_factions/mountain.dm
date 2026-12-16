@@ -66,6 +66,7 @@
 		/datum/supply_pack/tools/repair_kit,
 		/datum/supply_pack/tools/poor_sewingkit,
 		/datum/supply_pack/tools/sewingkit,
+		/datum/supply_pack/tools/artifact_identify_scroll,
 		///Weapon (Singular)
 		/datum/supply_pack/weapons/iron/bayonet,
 		// Food - Hearty dwarven fare

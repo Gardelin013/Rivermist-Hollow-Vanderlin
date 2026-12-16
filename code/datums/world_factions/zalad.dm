@@ -59,6 +59,7 @@
 		/datum/supply_pack/tools/poor_sewingkit,
 		/datum/supply_pack/tools/sewingkit,
 		/datum/supply_pack/tools/scroll,
+		/datum/supply_pack/tools/artifact_identify_scroll,
 		/datum/supply_pack/tools/parchment,
 		/datum/supply_pack/tools/sleepingbag,
 		/datum/supply_pack/tools/keyrings,

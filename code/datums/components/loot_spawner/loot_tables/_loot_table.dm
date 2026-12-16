@@ -86,6 +86,7 @@ CONFIGURATION:
 		var/atom/movable/new_spawn = new spawn_path(spawn_location)
 		if(QDELETED(new_spawn) || QDELING(new_spawn))
 			continue
+		maybe_generate_loot_artifact(new_spawn) // Rivermist artifact roll for freshly spawned loot.
 		if(spawn_location && istype(looter))
 			looter.put_in_active_hand(new_spawn)
 		loot += new_spawn

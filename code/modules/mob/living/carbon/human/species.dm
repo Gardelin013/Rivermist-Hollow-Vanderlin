@@ -2110,7 +2110,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 
 	var/armor_block = H.run_armor_check(selzone, I.damage_type, "", "", pen, damage = item_force, blade_dulling = user.used_intent.blade_class, used_weapon = I, attacker = user, used_intent = user.used_intent)
 	var/weakness = H.check_weakness(I, user)
-	var/actual_damage = apply_damage(item_force * weakness, I.damtype, def_zone, armor_block, H, skip_dtype = TRUE)
+	var/actual_damage = apply_damage(item_force * weakness, I.damtype, def_zone, armor_block, H, skip_dtype = TRUE, artifact_attacker = user)
 
 	if(!actual_damage)
 		nodmg = TRUE
@@ -2118,7 +2118,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		if(armor_block >= item_force)
 			armor_trauma = H.get_armor_trauma(I, user, item_force, affecting)
 		if(armor_trauma)
-			var/actual_trauma = apply_damage(armor_trauma, BRUTE, def_zone, 0, H, skip_dtype = TRUE)
+			var/actual_trauma = apply_damage(armor_trauma, BRUTE, def_zone, 0, H, skip_dtype = TRUE, artifact_attacker = user)
 			if(actual_trauma)
 				affecting.bodypart_attacked_by(BCLASS_BLUNT, actual_trauma, user, selzone, crit_message = TRUE, incoming_germ = I.germ_level, pre_applied = TRUE, allow_minor_injury = TRUE)
 				H.next_attack_msg += " <span class='warning'>Armor stops the weapon, but the impact bruises through.</span>"
@@ -2213,10 +2213,11 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			H.forcesay(GLOB.hit_appends)	//forcesay checks stat already.
 	return TRUE
 
-/datum/species/proc/apply_damage(damage, damagetype = BRUTE, def_zone = null, blocked, mob/living/carbon/human/H, forced = FALSE, spread_damage = FALSE, flashes = TRUE, damage_type, skip_dtype, can_crit = TRUE)
+/datum/species/proc/apply_damage(damage, damagetype = BRUTE, def_zone = null, blocked, mob/living/carbon/human/H, forced = FALSE, spread_damage = FALSE, flashes = TRUE, damage_type, skip_dtype, can_crit = TRUE, mob/living/artifact_attacker)
 	SEND_SIGNAL(H, COMSIG_MOB_APPLY_DAMAGE, damage, damagetype, def_zone)
 	var/hit_percent = 1
 	damage = max(damage - (blocked),0)
+	damage = H.artifact_adjust_incoming_damage(damage, damagetype, forced, artifact_attacker) // Rivermist artifact mitigation.
 	hit_percent = (hit_percent * (100-H.physiology.damage_resistance))/100
 	if(!damage || (!forced && hit_percent <= 0))
 		return 0

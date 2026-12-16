@@ -34,6 +34,8 @@
 #define COMSIG_ITEM_POST_ATTACK_SIMPLE "item_post_attack_simple"
 
 #define COMSIG_ITEM_EQUIPPED "item_equip"						//from base of obj/item/equipped(): (/mob/equipper, slot)
+/// Before held sprites are added to the wearer's overlays: (mutable_appearance/front, mutable_appearance/back).
+#define COMSIG_ITEM_INHAND_APPEARANCES "item_inhand_appearances"
 
 /// Sent after an item is consumed: (mob/living/eater)
 #define COMSIG_ITEM_EATEN "item_eaten"

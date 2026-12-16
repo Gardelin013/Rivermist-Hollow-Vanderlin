@@ -117,6 +117,9 @@
 /datum/component/modifications/proc/can_socket_gem(obj/item/gem/G)
 	if(!G || !istype(G, /obj/item/gem))
 		return FALSE
+	// Rivermist: also cover automatic socketing, which bypasses attack signals.
+	if(parent.GetComponent(/datum/component/artifact))
+		return FALSE
 	if(length(socketed_runes) >= sockets)
 		return FALSE
 	return TRUE

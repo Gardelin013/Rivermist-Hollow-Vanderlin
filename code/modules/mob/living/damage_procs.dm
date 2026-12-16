@@ -111,6 +111,7 @@
 	SEND_SIGNAL(src, COMSIG_MOB_APPLY_DAMAGE, damage, damagetype, def_zone)
 	var/hit_percent = 1
 	damage = max(damage-blocked,0)
+	damage = artifact_adjust_incoming_damage(damage, damagetype, forced) // Rivermist artifact mitigation.
 	if(!damage || (!forced && hit_percent <= 0))
 		return 0
 	set_typing_indicator(FALSE)
