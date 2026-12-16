@@ -487,7 +487,12 @@
 
 /// Shows [remaining_deciseconds] of time left over the alert; zero or less clears it.
 /atom/movable/screen/alert/proc/update_countdown(remaining_deciseconds)
-	var/new_text = remaining_deciseconds > 0 ? format_countdown(remaining_deciseconds, TRUE) : null
+	var/display_deciseconds = remaining_deciseconds
+	if(display_deciseconds > 0)
+		var/whole_seconds = CEILING(display_deciseconds / (1 SECONDS), 1)
+		if(whole_seconds == 9 || (whole_seconds > 10 && (whole_seconds % 60) == 59))
+			display_deciseconds = (whole_seconds + 1) SECONDS
+	var/new_text = display_deciseconds > 0 ? format_countdown(display_deciseconds, TRUE) : null
 	if(new_text == countdown_text)
 		return
 	countdown_text = new_text
@@ -496,14 +501,15 @@
 			return
 		countdown_holder = new
 		vis_contents += countdown_holder
-	countdown_holder.maptext = new_text ? MAPTEXT(new_text) : null
+	countdown_holder.maptext = new_text ? MAPTEXT_CENTER(new_text) : null
 
 /// The countdown text over an alert.
 /atom/movable/screen/alert_countdown
 	plane = ABOVE_HUD_PLANE
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	maptext_x = 8
+	maptext_x = 0
 	maptext_y = 4
+	maptext_width = 32
 	color = "#800000"
 
 /atom/movable/screen/alert/Destroy()

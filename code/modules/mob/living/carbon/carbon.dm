@@ -28,36 +28,25 @@
 	. = check_z_impact_damage_cancellation(T, levels)
 	if(. & ZIMPACT_CANCEL_DAMAGE)
 		return .
-	var/obj/item/bodypart/affecting
-	if(prob(66))
-		affecting = get_bodypart("[pick("r","l")]_leg")
+	var/obj/item/bodypart/affecting = get_bodypart("[pick("r","l")]_leg") || get_bodypart("l_leg") || get_bodypart("r_leg")
+	var/can_brace_fall = (!incapacitated(IGNORE_RESTRAINTS) && body_position == STANDING_UP)
+	var/climb_skill = max(0, GET_MOB_SKILL_VALUE_OLD(src, /datum/attribute/skill/misc/climbing))
+	var/skill_ratio = can_brace_fall ? clamp(climb_skill / 5, 0, 1) : 0
+	skill_ratio *= skill_ratio
+	var/damage_mult = 1
+	if(levels == 1)
+		damage_mult = 1 - skill_ratio
+	else if(levels == 2)
+		damage_mult = 1 - (0.5 * skill_ratio)
+	var/final_damage = (levels * 10) * damage_mult
+	if(levels == 2 && skill_ratio >= 0.25)
+		to_chat(src, "<span class='warning'>My climbing skill softens the fall, though my leg takes the brunt of it!</span>")
+	else if(final_damage > 0)
 		to_chat(src, "<span class='warning'>I land on my leg!</span>")
-		if(affecting && apply_damage((levels * 10), BRUTE, affecting, damage_type = BCLASS_BLUNT))
-			update_damage_overlays()
-	else
-		switch(rand(1,3))
-			if(1)
-				affecting = get_bodypart("[pick("r","l")]_arm")
-				to_chat(src, "<span class='warning'>I land on my arm!</span>")
-				if(affecting && apply_damage((levels * 10), BRUTE, affecting, damage_type = BCLASS_BLUNT))
-					update_damage_overlays()
-			if(2)
-				affecting = get_bodypart("chest")
-				to_chat(src, "<span class='warning'>I land on my chest!</span>")
-				adjustOxyLoss(50)
-				emote("breathgasp")
-				if(affecting && apply_damage((levels * 10), BRUTE, affecting, damage_type = BCLASS_BLUNT))
-					update_damage_overlays()
-			if(3)
-				affecting = get_bodypart("head")
-				to_chat(src, "<span class='warning'>I land on my head!</span>")
-				if(levels > 2)
-					AdjustUnconscious(levels * 10 SECONDS)
-				if(affecting && apply_damage((levels * 10), BRUTE, affecting, damage_type = BCLASS_BLUNT))
-					update_damage_overlays()
-
-	AdjustStun(levels * 20)
-	AdjustKnockdown(levels * 20)
+	if(final_damage > 0 && affecting && apply_damage(final_damage, BRUTE, affecting, damage_type = BCLASS_BLUNT))
+		update_damage_overlays()
+	AdjustStun(levels * 20 * damage_mult)
+	AdjustKnockdown(levels * 20 * damage_mult)
 	return .
 
 /mob/living/carbon/swap_hand(held_index)

@@ -108,7 +108,7 @@
 	var/original_owner_name = null
 	var/insertion_timestamp = null
 	w_class = WEIGHT_CLASS_SMALL
-
+	body_storage_manual_removal = FALSE
 /obj/item/penis_fake/Initialize()
 	. = ..()
 	insertion_timestamp = world.time

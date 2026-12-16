@@ -235,6 +235,29 @@
 	. += span_notice("There are [amount] [stackname] in this [bundle_verb].")
 
 /obj/item/natural/bundle/proc/update_bundle()
+	if(QDELETED(src) || !(flags_1 & INITIALIZED_1))
+		return
+	if(amount <= 0)
+		qdel(src)
+		return
+	if(amount == 1 && stacktype)
+		var/atom/drop_loc = drop_location()
+		var/obj/item/single = new stacktype(drop_loc)
+		if(ismob(loc))
+			var/mob/holder = loc
+			var/hand_index = holder.get_held_index_of_item(src)
+			qdel(src)
+			if(!hand_index || !holder.put_in_hand(single, hand_index))
+				holder.put_in_hands(single)
+			return
+		else if(item_flags & IN_STORAGE)
+			var/obj/item/location = loc
+			var/datum/component/storage/storage = location.GetComponent(/datum/component/storage)
+			if(storage)
+				storage.remove_from_storage(src, drop_loc)
+				storage.handle_item_insertion(single, TRUE)
+		qdel(src)
+		return
 	if(firefuel != 0)
 		firefuel = firemod * amount
 	if((amount <= icon1step) && (icon1 != null))
