@@ -215,6 +215,9 @@
 			return ITEM_INTERACT_SUCCESS
 
 	if(heldclod)
+		if(istype(target_turf, /turf/open/water/river/creatable))
+			var/turf/open/water/river/creatable/dug_water = target_turf
+			return dug_water.try_fill_in(user, src) ? ITEM_INTERACT_SUCCESS : ITEM_INTERACT_BLOCKING
 		if(istype(target_turf, /turf/open/water))
 			QDEL_NULL(heldclod)
 		else

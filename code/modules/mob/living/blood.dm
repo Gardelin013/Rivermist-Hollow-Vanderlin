@@ -259,9 +259,9 @@
 
 	if(istype(T, /turf/open/water))
 		var/turf/open/water/W = T
-		if(!LAZYLEN(W.children))
+		// Natural water washes blood away; only dug-out pools take on its colour.
+		if(!W.mapped && !LAZYLEN(W.children))
 			W.water_reagent = blood.reagent_type // this is dumb, but it works for now
-			W.mapped = FALSE // no infinite vitae glitch
 			W.water_volume = 10
 
 		return
@@ -284,10 +284,10 @@
 	if(amt > 3)
 		if(istype(T, /turf/open/water))
 			var/turf/open/water/W = T
-			W.water_reagent = blood.reagent_type // this is dumb, but it works for now
-			W.mapped = FALSE // no infinite vitae glitch
-			W.water_maximum = 10
-			W.water_volume = 10
+			if(!W.mapped)
+				W.water_reagent = blood.reagent_type // this is dumb, but it works for now
+				W.water_maximum = 10
+				W.water_volume = 10
 			return
 	var/obj/item/reagent_containers/container = locate(/obj/item/reagent_containers) in T
 	playsound(src, 'sound/misc/bleed (3).ogg', 100, FALSE)

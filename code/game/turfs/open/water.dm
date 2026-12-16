@@ -359,19 +359,23 @@
 	if(istype(C, /obj/item/reagent_containers/glass/bucket/wooden) && user.used_intent.type == /datum/intent/splash)
 		try_modify_water(user, C)
 		return TRUE
-	if(istype(C, /obj/item/weapon/shovel))
-		if((user.used_intent.type == /datum/intent/shovelscoop))
-			var/obj/item/weapon/shovel/shovel = C
-			if(!shovel.heldclod)
-				return
-			user.visible_message("[user] starts filling in [src].", "I start filling in [src].")
-			if(!do_after(user, 10 SECONDS * shovel.time_multiplier, src))
-				return
-			QDEL_NULL(shovel.heldclod)
-			shovel.update_appearance(UPDATE_ICON_STATE)
-			ScrapeAway()
-			return TRUE
 	. = ..()
+
+/// Fill this dug-out water back in with the clod held on a shovel, returning the ground it was dug from.
+/turf/open/water/river/creatable/proc/try_fill_in(mob/living/user, obj/item/weapon/shovel/shovel)
+	if(!shovel.heldclod)
+		return FALSE
+	user.visible_message("[user] starts filling in [src].", "I start filling in [src].")
+	if(!do_after(user, 10 SECONDS * shovel.time_multiplier, src))
+		return FALSE
+	// Someone else may have filled it in or emptied the shovel during the wait.
+	if(!istype(src, /turf/open/water/river/creatable) || !shovel.heldclod)
+		return FALSE
+	QDEL_NULL(shovel.heldclod)
+	shovel.update_appearance(UPDATE_ICON_STATE)
+	playsound(src, 'sound/items/empty_shovel.ogg', 100, TRUE)
+	ScrapeAway(flags = CHANGETURF_INHERIT_AIR)
+	return TRUE
 
 /turf/open/water/river/creatable/proc/try_modify_water(mob/user, obj/item/reagent_containers/glass/bucket/wooden/bucket)
 	if(user.used_intent.type == /datum/intent/splash)
@@ -729,6 +733,7 @@
 
 /turf/open/water/Destroy()
 	STOP_PROCESSING(SSobj, src)
+	detach_from_flow()
 	clear_water_elements()
 	if(water_transparency_active)
 		RemoveElement(/datum/element/turf_z_transparency, TRUE)
@@ -1119,6 +1124,12 @@
 	if(isliving(AM) || isitem(AM))
 		if(!river_processing)
 			river_processing = addtimer(CALLBACK(src, PROC_REF(process_river)), flow_speed, TIMER_STOPPABLE)
+
+/turf/open/water/river/Destroy()
+	if(river_processing)
+		deltimer(river_processing)
+		river_processing = null
+	return ..()
 
 /turf/open/water/river/proc/process_river()
 	river_processing = null

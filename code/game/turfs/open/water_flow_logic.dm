@@ -80,3 +80,48 @@
 
 /turf/open/water/proc/add_child(turf/open/water/water)
 	LAZYOR(children, water)
+
+/// Unlink this tile before it stops being water, so no tile keeps a reference to the ground left behind.
+/turf/open/water/proc/detach_from_flow()
+	var/turf/open/water/upstream = parent
+	parent = null
+	if(istype(upstream))
+		upstream.remove_child(src)
+
+	for(var/turf/open/water/conflict in conflicting_originate_turfs)
+		LAZYREMOVE(conflict.conflicting_originate_turfs, src)
+	conflicting_originate_turfs = null
+
+	var/list/cut_off = children
+	children = null
+	if(!length(cut_off))
+		return
+
+	var/list/downstream = list()
+	var/list/queue = cut_off.Copy()
+	while(length(queue))
+		var/turf/open/water/tile = queue[length(queue)]
+		queue.len--
+		if(tile == src || !istype(tile) || downstream[tile])
+			continue
+		downstream[tile] = TRUE
+		if(tile.parent == src)
+			tile.parent = null
+		if(tile.source_originate == src)
+			tile.source_originate = null
+		if(tile.children)
+			queue += tile.children
+
+	// Runs after the turf change, when this tile is no longer water.
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(cut_water_supply), cut_off, downstream), 0.2 SECONDS)
+
+/// Dry the tiles that drew water through a tile that is gone, then let any branch that still flows refill them.
+/proc/cut_water_supply(list/cut_off, list/downstream)
+	for(var/turf/open/water/tile in cut_off)
+		if(!tile.mapped)
+			tile.set_watervolume(0)
+	for(var/turf/open/water/tile in downstream)
+		for(var/direction in GLOB.cardinals)
+			var/turf/open/water/neighbour = get_step(tile, direction)
+			if(istype(neighbour) && neighbour.water_volume >= 10)
+				neighbour.check_surrounding_water()
