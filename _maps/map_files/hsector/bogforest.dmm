@@ -152,6 +152,10 @@
 /obj/effect/decal/cleanable/food/flour,
 /turf/open/floor/cobble/alt,
 /area/under/town/basement)
+"bu" = (
+/obj/structure/kidnap_lair_mouth/wolf_den,
+/turf/open/floor/cobblerock,
+/area/under/rmh_bogforest_caves/wolf)
 "bx" = (
 /obj/structure/flora/newtree/snow,
 /turf/open/floor/dirt/snowy,
@@ -1457,6 +1461,10 @@
 /obj/machinery/light/fueled/campfire/densefire,
 /turf/open/floor/dirt/road/snowy,
 /area/outdoors/rmh_darkforest/goblincampfire)
+"nO" = (
+/obj/structure/kidnap_lair_mouth/tentacle,
+/turf/open/floor/cobblerock,
+/area/under/rmh_bogforest_caves/mindflayer)
 "nQ" = (
 /obj/effect/decal/cleanable/debris/stone,
 /turf/open/floor/dirt/snowy,
@@ -1525,6 +1533,10 @@
 	},
 /turf/open/floor/dirt/road/snowy,
 /area/outdoors/rmh_darkforest)
+"oq" = (
+/obj/structure/kidnap_lair_mouth/den,
+/turf/open/floor/dirt/snowy,
+/area/outdoors/rmh_bog/north)
 "ot" = (
 /turf/closed/wall/mineral/wooddark/slitted,
 /area/outdoors/rmh_darkforest/goblincampfire)
@@ -2858,6 +2870,10 @@
 /obj/effect/decal/cleanable/blood/old,
 /turf/open/floor/dirt/road/snowy,
 /area/outdoors/rmh_darkforest)
+"CK" = (
+/obj/structure/kidnap_lair_mouth/greenskin,
+/turf/open/floor/dirt/snowy,
+/area/under/rmh_dungeon/goblindungeon)
 "CN" = (
 /obj/structure/pillory,
 /turf/open/floor/dirt/snowy,
@@ -4095,6 +4111,10 @@
 "NE" = (
 /turf/closed/wall/mineral/wood,
 /area/indoors/rmh_darkforestbog/bog/swampvillage)
+"NF" = (
+/obj/structure/kidnap_lair_mouth/bandit,
+/turf/open/floor/grass/cold/winter,
+/area/outdoors/rmh_darkforest)
 "NI" = (
 /obj/structure/door/weak/bolt,
 /turf/open/floor/ruinedwood/turned,
@@ -15830,7 +15850,7 @@ QH
 YH
 YH
 ia
-ia
+CK
 RC
 wg
 Ri
@@ -38688,7 +38708,7 @@ QH
 QH
 qy
 qy
-rz
+nO
 Pg
 qy
 QH
@@ -58712,7 +58732,7 @@ cW
 cW
 cW
 cW
-cW
+NF
 cW
 cW
 cW
@@ -61236,7 +61256,7 @@ QH
 QH
 QH
 RK
-RK
+bu
 vf
 RK
 vf
@@ -66858,7 +66878,7 @@ VW
 FI
 Eb
 um
-Pf
+oq
 Vb
 kU
 aj
