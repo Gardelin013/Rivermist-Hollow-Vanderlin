@@ -11,7 +11,7 @@
 
 	planning_subtrees = list(
 		/datum/ai_planning_subtree/flee_target,
-		// Werewolves share this controller and haul prey to the wolf den; trolls have no lair and skip it.
+		// Werewolves share this controller and haul prey to the wolf den; trolls to the beast den.
 		/datum/ai_planning_subtree/kidnap_defeated_prey,
 
 		/datum/ai_planning_subtree/simple_find_horny,
@@ -42,6 +42,7 @@
 		/datum/ai_planning_subtree/aggro_find_target,
 		/datum/ai_planning_subtree/basic_melee_attack_subtree/bog_troll,
 
+		/datum/ai_planning_subtree/kidnap_defeated_prey,
 		/datum/ai_planning_subtree/simple_find_horny,
 		/datum/ai_planning_subtree/horny,
 
@@ -66,6 +67,7 @@
 	planning_subtrees = list(
 		/datum/ai_planning_subtree/flee_target,
 
+		/datum/ai_planning_subtree/kidnap_defeated_prey,
 		/datum/ai_planning_subtree/simple_find_horny,
 		/datum/ai_planning_subtree/horny,
 		/datum/ai_planning_subtree/aggro_find_target,
@@ -94,6 +96,7 @@
 	planning_subtrees = list(
 		/datum/ai_planning_subtree/aggro_find_target,
 		/datum/ai_planning_subtree/targeted_mob_ability,
+		/datum/ai_planning_subtree/kidnap_defeated_prey,
 		/datum/ai_planning_subtree/simple_find_horny,
 		/datum/ai_planning_subtree/horny,
 		/datum/ai_planning_subtree/basic_melee_attack_subtree/bog_troll,

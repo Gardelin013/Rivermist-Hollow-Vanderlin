@@ -85,6 +85,10 @@ GLOBAL_LIST_EMPTY(horny_profiles_by_type)
 	var/tie_time = 45 SECONDS
 	/// Hunters with hands get the hand acts and the hand-held lines.
 	var/has_hands = TRUE
+	/// Breast acts this family uses on breasts that make milk: squeeze, suck, and milk into a carried container.
+	var/breast_squeeze = FALSE
+	var/breast_suck = FALSE
+	var/breast_milk = FALSE
 
 /datum/horny_family_profile/New()
 	. = ..()
@@ -308,11 +312,26 @@ GLOBAL_LIST_EMPTY(horny_profiles_by_type)
 		// Humanoids also dry-hump; the grind's own rules pick a spot by height and posture.
 		if(ishuman(hunter))
 			add_weighted_horny_ai_choice(weighted_actions, /datum/sex_action/grind/partner/npc)
+	add_breast_act_choices(weighted_actions, hunter, target)
+
+/// The family's breast acts at weight 1 each, only on breasts that make milk and hold some.
+/datum/horny_family_profile/proc/add_breast_act_choices(list/weighted_actions, mob/living/hunter, mob/living/target)
+	if(!get_lactating_breasts(target))
+		return
+	if(breast_suck)
+		add_weighted_horny_ai_choice(weighted_actions, /datum/sex_action/npc/npc_breast/suck)
+	if(breast_squeeze)
+		add_weighted_horny_ai_choice(weighted_actions, /datum/sex_action/npc/npc_breast/squeeze)
+	if(breast_milk && iscarbon(hunter))
+		add_weighted_horny_ai_choice(weighted_actions, /datum/sex_action/npc/npc_breast/milk)
 
 // --- Families ------------------------------------------------------------------------------------
 
 /datum/horny_family_profile/humanoids
 	family_flag = HORNY_MOB_TYPE_HUMANOIDS
+	breast_squeeze = TRUE
+	breast_suck = TRUE
+	breast_milk = TRUE
 	can_sprint = TRUE
 	pack_call = TRUE
 	bear_down_bonus = 10
@@ -375,6 +394,7 @@ GLOBAL_LIST_EMPTY(horny_profiles_by_type)
 /datum/horny_family_profile/lycans
 	family_flag = HORNY_MOB_TYPE_LYCANS
 	has_hands = FALSE
+	breast_suck = TRUE
 	hurt_limit = 0.4
 	break_off = HORNY_BREAK_OFF_CIRCLE
 	can_sprint = TRUE
@@ -433,6 +453,7 @@ GLOBAL_LIST_EMPTY(horny_profiles_by_type)
 /datum/horny_family_profile/beasts
 	family_flag = HORNY_MOB_TYPE_BEASTS
 	has_hands = FALSE
+	breast_suck = TRUE
 	pain_factor = 1.2
 	hurt_limit = 0.4
 	break_off = HORNY_BREAK_OFF_CIRCLE
@@ -593,6 +614,8 @@ GLOBAL_LIST_EMPTY(horny_profiles_by_type)
 
 /datum/horny_family_profile/trolls
 	family_flag = HORNY_MOB_TYPE_TROLLS
+	breast_squeeze = TRUE
+	breast_suck = TRUE
 	pain_factor = 0.5
 	hurt_limit = 0.6
 	break_off = HORNY_BREAK_OFF_ENRAGE
@@ -631,6 +654,8 @@ GLOBAL_LIST_EMPTY(horny_profiles_by_type)
 
 /datum/horny_family_profile/minotaurs
 	family_flag = HORNY_MOB_TYPE_MINOTAURS
+	breast_squeeze = TRUE
+	breast_suck = TRUE
 	pain_factor = 0.5
 	hurt_limit = 0.6
 	break_off = HORNY_BREAK_OFF_ENRAGE
@@ -705,6 +730,7 @@ GLOBAL_LIST_EMPTY(horny_profiles_by_type)
 /datum/horny_family_profile/lizards
 	family_flag = HORNY_MOB_TYPE_LIZARDS
 	has_hands = FALSE
+	breast_suck = TRUE
 	pain_factor = 0.8
 	break_off = HORNY_BREAK_OFF_CIRCLE
 	restraint_type = null
@@ -739,6 +765,8 @@ GLOBAL_LIST_EMPTY(horny_profiles_by_type)
 
 /datum/horny_family_profile/tentacles
 	family_flag = HORNY_MOB_TYPE_TENTACLES
+	breast_squeeze = TRUE
+	breast_suck = TRUE
 	pain_factor = 0.3
 	hurt_limit = 0.6
 	break_off = HORNY_BREAK_OFF_SINK
@@ -789,6 +817,7 @@ GLOBAL_LIST_EMPTY(horny_profiles_by_type)
 	// A burrow tentacle's kind may pick its own acts; only an ovipositor kind reaches the egg acts.
 	var/datum/tentacle_kind/kind = get_tentacle_kind_of(hunter)
 	if(kind?.add_act_choices(src, weighted_actions, hunter, target))
+		add_breast_act_choices(weighted_actions, hunter, target)
 		return
 	if(add_egg_act_choices(weighted_actions, hunter, target))
 		return
@@ -800,6 +829,7 @@ GLOBAL_LIST_EMPTY(horny_profiles_by_type)
 			add_weighted_horny_ai_choice(weighted_actions, /datum/sex_action/npc/npc_vaginal_sex/tentacle, 3)
 	if(target.getorganslot(ORGAN_SLOT_PENIS))
 		add_weighted_horny_ai_choice(weighted_actions, /datum/sex_action/tentacle_jerk, 2)
+	add_breast_act_choices(weighted_actions, hunter, target)
 
 /datum/horny_family_profile/maneaters
 	family_flag = HORNY_MOB_TYPE_MANEATERS

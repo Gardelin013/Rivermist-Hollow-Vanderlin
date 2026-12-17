@@ -76,7 +76,7 @@
 	can_push_out = TRUE
 	push_slip_chance = 30
 
-/// A tentacle writhes, drinks and works the passage wider until it has grown enough to leave.
+/// A tentacle writhes, drinks and works the passage wider, then leaves small after a short stay.
 /datum/hatchling_inside_behaviour/tentacle
 	word = "writhing"
 	interval = 20 SECONDS
@@ -95,7 +95,10 @@
 	lines_hungry = list(
 		"The tentacle inside my %CONTAINER% writhes, searching for something to drink.",
 	)
-	leave_mode = HATCHLING_LEAVE_WHEN_GROWN
+	leave_mode = HATCHLING_LEAVE_AFTER_DELAY
+	leave_delay = 3 MINUTES
+	can_push_out = TRUE
+	push_slip_chance = 30
 
 /// An embryo kicks now and then; its contractions and the birth after a short wait stay as they were.
 /datum/hatchling_inside_behaviour/embryo

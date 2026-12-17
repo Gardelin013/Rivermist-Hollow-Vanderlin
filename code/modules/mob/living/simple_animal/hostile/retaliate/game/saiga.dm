@@ -41,6 +41,7 @@
 	bonus_tame_chance = 15
 	pooptype = /obj/item/natural/poo/horse
 	food_max = MOUNT_FOOD_MAX
+	food_drain = MOUNT_FOOD_DRAIN //RMH EDITED
 	drink_type = list(/obj/item/reagent_containers/glass)
 	ride_hunger_cost = MOUNT_RIDE_COST
 	ride_gallop_hunger_cost = MOUNT_GALLOP_RIDE_COST
@@ -207,6 +208,7 @@
 					/obj/item/reagent_containers/food/snacks/produce/fruit/apple)
 	pooptype = /obj/item/natural/poo/horse
 	food_max = MOUNT_FOOD_MAX
+	food_drain = MOUNT_FOOD_DRAIN //RMH EDITED
 	drink_type = list(/obj/item/reagent_containers/glass)
 	ride_hunger_cost = MOUNT_RIDE_COST
 	ride_gallop_hunger_cost = MOUNT_GALLOP_RIDE_COST

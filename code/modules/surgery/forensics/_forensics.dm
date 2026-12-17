@@ -227,4 +227,5 @@
 	if(!length(blood_DNA))
 		return
 	var/atom/parent_atom = parent.resolve()
-	parent_atom.AddComponent(/datum/component/decal/blood)
+	// The parent's forensics var is not set yet on the first stain, so the tint is passed in.
+	parent_atom.AddComponent(/datum/component/decal/blood, null, null, null, CLEAN_TYPE_BLOOD, blood_dna_list_tint(blood_DNA))

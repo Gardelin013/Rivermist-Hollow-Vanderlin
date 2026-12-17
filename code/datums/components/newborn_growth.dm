@@ -24,15 +24,25 @@
 		setup_temporary_family_faction(protected_parent)
 
 	apply_scale(start_scale)
+	// Young for the whole growth: follows the mother, flees, suckles, never hunts or breeds.
+	newborn_start_young_stage(growing_mob, protected_parent)
+	RegisterSignal(growing_mob, COMSIG_ATOM_WAS_ATTACKED, PROC_REF(on_young_attacked))
 	START_PROCESSING(SSmob_functions, src)
 	return ..()
 
 /datum/component/newborn_growth/Destroy(force)
+	if(growing_mob)
+		UnregisterSignal(growing_mob, COMSIG_ATOM_WAS_ATTACKED)
+		newborn_end_young_stage(growing_mob)
 	clear_temporary_family_faction()
 	STOP_PROCESSING(SSmob_functions, src)
 	protected_parent_ref = null
 	growing_mob = null
 	return ..()
+
+/datum/component/newborn_growth/proc/on_young_attacked(datum/source, atom/attacker, damage)
+	SIGNAL_HANDLER
+	newborn_note_attacker(growing_mob, attacker)
 
 /datum/component/newborn_growth/process()
 	if(!growing_mob)

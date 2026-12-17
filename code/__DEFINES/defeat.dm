@@ -108,6 +108,10 @@
 #define KIDNAP_WALK_OFF_TIME (10 SECONDS)
 /// How far mapped lairs look from the entrance for a captive anchor.
 #define KIDNAP_MAPPED_ANCHOR_RANGE 12
+/// Faction shared by the beast den's residents, the captors that follow prey in, and its captives.
+#define KIDNAP_DEN_FACTION "den_beasts"
+/// Captors that may follow their prey into the beast den at once.
+#define KIDNAP_DEN_MAX_FOLLOWERS 4
 /// Captor blackboard: the plan for BB_KIDNAP_TARGET, decided once per target.
 #define BB_KIDNAP_PLAN "BB_kidnap_plan"
 /// Captor blackboard: the turf the pack walks away from, and until when.

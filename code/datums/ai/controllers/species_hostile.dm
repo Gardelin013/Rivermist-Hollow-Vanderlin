@@ -25,6 +25,7 @@
 		/datum/ai_planning_subtree/basic_melee_attack_subtree/species_hostile,
 
 		/datum/ai_planning_subtree/find_weapon,
+		/datum/ai_planning_subtree/find_armor,
 		/datum/ai_planning_subtree/equip_item,
 
 	)

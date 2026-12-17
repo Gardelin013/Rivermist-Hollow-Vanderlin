@@ -1,33 +1,30 @@
 /datum/ai_behavior/find_and_set/armor
-	action_cooldown = 30 SECONDS
+	vision_range = 8
+	action_cooldown = 20 SECONDS
 
+/// Picks the floor piece in view that improves the NPC's protection the most.
 /datum/ai_behavior/find_and_set/armor/search_tactic(datum/ai_controller/controller, locate_path, search_range)
-	var/mob/living/carbon/living_pawn = controller.pawn
+	var/mob/living/carbon/human/living_pawn = controller.pawn
+	if(!ishuman(living_pawn))
+		return null
+	var/obj/item/clothing/best_piece
+	var/best_gain = 0
+	for(var/obj/item/clothing/candidate in oview(search_range, living_pawn))
+		var/slot = living_pawn.npc_armor_slot_for(candidate)
+		if(!slot)
+			continue
+		var/gain = npc_armor_score(candidate) - npc_armor_score(living_pawn.get_item_by_slot(slot))
+		if(gain > best_gain)
+			best_gain = gain
+			best_piece = candidate
+	return best_piece
 
-
-	var/list/armor = list()
-	for(var/obj/item/clothing/local_candidate in oview(search_range, controller.pawn))
-		if(!istype(local_candidate, /obj/item/clothing))
-			continue
-		var/obj/item/clothing/clothing = local_candidate
-		if(clothing.armor_class != controller.blackboard[BB_ARMOR_CLASS])
-			continue
-		if(!(living_pawn?.dna?.species?.id in local_candidate.allowed_race))
-			continue
-		armor += local_candidate
-	if(armor.len)
-		return pick(armor)
+/// The armour search runs on its own interval, so it sets up no watch field.
+/datum/ai_behavior/find_and_set/armor/failed_to_find_anything(datum/ai_controller/controller, set_key, locate_path, search_range)
+	return
 
 /datum/ai_behavior/find_and_set/armor/atom_allowed(atom/movable/checking, locate_path, atom/pawn)
-	if(checking == pawn)
+	if(!ishuman(pawn))
 		return FALSE
-	if(!istype(checking, /obj/item/clothing))
-		return FALSE
-	var/obj/item/clothing/clothing = checking
-	var/mob/living/carbon/living_pawn = pawn
-	var/datum/ai_controller/controller = living_pawn.ai_controller
-	if(clothing.armor_class != controller.blackboard[BB_ARMOR_CLASS])
-		return FALSE
-	if(!(living_pawn?.dna?.species?.id in clothing.allowed_race))
-		return FALSE
-	return TRUE
+	var/mob/living/carbon/human/living_pawn = pawn
+	return !isnull(living_pawn.npc_armor_slot_for(checking))

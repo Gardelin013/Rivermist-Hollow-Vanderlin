@@ -1,5 +1,19 @@
 #define SEAL_DIVE_DELAY_MIN 15 SECONDS
 #define SEAL_DIVE_DELAY_MAX 30 SECONDS
+#define SEAL_OWNER_SIGHT_RANGE 7
+
+/// Keeps a tamed seal from diving or swimming off while its owner is in view or a command is active.
+/datum/ai_planning_subtree/seal_stay_with_owner
+
+/datum/ai_planning_subtree/seal_stay_with_owner/SelectBehaviors(datum/ai_controller/controller, seconds_per_tick)
+	var/mob/living/simple_animal/seal = controller.pawn
+	if(!istype(seal) || !seal.tame)
+		return
+	if(controller.blackboard[BB_ACTIVE_PET_COMMAND])
+		return SUBTREE_RETURN_FINISH_PLANNING
+	var/mob/living/owner = seal.owner
+	if(!QDELETED(owner) && can_see(seal, owner, SEAL_OWNER_SIGHT_RANGE))
+		return SUBTREE_RETURN_FINISH_PLANNING
 
 /// Occasionally moves seals vertically through connected, swimmable water levels.
 /datum/ai_planning_subtree/seal_dive
@@ -61,3 +75,4 @@
 
 #undef SEAL_DIVE_DELAY_MIN
 #undef SEAL_DIVE_DELAY_MAX
+#undef SEAL_OWNER_SIGHT_RANGE

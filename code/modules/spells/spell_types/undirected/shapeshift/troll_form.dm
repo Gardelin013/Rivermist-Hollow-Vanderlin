@@ -31,6 +31,7 @@
 	if(!.)
 		return
 	var/mob/living/new_shape = .
+	qdel(new_shape.GetComponent(/datum/component/generic_mob_hunger)) //RMH EDITED - druid forms never get hungry
 	new_shape.set_patron(caster.patron)
 	spell_cost = 0
 	spell_type = NONE

@@ -34,6 +34,7 @@
 		/datum/ai_planning_subtree/basic_melee_attack_subtree/human_npc,
 
 		/datum/ai_planning_subtree/find_weapon,
+		/datum/ai_planning_subtree/find_armor,
 		/datum/ai_planning_subtree/equip_item,
 		/datum/ai_planning_subtree/retrieve_arrows,
 		/datum/ai_planning_subtree/mug,
@@ -67,6 +68,7 @@
 		/datum/ai_planning_subtree/basic_melee_attack_subtree/human_npc,
 
 		/datum/ai_planning_subtree/find_weapon,
+		/datum/ai_planning_subtree/find_armor,
 		/datum/ai_planning_subtree/equip_item,
 		/datum/ai_planning_subtree/retrieve_arrows,
 		/datum/ai_planning_subtree/mug,

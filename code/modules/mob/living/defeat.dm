@@ -1378,6 +1378,22 @@ GLOBAL_LIST_EMPTY(kidnap_escape_markers)
 		span_userdanger("[victim] screams as [src] seizes [victim.p_them()] and hauls [victim.p_them()] into a lair!"),
 		span_danger("I haul [victim] into the lair..."),
 	)
+	follow_captive_into_lair(victim)
+	return TRUE
+
+/// A clientless captor follows its prey into a lair that keeps followers, if there is room.
+/mob/living/proc/follow_captive_into_lair(mob/living/victim)
+	if(client || mind?.key || stat != CONSCIOUS || !kidnap_in_world())
+		return FALSE
+	var/datum/component/kidnap_captivity/captivity = victim?.GetComponent(/datum/component/kidnap_captivity)
+	var/datum/defeat_captivity_profile/profile = captivity?.profile
+	var/datum/pocket_dimension/defeat_captivity/lair = captivity?.resolve_instance()
+	if(!lair || !profile?.max_followers)
+		return FALSE
+	var/turf/old_turf = get_turf(src)
+	if(!lair.take_in_follower(src, profile.max_followers, profile.lair_faction))
+		return FALSE
+	old_turf?.visible_message(span_danger("[src] follows its prize into its den."))
 	return TRUE
 
 // --- AI wiring ---------------------------------------------------------------------------------
@@ -1472,6 +1488,151 @@ GLOBAL_LIST_EMPTY(kidnap_escape_markers)
 
 /mob/living/simple_animal/hostile/werewolf
 	kidnap_lair_tag = "wolfden_lair"
+
+// Human orcs and rousmen share the greenskin lair.
+/mob/living/carbon/human/species/orc
+	kidnap_lair_tag = "greenskin_lair"
+
+/mob/living/carbon/human/species/orc/slaved
+	kidnap_lair_tag = null
+
+/mob/living/carbon/human/species/rousman
+	kidnap_lair_tag = "greenskin_lair"
+
+// Drow raiders, militia, deserters and treasure hunters share the bandit lair.
+/mob/living/carbon/human/species/elf/dark/drowraider
+	kidnap_lair_tag = "bandit_lair"
+
+/mob/living/carbon/human/species/human/northern/militia
+	kidnap_lair_tag = "bandit_lair"
+
+/mob/living/carbon/human/species/human/northern/bog_deserters
+	kidnap_lair_tag = "bandit_lair"
+
+/mob/living/carbon/human/species/human/northern/mad_touched_treasure_hunter
+	kidnap_lair_tag = "bandit_lair"
+
+// Every other hunting family without a lair of its own shares the beast den.
+/mob/living/carbon/human/species/skeleton/npc
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/carbon/human/species/zizombie/npc
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/carbon/human/species/zizombie/ambush
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/skeleton
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/direbear
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/direbear/companion
+	kidnap_lair_tag = null
+
+/mob/living/simple_animal/hostile/retaliate/minotaur
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/mole
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/bogbug
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/bigrat
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/spider
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/spider/companion
+	kidnap_lair_tag = null
+
+/mob/living/simple_animal/hostile/retaliate/mirespider
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/mirespider_lurker
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/mirespider_paralytic
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/gator
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/lamia
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/deepone
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/dreamfiend
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/dragger
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/haunt
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/shade
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/blood
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/troll
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/troll/slaved
+	kidnap_lair_tag = null
+
+/mob/living/simple_animal/hostile/retaliate/snapper
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/bobcat
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/shark
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/ooze_blob
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/boar
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/elemental
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/fae
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/infernal
+	kidnap_lair_tag = "den_lair"
+
+/mob/living/simple_animal/hostile/retaliate/infernal/imp/succubus
+	kidnap_lair_tag = null
+
+/mob/living/simple_animal/hostile/retaliate/leylinelycan
+	kidnap_lair_tag = "den_lair"
+
+// Boss fights keep their prey in the arena.
+/mob/living/simple_animal/hostile/deepone/boss
+	kidnap_lair_tag = null
+
+/mob/living/simple_animal/hostile/deepone/arm/boss
+	kidnap_lair_tag = null
+
+/mob/living/simple_animal/hostile/deepone/elite/boss
+	kidnap_lair_tag = null
+
+/mob/living/simple_animal/hostile/deepone/spit/boss
+	kidnap_lair_tag = null
+
+/mob/living/simple_animal/hostile/deepone/wiz/boss
+	kidnap_lair_tag = null
 
 //////////////////////////////////////////////////
 // NPC-IN-DISTRESS (rescue NPCs)

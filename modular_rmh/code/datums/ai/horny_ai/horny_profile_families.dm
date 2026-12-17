@@ -191,6 +191,8 @@
 /// Fae lure rather than chase: a beckoning call pulls the target closer, vines wrap them, and a hurt fae fades away.
 /datum/horny_family_profile/fae
 	family_flag = HORNY_MOB_TYPE_FAE
+	breast_squeeze = TRUE
+	breast_suck = TRUE
 	pain_factor = 1.2
 	hurt_limit = 0.4
 	break_off = HORNY_BREAK_OFF_SINK
@@ -287,6 +289,8 @@
 /// Deep ones and what swims with them: webbed hands, croaking calls, and a pull toward the water.
 /datum/horny_family_profile/abyssal
 	family_flag = HORNY_MOB_TYPE_ABYSSAL
+	breast_squeeze = TRUE
+	breast_suck = TRUE
 	pain_factor = 0.8
 	hurt_limit = 0.5
 	break_off = HORNY_BREAK_OFF_SUBDUE

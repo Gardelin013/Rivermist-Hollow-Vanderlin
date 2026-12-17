@@ -592,7 +592,7 @@
 		M.emote("cough")
 	var/turf/T = get_turf(M)
 	if(T)
-		T.pollute_turf(/datum/pollutant/rot, 16 * efficiency)
+		T.pollute_turf(/datum/pollutant/swamp_miasma, 16 * efficiency) //RMH EDITED - own poison cloud, not the rot smell
 	. = ..()
 
 // Magical Enhancement

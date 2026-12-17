@@ -20,4 +20,6 @@
 	if(!.)
 		return
 	var/mob/living/new_shape = .
+	// Druid forms never get hungry, so they also leave no droppings.
+	qdel(new_shape.GetComponent(/datum/component/generic_mob_hunger))
 	new_shape.adjust_stat_modifier("[REF(src)]", STATKEY_SPD, 15 - GET_MOB_ATTRIBUTE_VALUE(new_shape, STAT_SPEED))

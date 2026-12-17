@@ -28,10 +28,18 @@ GLOBAL_LIST_INIT_TYPED(blood_types, /datum/blood_type, init_subtypes_w_path_keys
 	var/datum/chimeric_table/used_table
 	/// The vitae richness per unit of blood
 	var/vitae = 0
+	/// Blood stains use greyscale sprites tinted with color instead of the red sprites.
+	var/greyscale_decals = FALSE
+	/// Chimeric organs count this blood as its parent type.
+	var/chimeric_as_parent = FALSE
 
 /datum/blood_type/New()
 	. = ..()
 	compatible_types |= type
+
+/// The blood type path chimeric organs store and match this blood as.
+/datum/blood_type/proc/get_chimeric_type()
+	return chimeric_as_parent ? parent_type : type
 
 
 /// Gets data to pass to a reagent

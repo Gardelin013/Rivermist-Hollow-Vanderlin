@@ -34,6 +34,14 @@
 		quest_animal.perfect_butcher_results = null
 		quest_animal.head_butcher = null
 
+//RMH EDITED START
+/// Deletes worn and held gear locked by setup_quest_spawn_lockdown, so it never drops still stuck.
+/mob/living/proc/delete_quest_locked_gear()
+	for(var/obj/item/locked_item in get_equipped_items(TRUE) | held_items)
+		if(HAS_TRAIT_FROM(locked_item, TRAIT_NODROP, QUEST_SPAWN_LOCK_TRAIT))
+			qdel(locked_item)
+//RMH EDITED END
+
 /datum/quest/kill/proc/get_mob_spawn_descriptor(mob_type)
 	var/mob_descriptor = mob_types_to_spawn[mob_type]
 	if(islist(mob_descriptor))

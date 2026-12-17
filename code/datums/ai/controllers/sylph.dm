@@ -12,6 +12,7 @@
 		/datum/ai_planning_subtree/pet_planning,
 		/datum/ai_planning_subtree/flee_target,
 		/datum/ai_planning_subtree/aggro_find_target,
+		/datum/ai_planning_subtree/kidnap_defeated_prey,
 		/datum/ai_planning_subtree/simple_find_horny,
 		/datum/ai_planning_subtree/horny,
 		/datum/ai_planning_subtree/basic_melee_attack_subtree/opportunistic,

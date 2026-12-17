@@ -6,6 +6,41 @@
 	icon_state = "tights"
 	item_state = "tights"
 	color = CLOTHING_LINEN
+	/// Item and worn sheets for the torn-open look; a subtype whose state is missing there never tears.
+	var/ripped_icon = 'modular_rmh/icons/clothing/onmob/helpers/ripped_tights_icon.dmi'
+	var/ripped_overlay_icon = 'modular_rmh/icons/clothing/onmob/helpers/ripped_tights_onmob.dmi'
+	/// Item sheet before the tear swapped in the ripped one.
+	var/torn_icon_restore
+
+/// Tights tear open at the crotch from the pants slot, like stockings, when ripped art exists.
+/obj/item/clothing/pants/tights/can_tear_hem()
+	if(torn_hem || armor_class != ARMOR_CLASS_NONE || !sewrepair || !(flags_inv & HIDECROTCH))
+		return FALSE
+	return ripped_overlay_icon && icon_exists(ripped_overlay_icon, icon_state)
+
+/obj/item/clothing/pants/tights/tears_instead_of_coming_off()
+	return can_tear_hem()
+
+/obj/item/clothing/pants/tights/torn_hem_words()
+	return "open at the crotch"
+
+/obj/item/clothing/pants/tights/apply_torn_hem_sheet()
+	torn_icon_restore = icon
+	torn_hem_overlay_restore = mob_overlay_icon
+	icon = ripped_icon
+	mob_overlay_icon = ripped_overlay_icon
+
+/obj/item/clothing/pants/tights/mend_tears()
+	var/old_icon = torn_icon_restore
+	. = ..()
+	if(. && old_icon && !torn_hem)
+		icon = old_icon
+		torn_icon_restore = null
+
+/obj/item/clothing/pants/tights/get_tear_examine_lines()
+	. = list()
+	if(torn_hem)
+		. += span_warning("They are torn open at the crotch.")
 
 /obj/item/clothing/pants/tights/colored
 	misc_flags = CRAFTING_TEST_EXCLUDE

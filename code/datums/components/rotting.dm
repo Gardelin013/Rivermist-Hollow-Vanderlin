@@ -2,6 +2,8 @@
 #define STATMOD_CORPSE_ROT "Corpse Rot"
 /// Green-grey skin tone corpse rot gives a human body.
 #define CORPSE_ROT_SKIN_TONE "878f79"
+/// Tiles within which a living player stops a body from withering.
+#define CORPSE_WATCH_RANGE 7
 
 /datum/component/rot
 	var/amount = 0
@@ -10,6 +12,10 @@
 	//RMH EDITED START - no flies sound; bodies nobody keeps wither away
 	/// Rot amount past which a body nobody keeps crumbles to dust. Null keeps the body forever.
 	var/wither_time
+	/// Rot gained while a living player stood near the body; it does not count toward withering.
+	var/paused_rot = 0
+	/// Rot amount at the last wither check, to measure the rot gained since.
+	var/last_wither_amount = 0
 	//RMH EDITED END
 
 /datum/component/rot/Initialize(new_amount)
@@ -33,16 +39,39 @@
 	return
 
 //RMH EDITED START
-/// Crumbles the body to dust once rot passes wither_time. Player characters, and bodies that are carried, hung, buried or stored, are kept.
+/// Crumbles the body to dust once unwatched rot passes wither_time; kept, carried, hung or stored bodies stay.
 /datum/component/rot/proc/try_wither()
-	if(isnull(wither_time) || amount <= wither_time)
+	if(isnull(wither_time))
 		return FALSE
 	var/mob/living/body = parent
-	if(!istype(body) || !isturf(body.loc) || body.buckled || body.pulledby || body.is_player_character())
+	if(!istype(body) || body.is_player_character() || body.keeps_body_after_death())
+		return FALSE
+	var/rot_gained = amount - last_wither_amount
+	last_wither_amount = amount
+	if(rot_gained > 0 && player_near_body(body))
+		paused_rot += rot_gained
+	paused_rot = min(paused_rot, amount) // rot reset by a cure also resets the pause
+	if(amount - paused_rot <= wither_time)
+		return FALSE
+	if(!isturf(body.loc) || body.buckled || body.pulledby)
 		return FALSE
 	qdel(src)
 	body.dust(drop_items = TRUE)
 	return TRUE
+
+/// TRUE when a living mob with a client is within CORPSE_WATCH_RANGE tiles of the body.
+/datum/component/rot/proc/player_near_body(mob/living/body)
+	var/turf/body_turf = get_turf(body)
+	if(!body_turf)
+		return FALSE
+	for(var/mob/living/watcher in SSspatial_grid.orthogonal_range_search(body_turf, SPATIAL_GRID_CONTENTS_TYPE_CLIENTS, CORPSE_WATCH_RANGE))
+		if(watcher != body && get_dist(body_turf, get_turf(watcher)) <= CORPSE_WATCH_RANGE)
+			return TRUE
+	return FALSE
+
+/// Whether this dead body is kept from withering, like a tamed animal's.
+/mob/living/proc/keeps_body_after_death()
+	return FALSE
 //RMH EDITED END
 
 /datum/component/rot/corpse
@@ -163,7 +192,7 @@
 			var/mob/living/carbon/stinky = L
 			for(clean_moodlets in stinky.get_positive_stressors())
 				return
-		T.pollute_turf(/datum/pollutant/rot, 0.25)
+		T.pollute_turf(/datum/pollutant/fragrance/musk, 0.25) //RMH EDITED - body odor, not rot
 
 //RMH EDITED START
 /// Undoes corpse rot after a revival. Returns TRUE if any limb was healed.
@@ -211,4 +240,5 @@
 
 #undef STATMOD_CORPSE_ROT
 #undef CORPSE_ROT_SKIN_TONE
+#undef CORPSE_WATCH_RANGE
 //RMH EDITED END

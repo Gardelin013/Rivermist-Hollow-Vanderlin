@@ -23,6 +23,7 @@
 		/datum/ai_planning_subtree/flesh_ambush_subtree,
 		/datum/ai_planning_subtree/aggro_find_target,
 		/datum/ai_planning_subtree/flesh_advanced_melee_attack,
+		/datum/ai_planning_subtree/kidnap_defeated_prey,
 		/datum/ai_planning_subtree/simple_find_horny,
 		/datum/ai_planning_subtree/horny,
 		/datum/ai_planning_subtree/find_dead_bodies,

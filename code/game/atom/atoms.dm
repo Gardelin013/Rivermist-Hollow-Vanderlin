@@ -695,7 +695,8 @@
 /mob/living/proc/get_blood_dna_list()
 	var/datum/blood_type/blood = get_blood_type()
 	if(!isnull(blood))
-		return list("UNKNOWN DNA" = blood.type)
+		// One record per blood type, so a stain shows each creature's blood.
+		return list("UNKNOWN DNA [blood.type]" = blood.type)
 	return null
 
 ///Get the mobs dna list

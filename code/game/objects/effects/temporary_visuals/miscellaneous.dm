@@ -7,11 +7,14 @@
 	plane = GAME_PLANE_FOV_HIDDEN
 	var/splatter_type = "splatter"
 
-/obj/effect/temp_visual/dir_setting/bloodsplatter/Initialize(mapload, set_dir)
+/obj/effect/temp_visual/dir_setting/bloodsplatter/Initialize(mapload, set_dir, datum/blood_type/blood)
 	if(set_dir in GLOB.diagonals)
 		icon_state = "[splatter_type][pick(1, 2, 6)]"
 	else
 		icon_state = "[splatter_type][pick(3, 4, 5)]"
+	if(istype(blood) && blood.greyscale_decals && greyscale_blood_state_exists(icon_state))
+		icon = 'icons/effects/blood_greyscale.dmi'
+		color = blood.color
 	. = ..()
 	var/target_pixel_x = 0
 	var/target_pixel_y = 0

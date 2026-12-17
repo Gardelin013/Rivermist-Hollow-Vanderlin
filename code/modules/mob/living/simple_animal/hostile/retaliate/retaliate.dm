@@ -177,12 +177,6 @@
 			return FALSE
 
 /*
-/mob/living/simple_animal/hostile/retaliate/beckoned(mob/user)
-	if(tame && !stop_automated_movement)
-		stop_automated_movement = TRUE
-		Goto(user,move_to_delay)
-		addtimer(CALLBACK(src, PROC_REF(return_action)), 3 SECONDS)
-
 /mob/living/simple_animal/hostile/retaliate/food_tempted(obj/item/O, mob/user)
 	if(is_type_in_list(O, food_type) && !stop_automated_movement)
 		stop_automated_movement = TRUE

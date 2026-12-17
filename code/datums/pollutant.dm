@@ -132,6 +132,7 @@
 	name = "Musk"
 	pollutant_flags = POLLUTANT_SMELL
 	smell_intensity = 1
+	descriptor = SCENT_DESC_SMELL // a plain smell, so body odor gives no perfume mood
 
 	scent = "body odor"
 	color = "#c13636"

@@ -44,6 +44,14 @@
 /obj/item/clothing/proc/has_clothing_tears()
 	return torn_top || torn_hem
 
+/// TRUE when a hunter's strip always tears this open and leaves it worn.
+/obj/item/clothing/proc/tears_instead_of_coming_off()
+	return FALSE
+
+/// Words for where a torn hem is torn, after the garment's name.
+/obj/item/clothing/proc/torn_hem_words()
+	return "at the hem"
+
 /// Tears the top (chest) or the hem (groin) open, damages the cloth and redraws the wearer. TRUE when it tore.
 /obj/item/clothing/proc/tear_open_at(zone)
 	if(!can_tear_at(zone))

@@ -63,6 +63,13 @@
 /datum/component/ovipositor/proc/handle_life(seconds)
 	SIGNAL_HANDLER
 
+	// A young newborn's ovipositor stays empty until it is grown.
+	if(carrier?.is_newborn_young())
+		eggs_stored = 0
+		egg_stage = 0
+		COOLDOWN_START(src, egg_timer, get_egg_stage_time())
+		return
+
 	// A full store grows nothing, so the egg after a lay starts from scratch.
 	if(eggs_stored >= get_max_stored_eggs())
 		if(egg_stage || COOLDOWN_FINISHED(src, egg_timer))

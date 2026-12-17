@@ -246,14 +246,14 @@ GLOBAL_LIST_EMPTY(tentacle_colony_cores)
 /**
  * An upright knot rooted into a colony floor.
  *
- * This deliberately reuses the independent tentacle's old anchored silhouette.
+ * Drawn as a pair of upright tentacles with no base.
  * It has no processing; the only gameplay work happens when a player crosses it.
  */
 /obj/structure/tentacle_growth/snare
 	name = "rooted tentacle snare"
 	desc = "A cluster of upright tentacles flexes from a broad, rooted base."
 	icon = 'modular_rmh/icons/obj/tentacle_snare.dmi'
-	icon_state = "snare"
+	icon_state = "tentacle_duo"
 	density = FALSE
 	layer = BELOW_MOB_LAYER
 	pass_flags = PASSTABLE | PASSGRILLE
@@ -664,6 +664,22 @@ GLOBAL_LIST_EMPTY(tentacle_colony_cores)
 			return FALSE
 		var_value = max(0, round(var_value))
 	return ..()
+
+/// Core of the tentacle lair pocket: grows anywhere on the lair floor, keeps a small brood and few snares.
+/obj/structure/tentacle_growth/colony_core/lair
+	requires_tentacle_biome = FALSE
+	growth_floor_type = /obj/structure/tentacle_growth/floor/unrestricted
+	luminescent_growth_floor_type = /obj/structure/tentacle_growth/floor/luminescent/unrestricted
+	starting_defender_limit = 3
+	maximum_defender_limit = 8
+	defender_scaling_tile_count = 150
+	maximum_snare_limit = 4
+	snare_scaling_tile_count = 150
+	/// Floor tiles this core may cover; it ignores the shared biome cap.
+	var/local_growth_limit = 200
+
+/obj/structure/tentacle_growth/colony_core/lair/has_reached_growth_limit(colony_size)
+	return colony_size >= local_growth_limit
 
 /// Small tentacles that come up and sink again where the growth trips someone.
 /obj/effect/temp_visual/tentacle_trip_rise

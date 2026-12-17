@@ -737,10 +737,10 @@ All foods are distributed among various categories. Use common sense.
 			if(bitecount == 0 || prob(50))
 				M.emote("me", 1, "nibbles away at \the [src]")
 			bitecount++
-			SEND_SIGNAL(L, COMSIG_MOB_FEED, src, 30)
 			playsound(L, 'sound/misc/eat.ogg', 25, TRUE)
 			L.taste(reagents) // why should carbons get all the fun?
 			if(bitecount >= 5)
+				SEND_SIGNAL(L, COMSIG_MOB_FEED, src, 30) //RMH EDITED - the whole snack is one meal, fed on the last bite
 				var/sattisfaction_text = pick("burps from enjoyment", "meows for more", "looks at the area where \the [src] was")
 				if(sattisfaction_text)
 					M.emote("me", 1, "[sattisfaction_text]")

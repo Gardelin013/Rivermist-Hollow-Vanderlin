@@ -1162,12 +1162,17 @@
 	if(held_back && river_processes)
 		river_processing = addtimer(CALLBACK(src, PROC_REF(process_river)), flow_speed, TIMER_STOPPABLE)
 
-/// Pulled and carried things move with whoever holds them, not with the current.
+/// Pulled and carried things move with whoever holds them, not with the current. Tamed animals swim against it.
 /turf/open/water/river/proc/river_holds_back(atom/movable/floating)
 	if(floating.pulledby)
 		return TRUE
 	var/mob/living/carried = floating
-	return istype(carried) && !isnull(carried.buckled)
+	if(!istype(carried))
+		return FALSE
+	if(!isnull(carried.buckled))
+		return TRUE
+	var/mob/living/simple_animal/animal = carried
+	return istype(animal) && animal.tame //RMH EDITED
 
 /turf/open/water/river/under
 	icon_state = MAP_SWITCH("rock", "rivermoveF-dir")

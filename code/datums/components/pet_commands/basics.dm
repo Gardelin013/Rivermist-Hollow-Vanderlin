@@ -65,6 +65,10 @@
 	return "signals [living_pet] to follow!"
 
 /datum/pet_command/follow/execute_action(datum/ai_controller/controller)
+	// A beckoned follow that ran out hands planning back to whatever came before it.
+	var/mob/living/simple_animal/animal = controller.pawn
+	if(istype(animal) && animal.check_beckon_follow_end())
+		return
 	controller.queue_behavior(follow_behavior, BB_CURRENT_PET_TARGET)
 	return SUBTREE_RETURN_FINISH_PLANNING
 

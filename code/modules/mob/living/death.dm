@@ -61,11 +61,13 @@ GLOBAL_LIST_EMPTY(last_words)
 /mob/living/dust(just_ash, drop_items, force)
 	if(defeat_intercept_lethal())
 		return FALSE
-	death(TRUE)
+	if(stat != DEAD) //RMH EDITED - a body that is already dead does not die again
+		death(TRUE)
 
 	spill_embedded_objects()
 
 	if(drop_items)
+		delete_quest_locked_gear() //RMH EDITED
 		unequip_everything()
 
 	if(buckled)

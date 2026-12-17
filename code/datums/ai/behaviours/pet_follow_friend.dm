@@ -15,3 +15,8 @@
 	if (QDELETED(target))
 		finish_action(controller, FALSE, target_key)
 		return
+	// A beckoned follow ends on its own after a short while.
+	var/mob/living/simple_animal/animal = controller.pawn
+	if(istype(animal) && animal.check_beckon_follow_end())
+		finish_action(controller, TRUE, target_key)
+		return

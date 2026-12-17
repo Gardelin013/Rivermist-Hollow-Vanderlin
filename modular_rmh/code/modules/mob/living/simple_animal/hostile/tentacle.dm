@@ -126,13 +126,14 @@
 		return ""
 	return pick("central mass", "thick coil", "questing tendril", "soft underside")
 
-/// Tentacles use the ordinary defeat-captivity flow, but their configured lair is a real map
-/// location instead of a pocket instance.
+/// The mapped tentacle lair on this level when there is one, else the shared tentacle lair pocket.
 /mob/living/simple_animal/hostile/retaliate/tentacle/complete_kidnap_defeated_prey(mob/living/victim)
+	if(!ispath(kidnap_captivity_profile, /datum/defeat_captivity_profile/shared/tentacle))
+		return ..()
 	var/obj/effect/landmark/kidnap/entrance/tentacle/entrance = get_tentacle_lair_entrance(src)
-	if(!entrance)
-		return FALSE
-	return victim.kidnap_to_mapped_lair(kidnap_captivity_profile, src, faction, kidnap_lair_tag, entrance)
+	if(entrance)
+		return victim.kidnap_to_mapped_lair(kidnap_captivity_profile, src, faction, kidnap_lair_tag, entrance)
+	return victim.kidnap_to_pocket(/datum/defeat_captivity_profile/shared/tentacle/pocket, src, faction, kidnap_lair_tag)
 
 /datum/defeat_captivity_profile/shared/tentacle
 	stable_key = "tentacle_lair"
@@ -144,8 +145,11 @@
 	var/static/list/anchor_types = list(/obj/structure/bondage/flesh_wall, /obj/structure/bondage/chains/lair)
 	return anchor_types
 
-/// Mapper destination for independent and unbound tentacles. At least one must exist on the same
-/// z-level as the captor; the nearest valid marker is selected.
+/// The shared tentacle lair pocket, used by tentacles on levels without a mapped tentacle lair.
+/datum/defeat_captivity_profile/shared/tentacle/pocket
+	template_type = /datum/map_template/pocket/defeat_captivity/tentacle
+
+/// Mapper destination for tentacles on the same z-level; the nearest marker wins. Without one, the lair pocket.
 /obj/effect/landmark/kidnap/entrance/tentacle
 	name = "tentacle lair kidnap entrance"
 	lair_tag = "tentacle_lair"

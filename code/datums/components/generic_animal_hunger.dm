@@ -93,6 +93,7 @@
 		current_hunger += feed_amount
 		if(feed_pause_time)
 			feed_pause_end = world.time + feed_pause_time
+		SEND_SIGNAL(parent, COMSIG_MOB_ATE_MEAL, target, feed_amount)
 		return
 
 	current_hunger += feed_amount
@@ -100,6 +101,7 @@
 	SEND_SIGNAL(parent, COMSIG_MOB_EAT_NORMAL, current_hunger)
 	if(feed_pause_time)
 		feed_pause_end = world.time + feed_pause_time
+	SEND_SIGNAL(parent, COMSIG_MOB_ATE_MEAL, target, feed_amount)
 
 /datum/component/generic_mob_hunger/proc/return_hunger()
 	SIGNAL_HANDLER

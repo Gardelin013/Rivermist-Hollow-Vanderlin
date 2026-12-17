@@ -39,6 +39,12 @@
 /mob/living/proc/kidnap_has_lair()
 	return kidnap_lair_tag || kidnap_captivity_profile
 
+// A tamed or owned animal never carries anyone off.
+/mob/living/simple_animal/kidnap_has_lair()
+	if(tame || owner)
+		return FALSE
+	return ..()
+
 /mob/living/proc/get_kidnap_profile_type()
 	return kidnap_captivity_profile || get_defeat_captivity_profile_for_lair(kidnap_lair_tag)
 
@@ -191,7 +197,12 @@
 		victim.clear_kidnap_reservation(src)
 		kidnap_retry_after = 0
 		visible_message(span_danger("[src] carries [victim] off out of sight."))
-		vanish_into_lair()
+		// A lair that keeps followers takes the captor in, or leaves it outside once full.
+		var/datum/component/kidnap_captivity/captivity = victim.GetComponent(/datum/component/kidnap_captivity)
+		if(captivity?.profile?.max_followers)
+			follow_captive_into_lair(victim)
+		else
+			vanish_into_lair()
 		return TRUE
 	kidnap_retry_after = world.time + KIDNAP_RETRY_COOLDOWN
 	if(kidnap_can_build_frames() && build_frame_for(victim))

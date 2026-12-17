@@ -1,11 +1,15 @@
 /datum/ai_planning_subtree/simple_find_horny
 
 /datum/ai_planning_subtree/simple_find_horny/SelectBehaviors(datum/ai_controller/controller, delta_time)
+	var/mob/living/living_pawn = controller.pawn
+	// A young newborn neither hunts nor breeds.
+	if(living_pawn.is_newborn_young())
+		return
 	if(world.time < controller.blackboard[BB_HORNY_SEEK_COOLDOWN])
+		horny_ai_keep_fighting_danger(controller)
 		return
 	if(horny_ai_should_yield_to_aggro(controller))
 		return
-	var/mob/living/living_pawn = controller.pawn
 	var/datum/targetting_datum/targetting_datum = controller.blackboard[BB_TARGETTING_DATUM]
 	var/atom/current_target = controller.blackboard[BB_BASIC_MOB_CURRENT_HORNY_TARGET]
 	if(current_target && QDELETED(current_target))
@@ -28,7 +32,11 @@
 	if(target && QDELETED(target))
 		controller.clear_blackboard_key(target_key)
 		target = null
+	var/mob/living/living_pawn = controller.pawn
+	if(living_pawn.is_newborn_young())
+		return
 	if(world.time < controller.blackboard[BB_HORNY_SEEK_COOLDOWN])
+		horny_ai_keep_fighting_danger(controller)
 		return
 	if(horny_ai_should_yield_to_aggro(controller))
 		return
@@ -56,6 +64,10 @@
 	var/atom/current_horny_target = controller.blackboard[BB_BASIC_MOB_CURRENT_HORNY_TARGET]
 	if(!living_pawn || !targetting_datum)
 		return FALSE
+
+	// Danger nearby comes first: the mob fights it before it takes or keeps a target.
+	if(horny_ai_handle_danger(controller, current_horny_target))
+		return TRUE
 
 	var/atom/current_target = controller.blackboard[BB_BASIC_MOB_CURRENT_TARGET]
 	if(current_target != current_horny_target && horny_ai_is_valid_aggro_target(living_pawn, targetting_datum, current_target))

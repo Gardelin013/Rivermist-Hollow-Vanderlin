@@ -17,6 +17,7 @@
 		/datum/ai_planning_subtree/find_food/mole,
 		/datum/ai_planning_subtree/basic_melee_attack_subtree,
 
+		/datum/ai_planning_subtree/kidnap_defeated_prey,
 		/datum/ai_planning_subtree/simple_find_horny,
 		/datum/ai_planning_subtree/horny,
 		/datum/ai_planning_subtree/find_dead_bodies/mole,

@@ -13,6 +13,8 @@
 	var/attack_speed = 0
 
 	var/returning_home = FALSE
+	/// Weak refs to armour this NPC picked up off the floor; it drops on death.
+	var/list/npc_picked_armor
 
 /mob/living/carbon/human/proc/IsStandingStill()
 	return resisting || pickpocketing
@@ -50,8 +52,7 @@
 		return FALSE
 
 	if(istype(I, /obj/item/clothing))
-		if(pickup_and_wear(I))
-			return TRUE
+		return pickup_and_wear(I)
 
 	// WEAPONS
 	if(istype(I, /obj/item))
@@ -62,15 +63,94 @@
 
 	return FALSE
 
-/mob/living/carbon/human/proc/pickup_and_wear(obj/item/clothing/C)
-	if(!equip_to_appropriate_slot(C))
-		monkeyDrop(get_item_by_slot(C)) // remove the existing item if worn
-		addtimer(CALLBACK(src, PROC_REF(equip_to_appropriate_slot), C), 5)
-	return TRUE
+/// Melee and arrow protection of a piece times the body zones it covers; broken or plain pieces score 0.
+/proc/npc_armor_score(obj/item/clothing/piece)
+	if(!istype(piece))
+		return 0
+	if(piece.uses_integrity && piece.get_integrity() <= 0)
+		return 0
+	var/covered = 0
+	var/zones = piece.body_parts_covered
+	while(zones)
+		covered += zones & 1
+		zones >>= 1
+	if(!covered)
+		return 0
+	var/datum/armor/rating = piece.get_armor()
+	return (rating.get_rating(BLUNT) + rating.get_rating(SLASH) + rating.get_rating(STAB) + rating.get_rating(PIERCE)) * covered
 
-/mob/living/carbon/human/proc/monkeyDrop(obj/item/A)
-	if(A)
-		dropItemToGround(A, TRUE)
+/// Returns the slot where this floor piece protects more than what the NPC wears there, or null.
+/mob/living/carbon/human/proc/npc_armor_slot_for(obj/item/clothing/piece)
+	var/static/list/armor_slots = list(ITEM_SLOT_HEAD, ITEM_SLOT_ARMOR, ITEM_SLOT_SHIRT, ITEM_SLOT_PANTS, ITEM_SLOT_GLOVES, ITEM_SLOT_SHOES, ITEM_SLOT_MASK, ITEM_SLOT_WRISTS, ITEM_SLOT_NECK, ITEM_SLOT_CLOAK)
+	if(!istype(piece) || piece.anchored || !isturf(piece.loc))
+		return null
+	// NPCs never put on heavy armour.
+	if(piece.armor_class > AC_MEDIUM)
+		return null
+	var/new_score = npc_armor_score(piece)
+	if(new_score <= 0)
+		return null
+	var/datum/species/our_species = dna?.species
+	if(!our_species)
+		return null
+	if(!(gender in piece.allowed_sex) || !(age in piece.allowed_ages))
+		return null
+	if(!((our_species.id_override || our_species.id) in piece.allowed_race))
+		return null
+	// Goblins only wear goblin-made gear: every race it fits is a goblin kind.
+	if(isgoblin(src))
+		for(var/race_id in piece.allowed_race)
+			if(findtext(race_id, SPEC_ID_GOBLIN) != 1)
+				return null
+	var/best_slot
+	var/best_gain = 0
+	for(var/slot in armor_slots)
+		if(!(piece.slot_flags & slot))
+			continue
+		if((slot in our_species.no_equip) && !is_type_in_list(our_species, piece.species_exception))
+			continue
+		var/obj/item/worn = get_item_by_slot(slot)
+		if(worn && HAS_TRAIT(worn, TRAIT_NODROP))
+			continue
+		var/gain = new_score - npc_armor_score(worn)
+		if(gain > best_gain)
+			best_gain = gain
+			best_slot = slot
+	return best_slot
+
+/// Wears a floor piece if it protects more than the piece worn in its slot; the worse piece drops.
+/mob/living/carbon/human/proc/pickup_and_wear(obj/item/clothing/C)
+	var/slot = npc_armor_slot_for(C)
+	if(!slot)
+		return FALSE
+	var/obj/item/old_piece = get_item_by_slot(slot)
+	if(old_piece && !dropItemToGround(old_piece))
+		return FALSE
+	if(equip_to_slot_if_possible(C, slot, disable_warning = TRUE, bypass_equip_delay_self = TRUE))
+		remember_picked_armor(C)
+		return TRUE
+	if(old_piece && isturf(old_piece.loc))
+		equip_to_slot_if_possible(old_piece, slot, disable_warning = TRUE, bypass_equip_delay_self = TRUE)
+	return FALSE
+
+/// Keeps a weak list of picked-up pieces so they fall to the floor when this NPC dies.
+/mob/living/carbon/human/proc/remember_picked_armor(obj/item/piece)
+	for(var/datum/weakref/ref as anything in npc_picked_armor)
+		var/obj/item/kept = ref.resolve()
+		if(!kept || kept.loc != src)
+			LAZYREMOVE(npc_picked_armor, ref)
+	LAZYOR(npc_picked_armor, WEAKREF(piece))
+	RegisterSignal(src, COMSIG_LIVING_DEATH, PROC_REF(drop_picked_armor), override = TRUE)
+
+/// Drops every picked-up piece this NPC still wears.
+/mob/living/carbon/human/proc/drop_picked_armor(datum/source, gibbed)
+	SIGNAL_HANDLER
+	UnregisterSignal(src, COMSIG_LIVING_DEATH)
+	for(var/datum/weakref/ref as anything in npc_picked_armor)
+		var/obj/item/kept = ref.resolve()
+		if(kept && kept.loc == src)
+			dropItemToGround(kept, TRUE)
+	npc_picked_armor = null
 
 /mob/living/carbon/human/resist_restraints(instant = FALSE)
 	var/obj/item/I = null

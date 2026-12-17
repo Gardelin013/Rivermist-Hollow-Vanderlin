@@ -8,6 +8,7 @@
 	idle_behavior = /datum/idle_behavior/idle_random_walk
 	planning_subtrees = list(
 		/datum/ai_planning_subtree/pet_planning,
+		/datum/ai_planning_subtree/seal_stay_with_owner,
 		/datum/ai_planning_subtree/seal_dive,
 		/datum/ai_planning_subtree/go_for_swim,
 	)

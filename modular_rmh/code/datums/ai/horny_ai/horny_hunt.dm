@@ -903,6 +903,10 @@
 	if(current_horny_target && targetting_datum.is_horny_target_now_hostile(basic_mob, current_horny_target))
 		return TRUE
 
+	// Someone armed or ready to fight stepped in: stop and fight them first.
+	if(horny_ai_handle_danger(controller, current_horny_target))
+		return TRUE
+
 	var/atom/current_target = controller.blackboard[BB_BASIC_MOB_CURRENT_TARGET]
 	if(current_target != current_horny_target && is_valid_aggro_interrupt_target(basic_mob, targetting_datum, current_target))
 		return TRUE

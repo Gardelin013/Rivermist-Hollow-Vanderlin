@@ -47,6 +47,8 @@
 /// Imps: small, quick, cackling in gangs, and gone the moment it hurts.
 /datum/horny_family_profile/infernals/imp
 	has_hands = TRUE
+	breast_squeeze = TRUE
+	breast_suck = TRUE
 	pain_factor = 1.2
 	hurt_limit = 0.3
 	break_off = HORNY_BREAK_OFF_FLEE
@@ -138,6 +140,8 @@
 
 /// Sprites and glimmerwings: too small to take anyone, so they tease, dart in, and flee when swatted.
 /datum/horny_family_profile/fae/small
+	breast_squeeze = FALSE
+	breast_suck = FALSE
 	pain_factor = 1.5
 	hurt_limit = 0.3
 	break_off = HORNY_BREAK_OFF_FLEE
@@ -191,6 +195,8 @@
 /// Dream fiends: a dizzying presence, unseen tendrils, and a way of fading out when hurt.
 /datum/horny_family_profile/abyssal/dreamfiend
 	has_hands = FALSE
+	breast_squeeze = FALSE
+	breast_suck = FALSE
 	pain_factor = 0.5
 	break_off = HORNY_BREAK_OFF_SINK
 	notice_time = 0

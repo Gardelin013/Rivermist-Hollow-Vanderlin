@@ -15,7 +15,7 @@
 	// Auto-fill the host's own blood type to max
 	var/datum/blood_type/host_blood = host.get_blood_type()
 	if(host_blood)
-		blood_storage[host_blood.type] = max_storage_per_type
+		blood_storage[host_blood.get_chimeric_type()] = max_storage_per_type
 
 	RegisterSignal(parent, COMSIG_HANDLE_INFUSION, PROC_REF(handle_infusion))
 
@@ -26,6 +26,9 @@
 	. = ..()
 
 /datum/component/blood_stability/proc/handle_infusion(datum/source, datum/blood_type/blood_type, amount)
+	var/datum/blood_type/infused = GLOB.blood_types[blood_type]
+	if(infused)
+		blood_type = infused.get_chimeric_type()
 	if(!blood_storage[blood_type])
 		blood_storage[blood_type] = 0
 	blood_storage[blood_type] = min(max_storage_per_type, blood_storage[blood_type] + amount)

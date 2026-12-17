@@ -125,3 +125,7 @@
 #define HORNY_BARK_LOST "lost"
 #define HORNY_BARK_ACT_START "act_start"
 #define HORNY_BARK_ACT_CLIMAX "act_climax"
+
+/// Strip needs: an act of the hunter's family uses the target's groin, or the target's mouth.
+#define HORNY_STRIP_GROIN (1<<0)
+#define HORNY_STRIP_MOUTH (1<<1)

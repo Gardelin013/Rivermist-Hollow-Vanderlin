@@ -12,6 +12,7 @@
 		BB_MINOTAUR_LAST_SPECIAL_ATTACK = null,
 	)
 	planning_subtrees = list(
+		/datum/ai_planning_subtree/kidnap_defeated_prey,
 		/datum/ai_planning_subtree/simple_find_horny,
 		/datum/ai_planning_subtree/horny,
 		/datum/ai_planning_subtree/minotaur_targeting,

@@ -266,6 +266,15 @@
 
 		return
 	var/obj/effect/decal/cleanable/blood/splatter/splatter = new /obj/effect/decal/cleanable/blood/splatter(T)
+	// A splatter that merged into an old one still tints it with coloured blood.
+	if(QDELETED(splatter) && get_blood_tint())
+		splatter = null
+		for(var/obj/effect/decal/cleanable/blood/splatter/existing in T)
+			if(!QDELETED(existing))
+				splatter = existing
+				break
+		if(!splatter)
+			return
 
 	splatter.transfer_mob_blood_dna(src)
 	splatter.update_appearance(UPDATE_ICON_STATE)

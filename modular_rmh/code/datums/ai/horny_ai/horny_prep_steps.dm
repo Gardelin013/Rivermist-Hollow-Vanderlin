@@ -29,13 +29,14 @@
 /datum/horny_prep_step/undress_self/perform_step(datum/ai_controller/controller, mob/living/hunter, mob/living/carbon/human/target, datum/horny_family_profile/profile, has_valid_act)
 	return horny_strip_target(hunter, hunter, 8 DECISECONDS, include_mouth_cover = FALSE)
 
-/// Pulls the target's clothes off: the first piece always, then when nothing fits, or on a whim.
+/// Pulls off what blocks the acts: the first blocker always, then when nothing fits, or on a whim.
 /datum/horny_prep_step/strip
 
 /datum/horny_prep_step/strip/can_run(datum/ai_controller/controller, mob/living/hunter, mob/living/carbon/human/target, datum/horny_family_profile/profile, has_valid_act)
 	if(!hunter.Adjacent(target))
 		return FALSE
-	if(!horny_pick_strip_target(hunter, target, allow_regular_clothes = TRUE))
+	var/needs = horny_strip_needs(hunter, target)
+	if(!horny_pick_strip_target(hunter, target, (needs & HORNY_STRIP_MOUTH), (needs & HORNY_STRIP_GROIN)))
 		return FALSE
 	if(!controller.blackboard[BB_HORNY_INITIAL_STRIP_DONE])
 		return TRUE
@@ -43,7 +44,8 @@
 
 /datum/horny_prep_step/strip/perform_step(datum/ai_controller/controller, mob/living/hunter, mob/living/carbon/human/target, datum/horny_family_profile/profile, has_valid_act)
 	var/delay = rand(profile.strip_delay_min, profile.strip_delay_max) DECISECONDS
-	. = horny_strip_target(hunter, target, delay, profile.strip_damage_chance, profile.strip_damage_ratio, allow_regular_clothes = TRUE)
+	var/needs = horny_strip_needs(hunter, target)
+	. = horny_strip_target(hunter, target, delay, profile.strip_damage_chance, profile.strip_damage_ratio, (needs & HORNY_STRIP_MOUTH), (needs & HORNY_STRIP_GROIN))
 	// Only a piece that came off counts; a broken tug keeps the first strip owed.
 	if(isitem(.))
 		controller.set_blackboard_key(BB_HORNY_INITIAL_STRIP_DONE, TRUE)
@@ -291,42 +293,52 @@
 		current_weight = 0
 	choices[item] = max(current_weight, weight)
 
-/// Picks what to pull off next: groin blockers first, then a mouth cover, then regular clothes if allowed.
-/proc/horny_pick_strip_target(mob/living/hunter, mob/living/carbon/human/target, include_mouth_cover = TRUE, allow_regular_clothes = FALSE)
+/// HORNY_STRIP_* flags for one act type: the target's mouth, or the target's groin.
+/proc/horny_act_strip_needs(act_type)
+	var/datum/sex_action/act = act_type
+	var/hole = initial(act.hole_id)
+	if(hole == BODY_ZONE_PRECISE_MOUTH)
+		return HORNY_STRIP_MOUTH
+	if(hole == ORGAN_SLOT_VAGINA || hole == ORGAN_SLOT_ANUS)
+		return HORNY_STRIP_GROIN
+	var/target_slot = initial(act.scene_target_slot)
+	if(target_slot == ORGAN_SLOT_PENIS || target_slot == ORGAN_SLOT_VAGINA || target_slot == ORGAN_SLOT_ANUS)
+		return HORNY_STRIP_GROIN
+	// The tentacle jerk names no slot but strokes the target's cock.
+	if(ispath(act_type, /datum/sex_action/tentacle_jerk))
+		return HORNY_STRIP_GROIN
+	return NONE
+
+/// HORNY_STRIP_* flags for every act the hunter's family could use on the target now.
+/proc/horny_strip_needs(mob/living/hunter, mob/living/target)
+	var/list/acts = list()
+	add_local_horny_ai_actions(acts, hunter, target)
+	. = NONE
+	for(var/act_type in acts)
+		. |= horny_act_strip_needs(act_type)
+
+/// Picks what to pull off next: what covers the groin, then a mouth cover. Nothing else is ever taken.
+/proc/horny_pick_strip_target(mob/living/hunter, mob/living/carbon/human/target, include_mouth_cover = TRUE, include_groin = TRUE)
 	var/list/weighted_blockers = list()
-	var/list/weighted_regular_clothes = list()
 
-	var/list/groin_priority = list(
-		target.wear_pants = 12,
-		target.underwear = 10,
-		target.wear_armor = 6,
-		target.cloak = 4,
-		target.wear_shirt = 2,
-		target.undershirt = 2,
-		target.wear_mask = 1,
-		target.head = 1,
-		target.gloves = 1,
-	)
-
-	for(var/obj/item/item as anything in groin_priority)
-		var/weight = groin_priority[item]
-		if(!item || item.loc != target || !item.canStrip(hunter, target))
-			continue
-		// A spider never tears off the silk it wound on.
-		if(is_spider_silk_item(item))
-			continue
-
-		if(istype(item, /obj/item/clothing))
-			var/obj/item/clothing/clothing_item = item
-			if(clothing_item.armor_class > AC_LIGHT && zone2covered(BODY_ZONE_PRECISE_GROIN, clothing_item.body_parts_covered))
-				horny_add_strip_choice(weighted_blockers, hunter, target, clothing_item, weight)
+	if(include_groin)
+		var/list/groin_priority = list(
+			target.wear_pants = 12,
+			target.underwear = 10,
+			target.wear_armor = 6,
+			target.cloak = 4,
+			target.wear_shirt = 2,
+			target.undershirt = 2,
+		)
+		for(var/obj/item/clothing/clothing_item in groin_priority)
+			if(clothing_item.loc != target || !clothing_item.canStrip(hunter, target))
 				continue
-			if((clothing_item.flags_inv & HIDECROTCH) && !clothing_item.genital_access)
-				horny_add_strip_choice(weighted_blockers, hunter, target, clothing_item, weight)
+			// A spider never tears off the silk it wound on.
+			if(is_spider_silk_item(clothing_item))
 				continue
-
-		if(allow_regular_clothes)
-			horny_add_strip_choice(weighted_regular_clothes, hunter, target, item, weight)
+			var/covers_groin = clothing_item.armor_class > AC_LIGHT && zone2covered(BODY_ZONE_PRECISE_GROIN, clothing_item.body_parts_covered)
+			if(covers_groin || ((clothing_item.flags_inv & HIDECROTCH) && !clothing_item.genital_access))
+				horny_add_strip_choice(weighted_blockers, hunter, target, clothing_item, groin_priority[clothing_item])
 
 	if(include_mouth_cover)
 		var/obj/item/mouth_cover = target.is_mouth_covered()
@@ -335,12 +347,12 @@
 
 	if(length(weighted_blockers))
 		return pickweight(weighted_blockers)
-	if(allow_regular_clothes && length(weighted_regular_clothes))
-		return pickweight(weighted_regular_clothes)
 	return null
 
 /// Share of strips where a tearable cloth garment is torn open and left on instead.
 #define HORNY_STRIP_TEAR_CHANCE 30
+/// How far a stripped piece is thrown from the target.
+#define HORNY_STRIP_THROW_RANGE 1
 
 /// The zone a strip would tear on this garment, the hem first since strips go for the groin, or null.
 /proc/horny_strip_tear_zone(obj/item/item)
@@ -353,14 +365,27 @@
 		return BODY_ZONE_CHEST
 	return null
 
-/// TRUE when this strip tears the garment instead; armour has no tear zone, so it always comes off.
+/// TRUE when this strip tears the garment instead; tights always tear, armour has no tear zone and comes off.
 /proc/horny_rolls_strip_tear(obj/item/item, chance = HORNY_STRIP_TEAR_CHANCE)
-	return !isnull(horny_strip_tear_zone(item)) && prob(chance)
+	if(isnull(horny_strip_tear_zone(item)))
+		return FALSE
+	var/obj/item/clothing/garment = item
+	return garment.tears_instead_of_coming_off() || prob(chance)
+
+/// Hunter strip damage: a share of max integrity, never down to the broken point.
+/proc/horny_strip_damage(obj/item/item, damage_ratio)
+	if(QDELETED(item) || item.obj_broken || !item.uses_integrity || damage_ratio <= 0)
+		return FALSE
+	var/room = item.get_integrity() - item.integrity_failure * item.max_integrity - 1
+	var/amount = min(item.max_integrity * damage_ratio, room)
+	if(amount < DAMAGE_PRECISION)
+		return FALSE
+	return item.take_damage(amount, BRUTE, "", FALSE) > 0
 
 /// Tugs one piece off over strip_delay, with a chance to damage it and the stockings beneath.
 /// The piece when it came off or was torn open, TRUE when it only tried, FALSE when there was nothing to pull.
-/proc/horny_strip_target(mob/living/hunter, mob/living/carbon/human/target, strip_delay, damage_chance = 0, damage_ratio = 0, include_mouth_cover = TRUE, allow_regular_clothes = FALSE, tear_chance = HORNY_STRIP_TEAR_CHANCE)
-	var/obj/item/stripped_item = horny_pick_strip_target(hunter, target, include_mouth_cover, allow_regular_clothes)
+/proc/horny_strip_target(mob/living/hunter, mob/living/carbon/human/target, strip_delay, damage_chance = 0, damage_ratio = 0, include_mouth_cover = TRUE, include_groin = TRUE, tear_chance = HORNY_STRIP_TEAR_CHANCE)
+	var/obj/item/stripped_item = horny_pick_strip_target(hunter, target, include_mouth_cover, include_groin)
 	if(!stripped_item)
 		return FALSE
 
@@ -379,15 +404,15 @@
 		var/tear_zone = horny_strip_tear_zone(torn)
 		var/torn_name = torn.name
 		if(torn.tear_open_at(tear_zone))
-			var/where = tear_zone == BODY_ZONE_CHEST ? "open at the chest" : "at the hem"
-			target.felt_visible_message(span_danger("[hunter] tears [target]'s [torn_name] [where] and leaves it on!"), span_userdanger("[hunter] tears my [torn_name] [where]!"))
+			var/where = tear_zone == BODY_ZONE_CHEST ? "open at the chest" : torn.torn_hem_words()
+			target.felt_visible_message(span_danger("[hunter] tears [target]'s [torn_name] [where] and leaves [torn.p_them()] on!"), span_userdanger("[hunter] tears my [torn_name] [where]!"))
 			return torn
 	if(!target.dropItemToGround(stripped_item, force = FALSE, silent = FALSE))
 		return TRUE
 
-	if(!QDELETED(stripped_item) && damage_chance && prob(damage_chance) && !istype(stripped_item, /obj/item/storage) && !istype(stripped_item, /obj/item/clothing/ring))
-		stripped_item.take_damage(damage_amount = stripped_item.max_integrity * damage_ratio, sound_effect = FALSE)
-	// Dropping or damage can delete the piece; it still counts as stripped
+	if(damage_chance && prob(damage_chance) && !istype(stripped_item, /obj/item/storage) && !istype(stripped_item, /obj/item/clothing/ring))
+		horny_strip_damage(stripped_item, damage_ratio)
+	// Dropping can delete the piece; it still counts as stripped.
 	if(QDELETED(stripped_item))
 		return stripped_item
 
@@ -398,9 +423,9 @@
 	target.felt_visible_message(span_danger("[hunter] tears [target]'s [stripped_item.name] loose!"))
 	// orange() also returns areas and objects, which throw_at cannot land on.
 	var/turf/target_turf = get_turf(target)
-	var/turf/landing_spot = target_turf ? pick(RANGE_TURFS(2, target_turf)) : null
+	var/turf/landing_spot = target_turf ? pick(RANGE_TURFS(HORNY_STRIP_THROW_RANGE, target_turf)) : null
 	if(landing_spot)
-		stripped_item.throw_at(landing_spot, 2, 1, hunter, TRUE)
+		stripped_item.throw_at(landing_spot, HORNY_STRIP_THROW_RANGE, 1, hunter, TRUE)
 	// Rough hands snag the stockings the strip just bared.
 	var/obj/item/clothing/legwears/stockings = target.get_exposed_legwear()
 	if(stockings && damage_chance && prob(damage_chance))

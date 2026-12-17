@@ -147,6 +147,9 @@
 
 	parent.ai_controller.CancelActions() // Stop whatever you're doing and do this instead
 	parent.ai_controller.set_blackboard_key(BB_ACTIVE_PET_COMMAND, src)
+	// An order ends any beckoned follow, so an ordered follow lasts until called off.
+	parent.ai_controller.clear_blackboard_key(BB_BECKON_FOLLOW_UNTIL)
+	parent.ai_controller.clear_blackboard_key(BB_BECKON_PREVIOUS_COMMAND)
 	if(command_feedback)
 		parent.emote("me", EMOTE_VISIBLE, "[command_feedback]", TRUE, custom_me = TRUE)
 	if(!radial_command)

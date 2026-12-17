@@ -19,14 +19,25 @@
 #define MALE_SAIGA_HEALTH 200
 
 /// Hunger budget of an ordinary animal, and how much it loses every Mob Functions tick (2 seconds).
-/// Full to empty takes a bit over an hour of idling.
+/// Full to empty takes about 2 hours 13 minutes of idling.
 #define ANIMAL_FOOD_MAX 100
-#define ANIMAL_FOOD_DRAIN 0.05
+#define ANIMAL_FOOD_DRAIN 0.025
 /// Meals an animal can have waiting to come out the other end. Each one is a single dropping.
 #define ANIMAL_UNDIGESTED_MEALS_MAX 2
+/// Sent by the hunger meter when it takes a feed in, not when it refuses one: (atom/food, feed_amount)
+#define COMSIG_MOB_ATE_MEAL "ate_meal_hunger_mob"
+
+/// How long a tamed animal follows whoever beckoned it.
+#define BECKON_FOLLOW_TIME (20 SECONDS)
+/// Blackboard: world.time a beckoned follow ends.
+#define BB_BECKON_FOLLOW_UNTIL "BB_beckon_follow_until"
+/// Blackboard: the Stay command a beckon interrupted, given back when the follow ends.
+#define BB_BECKON_PREVIOUS_COMMAND "BB_beckon_previous_command"
 
 /// Hunger budget a mount carries. Far above the generic animal's so a ride can draw on it.
 #define MOUNT_FOOD_MAX 600
+/// Hunger a mount loses every Mob Functions tick, kept at the old animal rate.
+#define MOUNT_FOOD_DRAIN 0.05
 /// Hunger a mount spends per tile carrying a rider, at a walk and at a gallop.
 #define MOUNT_RIDE_COST 0.06
 #define MOUNT_GALLOP_RIDE_COST 0.15
