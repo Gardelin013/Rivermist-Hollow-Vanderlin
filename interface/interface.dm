@@ -375,9 +375,18 @@
 /client/verb/do_rp_prompt()
 	set name = "Lore Primer"
 	set category = "OOC.Links"
-	var/list/dat = list()
-	dat += GLOB.roleplay_readme
-	if(dat)
-		var/datum/browser/popup = new(usr, "Primer", "Rivermist Hollow", 650, 900)
-		popup.set_content(dat.Join())
-		popup.open()
+	// Only a live primer owns this clone. Closing removes it, minimizing keeps it.
+	if(winexists(src, "lore_primer"))
+		winset(src, "lore_primer", "is-minimized=false;focus=true")
+		src << output("", "lore_primer_browser:restorePrimer")
+		return
+
+	// A plain browse() popup can show about:blank before the page gets control.
+	// Give WebView2 a transparent window to paint into before the primer reveals it.
+	var/scale = window_scaling || 1
+	var/window_size = "[650 * scale]x[900 * scale]"
+	winclone(src, "popupwindow", "lore_primer")
+	winset(src, "lore_primer", "alpha=0;titlebar=false;can-close=false;size=[window_size];background-color=#090b11")
+	winset(src, "lore_primer_browser", "parent=lore_primer;type=browser;pos=0,0;size=[window_size];anchor1=0,0;anchor2=100,100;background-color=#090b11")
+	winshow(src, "lore_primer", TRUE)
+	src << browse('modular_rmh/code/modules/client/lore_primer.html', "window=lore_primer_browser;auto_format=0")

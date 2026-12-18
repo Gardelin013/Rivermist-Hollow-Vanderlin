@@ -17,6 +17,8 @@ import {
   type CharacterCreatorStrings,
   characterCreatorStrings,
 } from './CharacterCreator.i18n';
+import { patronIcons } from './CharacterCreator.patronIcons';
+import { raceIcons } from './CharacterCreator.raceIcons';
 import { LoadoutPanel } from './CharacterCreatorLoadout';
 import {
   type PhobiaCatalog,
@@ -29,6 +31,7 @@ import {
 } from './CharacterCreatorProsthetics';
 import {
   StatEditor,
+  StatIcon,
   StatParts,
   type StatPoints,
   type StatRow,
@@ -680,6 +683,7 @@ export const Ornament = (props: { children?: ReactNode }) => (
 
 type TileProps = {
   name: string;
+  image?: string;
   icon?: string;
   selected?: boolean;
   inspected?: boolean;
@@ -723,7 +727,9 @@ const Tile = (props: TileProps) => {
       ) : mark ? (
         <Icon className="cc-tile-mark" name={mark} />
       ) : null}
-      {icon ? (
+      {props.image ? (
+        <img src={props.image} alt="" width={40} height={40} draggable={false} />
+      ) : icon ? (
         <Icon className="cc-tile-icon" name={icon} />
       ) : (
         <div className="cc-tile-mono">{monogram(name)}</div>
@@ -2463,6 +2469,7 @@ export const CharacterCreator = () => {
             <Tile
               key={tile.id}
               name={tile.name}
+              image={raceIcons[tile.group || tile.id]}
               selected={tile.id === currentTile}
               inspected={tile.id === inspectedTile}
               locked={!tile.available}
@@ -2531,6 +2538,7 @@ export const CharacterCreator = () => {
             <Tile
               key={entry.id}
               name={entry.name}
+              image={raceIcons[entry.id]}
               selected={entry.id === data.species_id}
               inspected={entry.id === inspected?.id}
               locked={!asBool(entry.available)}
@@ -3105,6 +3113,7 @@ export const CharacterCreator = () => {
             <Tile
               key={patron.id}
               name={patron.name}
+              image={patronIcons[patron.id]}
               icon="sun"
               selected={asBool(patron.selected)}
               inspected={patron.id === inspected?.id}
@@ -5431,15 +5440,7 @@ export const CharacterCreator = () => {
                 subtitle={L.ability}
                 body={<StatParts stat={stat} labels={L} />}
               >
-                {stat.icon && stat.icon_state ? (
-                  <DmIcon
-                    icon={stat.icon}
-                    icon_state={stat.icon_state}
-                    width="18px"
-                    height="18px"
-                    fallback={<span />}
-                  />
-                ) : null}
+                <StatIcon stat={stat} size={18} />
                 <div className="cc-stat-label">{stat.label}</div>
                 <div className="cc-stat-value">{stat.total}</div>
               </Tip>

@@ -7,6 +7,7 @@ import { DmIcon } from 'tgui-core/components';
 
 import { Btn, Ornament, Tip } from './CharacterCreator';
 import type { CharacterCreatorStrings } from './CharacterCreator.i18n';
+import { statIcons } from './CharacterCreator.statIcons';
 
 export type StatRow = {
   key: string;
@@ -25,6 +26,23 @@ export type StatRow = {
   /** Points the next step up costs; null at the top value. */
   raise_cost: number | null;
 };
+
+export const StatIcon = ({ stat, size }: { stat: StatRow; size: number }) => {
+  const src = statIcons[stat.key];
+  if (src) {
+    return <img src={src} width={size} height={size} alt="" draggable={false} />;
+  }
+  return stat.icon && stat.icon_state ? (
+    <DmIcon
+      icon={stat.icon}
+      icon_state={stat.icon_state}
+      width={`${size}px`}
+      height={`${size}px`}
+      fallback={<span />}
+    />
+  ) : null;
+};
+
 export type StatPoints = {
   budget: number;
   spent: number;
@@ -235,15 +253,7 @@ export const StatEditor = (props: {
                   subtitle={L.ability}
                   body={<StatParts stat={stat} labels={L} />}
                 >
-                  {stat.icon && stat.icon_state ? (
-                    <DmIcon
-                      icon={stat.icon}
-                      icon_state={stat.icon_state}
-                      width="18px"
-                      height="18px"
-                      fallback={<span />}
-                    />
-                  ) : null}
+                  <StatIcon stat={stat} size={32} />
                   {stat.name}
                 </Tip>
                 {stat.key === CHARISMA ? (

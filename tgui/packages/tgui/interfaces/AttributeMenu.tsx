@@ -12,6 +12,19 @@ import { storage } from 'common/storage';
 import { useBackend, useLocalState } from '../backend';
 import { Box, Button, Input, Section, Stack, Tooltip } from 'tgui-core/components';
 import { Window } from '../layouts';
+import { statIcons } from './CharacterCreator.statIcons';
+
+// Ledger icon states are shared by some stats, including CON and LCK.
+const ledgerIcons: Partial<Record<string, string>> = {
+  ST: statIcons.strength,
+  DEX: statIcons.speed,
+  CON: statIcons.constitution,
+  INT: statIcons.intelligence,
+  WIS: statIcons.perception,
+  CHA: statIcons.charisma,
+  ED: statIcons.endurance,
+  LCK: statIcons.fortune,
+};
 
 const SEAL_SPRITESHEET_CLASS = 'attribute_seals104x104';
 const SEAL_STATES = new Set([
@@ -470,6 +483,7 @@ const AttributeSealNode = memo((props: {
     selected ? ' is-selected' : ''
   }`;
 
+  const artwork = ledgerIcons[stat.shorthand || ''];
   const sealState = stat.icon;
   const hasMedallion = !!sealState && SEAL_STATES.has(sealState);
 
@@ -487,7 +501,11 @@ const AttributeSealNode = memo((props: {
         onClick={() => act('inspect_closely', { attribute_name: stat.name })}
         type="button"
       >
-        {hasMedallion ? (
+        {artwork ? (
+          <Box as="span" className="AttributeMenu__sealNodeMedallion AttributeMenu__statSeal">
+            <img src={artwork} alt="" width={46} height={46} draggable={false} />
+          </Box>
+        ) : hasMedallion ? (
           <Box as="span" className="AttributeMenu__sealNodeMedallion">
             <Box as="span" className={`${SEAL_SPRITESHEET_CLASS} ${sealState}`} />
           </Box>
@@ -782,6 +800,7 @@ const InspectionPanel = memo((props: {
       </Section>
     );
   }
+  const artwork = attribute.kind === 'stat' && ledgerIcons[attribute.shorthand || ''];
   const total = totalFromModifiers(attribute.base, attribute.modifiers);
   return (
     <Section
@@ -814,7 +833,11 @@ const InspectionPanel = memo((props: {
         <Stack className="AttributeMenu__inspectionIntro">
           <Stack.Item>
             <Box as="span" className="AttributeMenu__largeIcon">
-              <IconSprite icon={attribute.icon} size="big" />
+              {artwork ? (
+                <img src={artwork} alt="" width={72} height={72} draggable={false} />
+              ) : (
+                <IconSprite icon={attribute.icon} size="big" />
+              )}
             </Box>
           </Stack.Item>
           <Stack.Item grow>
