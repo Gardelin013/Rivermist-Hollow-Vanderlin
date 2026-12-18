@@ -65,3 +65,19 @@
 	uses_lord_coloring = LORD_PRIMARY
 	color = null // Why do skirts have colors by default im going to hurt someone
 	alternate_worn_layer = SHIRT_LAYER
+
+/obj/item/clothing/pants/skirt/winter
+	name = "winter skirt"
+	desc = "A long, fur-lined, skirt."
+	icon_state = "winter_skirt"
+	item_state = "winter_skirt"
+	detail_tag = "_detail"
+	detail_color = "#FFFFFF"
+	mob_overlay_icon = 'icons/roguetown/clothing/onmob/pants.dmi'
+	sleeved = 'icons/roguetown/clothing/onmob/helpers/sleeves_pants.dmi'
+	alternate_worn_layer = SHIRT_LAYER
+	salvage_result = /obj/item/natural/fur
+	salvage_result = /obj/item/natural/cloth
+	salvage_result = /obj/item/natural/fibers
+	salvage_amount = 1
+	min_cold_protection_temperature = -40

@@ -233,3 +233,17 @@
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/evilarmor.dmi'
 	sleeved = 'icons/roguetown/clothing/special/onmob/evilarmor.dmi'
 	sellprice = 0 // See above comment
+
+/obj/item/clothing/shoes/boots/winter
+	name = "winter boots"
+	desc = "A warm, fur covered pair of boots to keep out the cold and keep all your toes."
+	gender = PLURAL
+	dyeable = TRUE
+	icon_state = "winter_boots"
+	item_state = "winter_boots"
+	detail_tag = "_detail"
+	detail_color = "#FFFFFF"
+	salvage_result = /obj/item/natural/fur
+	salvage_amount = 1
+	wetable = TRUE
+	min_cold_protection_temperature = -40
