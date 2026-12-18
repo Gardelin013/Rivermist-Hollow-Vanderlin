@@ -495,6 +495,8 @@ GLOBAL_LIST_INIT(shove_disarming_types, typecacheof(list(
 #define CRIT_MOD_CHANCE "crit_mod"
 /// Specifically knockout modifier for head crits
 #define CRIT_MOD_KNOCKOUT_CHANCE "knockout_mod"
+/// The attacker already won the sneak attack roll for this hit; skips a second roll
+#define CRIT_MOD_SNEAK_ATTACK "sneak_attack"
 
 // Swingdelay behavior types (TA port). Applied while an intent's swingdelay winds up.
 #define SWINGDELAY_NORMAL 1     // No penalties, we just swing.

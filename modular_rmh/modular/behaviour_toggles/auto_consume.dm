@@ -1,13 +1,21 @@
 /// Pause before the next gulp or bite of held food and drink.
 #define AUTO_CONSUME_GAP CLICK_CD_MELEE
 
-/// Still thirsty: below the hydration where the thirst debuff clears.
+/// Still thirsty: below the hydration where the thirst debuff clears, counting drink not yet digested.
 /proc/auto_consume_thirsty(mob/living/consumer)
-	return !HAS_TRAIT(consumer, TRAIT_NOHUNGER) && consumer.hydration < HYDRATION_LEVEL_SMALLTHIRST
+	if(HAS_TRAIT(consumer, TRAIT_NOHUNGER))
+		return FALSE
+	var/mob/living/carbon/carbon_consumer = consumer
+	var/hydration = istype(carbon_consumer) ? carbon_consumer.get_projected_hydration() : consumer.hydration
+	return hydration < HYDRATION_LEVEL_SMALLTHIRST
 
-/// Still hungry: below the nutrition where the hunger debuff clears.
+/// Still hungry: below the nutrition where the hunger debuff clears, counting food not yet digested.
 /proc/auto_consume_hungry(mob/living/consumer)
-	return !HAS_TRAIT(consumer, TRAIT_NOHUNGER) && consumer.nutrition < NUTRITION_LEVEL_FED
+	if(HAS_TRAIT(consumer, TRAIT_NOHUNGER))
+		return FALSE
+	var/mob/living/carbon/carbon_consumer = consumer
+	var/nutrition = istype(carbon_consumer) ? carbon_consumer.get_projected_nutrition() : consumer.nutrition
+	return nutrition < NUTRITION_LEVEL_FED
 
 /// Whether another gulp or bite follows. quenches/feeds: which need the source meets; source_left: not empty.
 /proc/auto_consume_should_continue(mob/living/consumer, pref_enabled, quenches, feeds, source_left)

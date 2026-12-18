@@ -155,6 +155,7 @@
 	else
 		update_corners(TRUE)
 		update_appearance(UPDATE_OVERLAYS)
+	snowed_turf?.update_snow_bulges(TRUE)
 	//RMH EDITED END
 
 /obj/structure/snow/Destroy(force)
@@ -176,6 +177,7 @@
 			continue
 		bordered_snow.update_corners(ignored = src)
 		bordered_snow.update_appearance(UPDATE_OVERLAYS)
+	old_turf?.update_snow_bulges() //RMH EDITED
 
 
 /obj/structure/snow/process()
@@ -291,6 +293,7 @@
 	//RMH EDITED START
 	if(gained)
 		cover_tracks()
+		snowed_turf?.update_snow_bulges(TRUE)
 	update_slowdown()
 	//RMH EDITED END
 

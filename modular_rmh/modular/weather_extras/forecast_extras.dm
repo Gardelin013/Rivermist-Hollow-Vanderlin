@@ -20,8 +20,10 @@
 /datum/particle_weather/proc/get_barometer_reading()
 	return barometer_reading || LOWER_TEXT(name)
 
-/// Whether weather_type may be forecast now. Blood rain falls only under Gruumsh or Lolth.
+/// Whether weather_type may be forecast now. No rain falls in winter; blood rain falls only under Gruumsh or Lolth.
 /proc/weather_forecast_allowed(weather_type)
+	if(ispath(weather_type, /datum/particle_weather/rain) && get_current_season() == SEASON_WINTER)
+		return FALSE
 	if(ispath(weather_type, /datum/particle_weather/rain/blood_rain))
 		var/datum/storyteller/teller = SSgamemode.current_storyteller
 		return istype(teller, /datum/storyteller/graggar) || istype(teller, /datum/storyteller/zizo)

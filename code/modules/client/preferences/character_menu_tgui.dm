@@ -270,12 +270,14 @@ GLOBAL_VAR_INIT(character_setup_debug, FALSE)
 		"value" = species.creator_stat_points,
 	))
 
+/// Age stat modifiers are disabled, so no age gives a stat sheet.
 /datum/preferences/proc/character_setup_age_sheet_type(age_name)
-	switch(age_name)
-		if(AGE_MIDDLEAGED)
-			return /datum/attribute_holder/sheet/age/middleaged
-		if(AGE_OLD)
-			return /datum/attribute_holder/sheet/age/old
+	return null
+	// switch(age_name)
+	// 	if(AGE_MIDDLEAGED)
+	// 		return /datum/attribute_holder/sheet/age/middleaged
+	// 	if(AGE_OLD)
+	// 		return /datum/attribute_holder/sheet/age/old
 
 /datum/preferences/proc/character_setup_stat_modifier_summary(list/modifiers)
 	if(!length(modifiers))

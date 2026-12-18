@@ -173,6 +173,17 @@
 	damage_act(SNOWBALL_SCOOP_DAMAGE)
 	return TRUE
 
+// Falling snow covers blood and other mess the way rain washes it away.
+/obj/effect/decal/cleanable/weather_act_on(weather_trait, severity)
+	if(weather_trait == PARTICLEWEATHER_SNOW)
+		weather_trait = PARTICLEWEATHER_RAIN
+	return ..(weather_trait, severity)
+
+/obj/effect/decal/remains/weather_act_on(weather_trait, severity)
+	if(weather_trait == PARTICLEWEATHER_SNOW)
+		weather_trait = PARTICLEWEATHER_RAIN
+	return ..(weather_trait, severity)
+
 #undef SNOWBALL_SCOOP_DAMAGE
 #undef SNOW_MELT_DAMAGE_CLEAR
 #undef SNOW_MELT_DAMAGE_WEATHER

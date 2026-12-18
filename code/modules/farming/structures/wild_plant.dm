@@ -29,7 +29,6 @@
 	pixel_y = base_pixel_y + rand(-12, 12)
 
 	icon_state = "[plant_type.icon_state]2"
-	update_icon()
 
 /obj/structure/wild_plant/Destroy()
 	if(istype(plant_type))
@@ -262,17 +261,4 @@
 	icon_state = "chanterelle2"
 	plant_type = /datum/plant_def/mushroom/chanterelle */
 
-/obj/structure/wild_plant/update_icon()
-	. = ..()
-	var/turf/open/floor/floor_turf = loc
-	if(istype(floor_turf) && (floor_turf.rmh_snowy || istype(floor_turf, /turf/open/floor/snow)))
-		icon = 'modular_rmh/icons/turf/snow_bulge.dmi'
-		icon_state = "snow_bulge"
-		name = "snow mound"
-		desc = "A small mound of snow with something growing underneath."
-	else if(istype(plant_type))
-		icon = initial(icon)
-		icon_state = "[plant_type.icon_state]2"
-		name = "wild [plant_type.name]"
-		desc = "A wild [plant_type.name]"
 

@@ -6,14 +6,16 @@
 #define OVERFILL_DEBUFF_TIME (5 MINUTES)
 /// How long vomiting from overeating or overdrinking stuns.
 #define OVERFILL_VOMIT_STUN (2 SECONDS)
-/// Vomit chance per running step while past full.
-#define OVERFILL_RUN_VOMIT_CHANCE 1
+/// Extra fatigue per running step just past full and at the block level; a normal running step costs 2.
+#define OVERFILL_RUN_STAMINA_MIN 1
+#define OVERFILL_RUN_STAMINA_MAX 2
 /// Vomit chance of a blunt belly hit just past full and at the block level.
 #define OVERFILL_HIT_VOMIT_MIN 30
 #define OVERFILL_HIT_VOMIT_MAX 60
-/// Swallow flags: this swallow already gave Stuffed or Waterlogged.
+/// Swallow flags: this swallow already gave Stuffed or Waterlogged, or the drunk-your-fill warning.
 #define OVERFILL_FOOD (1<<0)
 #define OVERFILL_DRINK (1<<1)
+#define OVERFILL_DRINK_WARNED (1<<2)
 
 // Nutrition and hydration one unit of a reagent gives once digested.
 
@@ -169,6 +171,9 @@
 	if(drink_added > 0 && drink_before_swallow >= HYDRATION_LEVEL_WATER_LOGGED && !(swallow_effects & OVERFILL_DRINK))
 		swallow_effects |= OVERFILL_DRINK
 		eater.force_down_drink()
+	else if(drink_added > 0 && drink_now >= HYDRATION_LEVEL_WATER_LOGGED && !(swallow_effects & (OVERFILL_DRINK|OVERFILL_DRINK_WARNED)))
+		swallow_effects |= OVERFILL_DRINK_WARNED
+		to_chat(eater, span_notice("I have drunk my fill. Any more will slosh in my belly and slow me down."))
 	eater.update_overfull_state()
 
 /// Food eaten while already full.
@@ -196,7 +201,7 @@
 	Stun(OVERFILL_VOMIT_STUN)
 	update_overfull_state()
 
-/// Past full: running and belly hits can make you vomit, except for species that enjoy a full belly.
+/// Past full: running tires faster and belly hits can make you vomit, except for species that enjoy a full belly.
 /mob/living/carbon/proc/update_overfull_state(overfill = get_overfill())
 	if(overfill > 0 && stat != DEAD && !HAS_TRAIT(src, TRAIT_NOHUNGER) && !dna?.species?.enjoys_overeating)
 		apply_status_effect(/datum/status_effect/overfull)
@@ -225,7 +230,7 @@
 	if(get_projected_hydration() >= HYDRATION_LEVEL_WATER_LOGGED)
 		. += span_notice("I have drunk my fill. More drink will slow me down.")
 
-/// Hidden state while past full: running steps and blunt belly hits roll to vomit.
+/// Hidden state while past full: running steps cost extra fatigue, blunt belly hits roll to vomit.
 /datum/status_effect/overfull
 	id = "overfull"
 	alert_type = null
@@ -249,10 +254,13 @@
 
 /datum/status_effect/overfull/proc/on_moved(datum/source, atom/old_loc, movement_dir, forced)
 	SIGNAL_HANDLER
-	if(forced || owner.m_intent != MOVE_INTENT_RUN || !isturf(owner.loc) || !isturf(old_loc))
+	if(forced || owner.m_intent != MOVE_INTENT_RUN || owner.buckled || !isturf(owner.loc) || !isturf(old_loc))
 		return
-	if(prob(OVERFILL_RUN_VOMIT_CHANCE))
-		INVOKE_ASYNC(owner, TYPE_PROC_REF(/mob/living/carbon, overfill_vomit))
+	var/mob/living/carbon/belly = owner
+	var/overfill = belly.get_overfill()
+	if(overfill <= 0)
+		return
+	belly.adjust_stamina(OVERFILL_RUN_STAMINA_MIN + (OVERFILL_RUN_STAMINA_MAX - OVERFILL_RUN_STAMINA_MIN) * min(overfill, 1))
 
 /// Punches and blunt weapons: the attacker's intent tells the blow's kind.
 /datum/status_effect/overfull/proc/on_damaged(datum/source, damage, damagetype, def_zone)
@@ -301,7 +309,7 @@
 
 /atom/movable/screen/alert/status_effect/debuff/overstuffed
 	name = "Stuffed"
-	desc = "I ate past full. My belly is heavy and I move slower. Running or a blow to the belly may make me vomit."
+	desc = "I ate past full. My belly is heavy and I move slower. Running tires me faster, and a blow to the belly may make me vomit."
 
 /datum/status_effect/debuff/waterlogged
 	id = "waterlogged"
@@ -312,14 +320,16 @@
 
 /atom/movable/screen/alert/status_effect/debuff/waterlogged
 	name = "Waterlogged"
-	desc = "I drank past full. My belly sloshes and I move slower. Running or a blow to the belly may make me vomit."
+	desc = "I drank past full. My belly sloshes and I move slower. Running tires me faster, and a blow to the belly may make me vomit."
 
 #undef OVERFILL_FOOD_BLOCK
 #undef OVERFILL_FORCED_LIMIT
 #undef OVERFILL_DEBUFF_TIME
 #undef OVERFILL_VOMIT_STUN
-#undef OVERFILL_RUN_VOMIT_CHANCE
+#undef OVERFILL_RUN_STAMINA_MIN
+#undef OVERFILL_RUN_STAMINA_MAX
 #undef OVERFILL_HIT_VOMIT_MIN
 #undef OVERFILL_HIT_VOMIT_MAX
 #undef OVERFILL_FOOD
 #undef OVERFILL_DRINK
+#undef OVERFILL_DRINK_WARNED
