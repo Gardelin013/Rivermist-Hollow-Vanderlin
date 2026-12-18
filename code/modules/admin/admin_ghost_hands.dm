@@ -4,6 +4,9 @@
  *
  * Ctrl + click an object        : take it into the active hand (the other hand if that one is full)
  * Ctrl + click with a held one  : give it to a mob, or put it on the clicked tile
+ * Click a structure or machine : use the active hand or the item in it
+ * Alt + click a loose object   : start or stop pulling it
+ * Alt + click a player         : inspect the contents of their back slots
  * Click a hand slot / Q / E / X : switch hands; click the active hand again to drop its object here
  * Bag button on the HUD         : the inventory window: two hands plus a bag of BM_GHOST_BAG_SIZE slots
  *
@@ -65,14 +68,15 @@ GLOBAL_LIST_EMPTY(admin_ghost_inventories)
 	refresh()
 	return TRUE
 
-/// Puts a carried object back in the world on destination. Returns the object.
-/datum/admin_ghost_inventory/proc/release(obj/thing, turf/destination)
+/// UI actions refresh once after the whole operation, including a full bag drop.
+/datum/admin_ghost_inventory/proc/release(obj/thing, turf/destination, update_ui = TRUE)
 	if(!carries(thing))
 		return null
 	forget(thing)
 	unshow(thing)
 	thing.forceMove(destination)
-	refresh()
+	if(update_ui)
+		refresh()
 	return thing
 
 /datum/admin_ghost_inventory/proc/forget(obj/thing)
@@ -125,6 +129,7 @@ GLOBAL_LIST_EMPTY(admin_ghost_inventories)
 /mob/dead/observer/proc/drop_admin_hands()
 	if(!admin_inventory)
 		return
+	stop_pulling()
 	for(var/obj/thing in admin_inventory.hands)
 		admin_inventory.unshow(thing)
 	SStgui.close_uis(admin_inventory)
@@ -192,7 +197,7 @@ GLOBAL_LIST_EMPTY(admin_ghost_inventories)
 
 /// Ctrl + click handling. Returns TRUE when the hands used the click.
 /mob/dead/observer/proc/admin_hands_ctrl_click(atom/target)
-	if(!admin_inventory || !client?.holder) // deadminned while ghosted: the hands stop working
+	if(!has_admin_hands())
 		return FALSE
 	var/obj/held = get_active_held_item()
 	if(!held)
@@ -302,7 +307,10 @@ GLOBAL_LIST_EMPTY(admin_ghost_inventories)
 
 /proc/admin_ghost_has_hands(mob/user)
 	var/mob/dead/observer/ghost = user
-	return istype(ghost) && !!ghost.admin_inventory
+	return istype(ghost) && ghost.has_admin_hands()
+
+/mob/dead/observer/proc/has_admin_hands()
+	return client?.holder && admin_inventory?.ghost == src
 
 /// Toggle ------------------------------------------------------------------------------------
 
@@ -338,7 +346,7 @@ GLOBAL_LIST_EMPTY(admin_ghost_inventories)
 		else
 			ghost.drop_admin_hands()
 	if(enable)
-		to_chat(src, span_notice("Admin ghost hands are ON. Ctrl + click an object to take it, Ctrl + click with it to give it or put it down. Click with an item uses it at once; Alt + click the active hand uses it in hand. Q / E or the hand slots switch hands; the bag button opens your inventory."))
+		to_chat(src, span_notice("Admin ghost hands are ON. Click to use your active hand on a structure. With a key, right-click to lock and left-click to unlock. Ctrl-click to take, give or drop an object. Alt-click a loose object to pull or release it, a player to inspect their backpacks, or your active item to use it in hand. Q / E select a hand. The bag button opens your inventory."))
 	else
 		to_chat(src, span_notice("Admin ghost hands are OFF. What you carry stays in your admin inventory until you turn them on again."))
 	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle Admin Ghost Hands", "[enable ? "Enabled" : "Disabled"]"))
@@ -349,7 +357,7 @@ GLOBAL_LIST_EMPTY(admin_ghost_inventories)
 	return GLOB.always_state
 
 /datum/admin_ghost_inventory/ui_status(mob/user, datum/ui_state/state)
-	if(user != ghost || !user.client?.holder || user.ckey != owner_ckey)
+	if(user != ghost || !ghost?.has_admin_hands() || ghost.admin_inventory != src || user.ckey != owner_ckey)
 		return UI_CLOSE
 	return UI_INTERACTIVE
 
@@ -388,8 +396,8 @@ GLOBAL_LIST_EMPTY(admin_ghost_inventories)
 
 /datum/admin_ghost_inventory/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
-	if(. || !ghost || usr != ghost)
-		return
+	if(. || ui_status(usr, state) != UI_INTERACTIVE)
+		return FALSE
 	var/obj/thing = locate(params["ref"])
 	if(thing && !carries(thing))
 		thing = null
@@ -397,17 +405,20 @@ GLOBAL_LIST_EMPTY(admin_ghost_inventories)
 	switch(action)
 		if("swap")
 			ghost.swap_hand(text2num("[params["hand"]]"))
-			return TRUE
+			return FALSE // swap_hand already updates both the HUD and the window.
 		if("to_bag")
-			if(!thing || !hands.Find(thing))
+			if(!thing)
+				return FALSE
+			var/index = hands.Find(thing)
+			if(!index)
 				return FALSE
 			if(length(bag) >= BM_GHOST_BAG_SIZE)
 				to_chat(ghost, span_warning("The bag is full."))
 				return TRUE
-			forget(thing)
+			// Transfers stay in nullspace and keep the original deletion watch.
+			hands[index] = null
 			unshow(thing)
-			carry(thing, null)
-			return TRUE
+			bag += thing
 		if("to_hand")
 			if(!thing || !(thing in bag))
 				return FALSE
@@ -415,15 +426,13 @@ GLOBAL_LIST_EMPTY(admin_ghost_inventories)
 			if(!index || hands[index])
 				to_chat(ghost, span_warning("Both hands are full."))
 				return TRUE
-			forget(thing)
-			carry(thing, index)
-			return TRUE
+			bag -= thing
+			hands[index] = thing
 		if("drop")
 			if(!thing || !here)
 				return FALSE
-			release(thing, here)
+			release(thing, here, update_ui = FALSE)
 			log_admin("[key_name(ghost)] put [thing] ([thing.type]) at [AREACOORD(here)] from the admin inventory.")
-			return TRUE
 		if("delete")
 			if(!thing)
 				return FALSE
@@ -434,18 +443,19 @@ GLOBAL_LIST_EMPTY(admin_ghost_inventories)
 			for(var/atom/movable/content as anything in thing.contents)
 				qdel(content)
 			qdel(thing)
-			refresh()
-			return TRUE
 		if("drop_all")
 			if(!here)
 				return FALSE
 			var/dropped = 0
-			for(var/obj/carried in bag.Copy())
-				release(carried, here)
-				dropped++
+			for(var/obj/carried in bag)
+				if(release(carried, here, update_ui = FALSE))
+					dropped++
 			log_admin("[key_name(ghost)] put [dropped] objects from the admin inventory at [AREACOORD(here)].")
 			return TRUE
-	return FALSE
+		else
+			return FALSE
+	ghost?.update_inv_hands()
+	return TRUE // TGUI sends the inventory once after ui_act.
 
 #undef BM_GHOST_BAG_SIZE
 
@@ -461,26 +471,107 @@ GLOBAL_LIST_EMPTY(admin_ghost_inventories)
 
 /// TRUE when user is an admin ghost whose timed actions are instant.
 /proc/is_instant_admin_ghost(mob/user)
-	var/mob/dead/observer/ghost = user
-	return istype(ghost) && ghost.admin_inventory && ghost.client?.holder
+	return admin_ghost_has_hands(user)
 
-/mob/dead/observer/proc/admin_use_item(obj/item/held, atom/target, list/modifiers)
-	if(!client?.holder)
+/// After modifier shortcuts and cooldowns. FALSE leaves the click to normal ghost interaction.
+/mob/dead/observer/proc/admin_hands_click(atom/target, list/modifiers)
+	if(!has_admin_hands())
 		return FALSE
-	if(ismob(target))
-		to_chat(src, span_warning("Admin ghosts cannot hit mobs. Ctrl + click gives [held] to [target]."))
+	var/alt = LAZYACCESS(modifiers, ALT_CLICKED)
+	var/left = LAZYACCESS(modifiers, LEFT_CLICK)
+	if(alt && left)
+		if(ishuman(target))
+			admin_inspect_backpacks(target)
+			return TRUE
+		if(isobj(target) && isturf(target.loc) && admin_hands_pull(target))
+			return TRUE
+
+	var/obj/held = get_active_held_item()
+	if(held && target == held)
+		if(alt && isitem(held))
+			run_admin_hand_action(held, CALLBACK(held, TYPE_PROC_REF(/obj/item, attack_self), src, modifiers), "used [held] ([held.type]) in hand")
+		else
+			admin_hands_drop_active()
 		return TRUE
-	run_admin_item_action(held, CALLBACK(held, TYPE_PROC_REF(/obj/item, melee_attack_chain), src, target, modifiers), "used [held] ([held.type]) on [target] ([target.type]) at [AREACOORD(target)]")
+	if(!left && !LAZYACCESS(modifiers, RIGHT_CLICK))
+		return FALSE
+	if(isitem(held) && !istype(target, /atom/movable/screen))
+		if(ismob(target))
+			to_chat(src, span_warning("Admin ghosts cannot hit mobs. Ctrl + click gives [held] to [target]."))
+		else
+			run_admin_hand_action(held, CALLBACK(held, TYPE_PROC_REF(/obj/item, melee_attack_chain), src, target, modifiers), "used [held] ([held.type]) on [target] ([target.type]) at [AREACOORD(target)]")
+		return TRUE
+	if(!held && (isstructure(target) || ismachinery(target)) && isturf(target.loc))
+		run_admin_hand_action(null, CALLBACK(src, PROC_REF(use_empty_admin_hand), target, modifiers), "used an empty hand on [target] at [AREACOORD(target)]")
+		return TRUE
+	return FALSE
+
+/mob/dead/observer/proc/use_empty_admin_hand(atom/target, list/modifiers)
+	if(LAZYACCESS(modifiers, RIGHT_CLICK) && target.attack_hand_secondary(src, modifiers) != SECONDARY_ATTACK_CALL_NORMAL)
+		return
+	target.attack_hand(src, modifiers)
+
+/mob/dead/observer/proc/admin_hands_pull(obj/target)
+	if(!has_admin_hands())
+		return FALSE
+	if(target == pulling)
+		stop_pulling()
+		return TRUE
+	if(target.anchored || !admin_ghost_can_take(target))
+		return FALSE
+	if(!Adjacent(target))
+		to_chat(src, span_warning("Move next to [target] to pull it."))
+		return TRUE
+	if(pulling)
+		stop_pulling()
+	if(start_pulling(target, GRAB_PASSIVE))
+		to_chat(src, span_notice("You start pulling [target]. Alt-click it again to let go."))
+		log_admin("[key_name(src)] began pulling [target] at [AREACOORD(target)] as an admin ghost.")
 	return TRUE
 
-/mob/dead/observer/proc/admin_use_item_in_hand(obj/item/held, list/modifiers)
-	if(!client?.holder)
-		return FALSE
-	run_admin_item_action(held, CALLBACK(held, TYPE_PROC_REF(/obj/item, attack_self), src, modifiers), "used [held] ([held.type]) in hand")
-	return TRUE
+// Observers move through abstract_move(), outside the normal walking and pulling chain.
+/mob/dead/observer/Moved(atom/old_loc, direction, forced)
+	. = ..()
+	if(!admin_inventory || !pulling || old_loc == loc)
+		return
+	if(!has_admin_hands() || !isturf(old_loc) || !isturf(loc) || old_loc.z != z || get_dist(old_loc, loc) > 1 || pulling.anchored)
+		stop_pulling()
+		return
+	if(isturf(pulling.loc) && pulling.z == z && get_dist(pulling, old_loc) <= 1 && get_dist(src, pulling) > 1)
+		pulling.follow_puller(src, old_loc)
+	check_pulling()
+
+/// A read-only snapshot of both worn storage slots. Showing the real storage HUD would expose draggable items.
+/mob/dead/observer/proc/admin_inspect_backpacks(mob/living/carbon/human/wearer)
+	if(!has_admin_hands() || QDELETED(wearer))
+		return
+	var/list/lines = worn_backpack_contents(wearer)
+	if(!length(lines))
+		to_chat(src, span_notice("[wearer] has no backpack equipped."))
+		return
+	var/datum/browser/popup = new(src, "admin_ghost_backpacks", "Backpacks — [html_encode(wearer.name)]", 360, 400)
+	popup.set_content(jointext(lines, "<br>"))
+	popup.open()
+	log_admin("[key_name(src)] inspected [key_name(wearer)]'s worn backpacks as an admin ghost.")
+
+/mob/dead/observer/proc/worn_backpack_contents(mob/living/carbon/human/wearer)
+	var/list/lines = list()
+	for(var/slot in list(ITEM_SLOT_BACK_L, ITEM_SLOT_BACK_R))
+		var/obj/item/bag = wearer.get_item_by_slot(slot)
+		var/list/items = list()
+		if(!bag || !SEND_SIGNAL(bag, COMSIG_TRY_STORAGE_RETURN_INVENTORY, items, FALSE))
+			continue
+		lines += "<b>[slot == ITEM_SLOT_BACK_L ? "Left" : "Right"] — [html_encode(bag.name)]</b>"
+		if(!length(items))
+			lines += "Empty"
+		for(var/obj/item/item in items)
+			lines += html_encode(item.name)
+	return lines
 
 /// Runs one item action with a "use" intent, then tidies up whatever the action did to the hands.
-/mob/dead/observer/proc/run_admin_item_action(obj/item/held, datum/callback/action, log_text)
+/mob/dead/observer/proc/run_admin_hand_action(obj/item/held, datum/callback/action, log_text)
+	if(!has_admin_hands() || get_active_held_item() != held)
+		return
 	var/list/before = held_items.Copy()
 	var/datum/intent/previous_intent = used_intent
 	used_intent = new /datum/intent/use(src, held)
@@ -489,11 +580,11 @@ GLOBAL_LIST_EMPTY(admin_ghost_inventories)
 		action.Invoke()
 	catch(var/exception/error)
 		failed = TRUE
-		log_runtime("Admin ghost item use: [error] at [error.file]:[error.line]")
+		log_runtime("Admin ghost hand use: [error] at [error.file]:[error.line]")
 	used_intent = previous_intent
 	log_admin("[key_name(src)] [log_text] as an admin ghost.")
 	if(failed)
-		to_chat(src, span_warning("[held] could not finish that: this action expects a living user. Details are in the runtime log."))
+		to_chat(src, span_warning("Your ghost hand could not finish that action. Details are in the runtime log."))
 	// The action may have moved a held item into the world (a key into a lock, a log into a fire).
 	for(var/obj/thing in before)
 		if(QDELETED(thing) || !admin_inventory)

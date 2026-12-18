@@ -418,8 +418,7 @@ export type MenuVerb = VerbEntry & {
   folder: string;
   icon: string;
   dangerous: boolean;
-  /** Lower-cased text the search runs against. */
-  haystack: string;
+  searchName: string;
 };
 
 const FOLDER_ICONS: Record<string, string> = {
@@ -494,7 +493,6 @@ export function buildCatalog(verbs: VerbEntry[]): MenuVerb[] {
   const catalog = verbs.map((verb): MenuVerb => {
     const proc = procName(verb.path);
     const [categoryId, folder] = place(verb, proc);
-    const category = CATEGORIES.find((entry) => entry.id === categoryId);
     return {
       ...verb,
       proc,
@@ -502,16 +500,7 @@ export function buildCatalog(verbs: VerbEntry[]): MenuVerb[] {
       folder,
       icon: pickIcon(proc, verb.name, folder),
       dangerous: DANGEROUS.has(proc),
-      haystack: [
-        verb.name,
-        verb.desc || '',
-        folder,
-        category?.name || '',
-        verb.category,
-        proc,
-      ]
-        .join(' ')
-        .toLowerCase(),
+      searchName: verb.name.toLowerCase(),
     };
   });
   catalog.sort((a, b) => a.name.localeCompare(b.name));

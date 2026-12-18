@@ -38,5 +38,11 @@
 	var/turf/T = loc
 	if(!istype(T)) //you know this will happen somehow
 		CRASH("Turf decal initialized in an object/nullspace")
-	T.AddComponent(/datum/component/decal, icon, icon_state, dir, CLEAN_ALL, color, null, null, alpha)
+	T.add_map_decal(type, icon, icon_state, dir, color, alpha)
 	return INITIALIZE_HINT_QDEL
+
+/turf/proc/add_map_decal(decal_type, decal_icon, state, direction, tint, opacity)
+	var/datum/component/decal/decal = AddComponent(/datum/component/decal, decal_icon, state, direction, CLEAN_ALL, tint, null, null, opacity)
+	if(decal)
+		decal.map_decal_type = decal_type
+	return decal

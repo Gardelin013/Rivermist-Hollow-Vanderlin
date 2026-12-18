@@ -4,6 +4,13 @@
 	set instant = TRUE
 	set hidden = TRUE
 
+	if(length(scene_keys) && (_key in scene_keys))
+		if(_key in scene_keys_down)
+			return
+		if(fire_scene_key(_key))
+			LAZYADD(scene_keys_down, _key)
+			return
+
 	if(mob.focus && istype(mob.focus, /obj/abstract/visual_ui_element/console_input))
 		var/obj/abstract/visual_ui_element/console_input/console_input = mob.focus
 		if(console_input.handle_keydown(_key))
@@ -100,6 +107,10 @@
 /client/verb/keyUp(_key as text, mousepos_x as num, mousepos_y as num, sizex as num, sizey as num)
 	set instant = TRUE
 	set hidden = TRUE
+
+	if(_key in scene_keys_down)
+		LAZYREMOVE(scene_keys_down, _key)
+		return
 
 	// Check if the mob's focus is a console input
 	if(mob.focus && istype(mob.focus, /obj/abstract/visual_ui_element/console_input))

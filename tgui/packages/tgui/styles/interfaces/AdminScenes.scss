@@ -21,6 +21,10 @@ $sc-gold: pal.$gold;
     margin: 0;
   }
 
+  &--compact {
+    flex-direction: column;
+  }
+
   &__side {
     display: flex;
     flex-direction: column;

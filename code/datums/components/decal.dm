@@ -4,6 +4,8 @@
 	var/cleanable
 	var/description
 	var/mutable_appearance/pic
+	/// Mapping helper that placed this turf decal, if it came from one.
+	var/map_decal_type
 
 	var/first_dir // This only stores the dir arg from init
 

@@ -157,16 +157,15 @@
 	if(!locked())
 		return TryToSwitchState(user)
 
-	if(user.used_intent.type == /datum/intent/unarmed/claw)
+	if(user.used_intent?.type == /datum/intent/unarmed/claw)
 		user.changeNext_move(CLICK_CD_MELEE)
 		to_chat(user, span_warning("I claw at [src]"))
 		take_damage(40, BRUTE, BCLASS_CUT, TRUE)
 		return
 
-	if(isliving(user) && world.time > last_bump + 1 SECONDS)
+	if((isliving(user) || admin_ghost_has_hands(user)) && world.time > last_bump + 1 SECONDS)
 		last_bump = world.time
-		var/mob/living/L = user
-		if(L.m_intent == MOVE_INTENT_SNEAK)
+		if(user.m_intent == MOVE_INTENT_SNEAK)
 			to_chat(user, span_warning("This door is locked."))
 			return
 		if(can_knock)
@@ -400,6 +399,9 @@
 	if(HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return FALSE
 	if(!isliving(user))
+		if(admin_ghost_has_hands(user))
+			SwitchState(user = user)
+			return TRUE
 		return FALSE
 	var/mob/living/M = user
 	if(!M.client)

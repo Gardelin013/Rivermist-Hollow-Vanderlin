@@ -63,8 +63,8 @@ GLOBAL_DATUM_INIT(admin_menu_state, /datum/ui_state/admin_menu_state, new)
 	var/list/log_cache = list()
 	/// Player Quality of the selected player: list("ckey", "num", "text", "time"). Read from disk at most every PQ_CACHE_TIME.
 	var/list/pq_cache
-	/// TRUE while a log page refresh is queued.
-	var/log_refresh_queued = FALSE
+	/// Newest entry included in the last Round Log update, even if filters hid it.
+	var/sent_log_id = -1
 	/// Timer of the slow refresh that replaces tgui's once-a-second autoupdate.
 	var/pulse_timer
 	/// Heavy lists last sent to the window: they are left out of updates while unchanged
@@ -109,7 +109,6 @@ GLOBAL_DATUM_INIT(admin_menu_state, /datum/ui_state/admin_menu_state, new)
 		menu.page = page
 		menu.page_request++
 	menu.ui_interact(mob)
-	SStgui.update_uis(menu)
 
 /datum/admin_menu/ui_state(mob/user)
 	return GLOB.admin_menu_state
@@ -121,59 +120,43 @@ GLOBAL_DATUM_INIT(admin_menu_state, /datum/ui_state/admin_menu_state, new)
 		// A new window has none of the heavy lists yet.
 		sent_players = null
 		sent_actor_count = -1
-		ui.open()
-	sync_autoupdate(ui)
-
-/**
- * tgui would resend the whole page every second, URL-encoded (about three times its JSON size).
- * Instead the window is refreshed after every action and by a slow pulse whose pace depends on
- * the page: players and MC every 2 seconds, the command pages every 10, the Round Log only when
- * something is logged.
- */
-/datum/admin_menu/proc/sync_autoupdate(datum/tgui/ui)
-	ui?.set_autoupdate(FALSE)
+		ui.set_autoupdate(FALSE)
+		if(!ui.open())
+			return
 	restart_pulse()
 
+/**
+ * Only an open log page checks the latest entry id. Logging itself never walks the admin list.
+ * Other pages keep their slower updates. Actions still refresh the window immediately.
+ */
 /datum/admin_menu/proc/pulse_interval()
 	switch(page)
 		if("players", "mc")
 			return 2 SECONDS
 		if("log")
-			return 0
+			return 1 SECONDS
 	return 10 SECONDS
 
 /datum/admin_menu/proc/restart_pulse()
 	if(pulse_timer)
 		deltimer(pulse_timer)
-		pulse_timer = null
-	var/interval = pulse_interval()
-	if(interval)
-		pulse_timer = addtimer(CALLBACK(src, PROC_REF(pulse)), interval, TIMER_STOPPABLE)
+	pulse_timer = addtimer(CALLBACK(src, PROC_REF(pulse)), pulse_interval(), TIMER_STOPPABLE)
 
 /datum/admin_menu/proc/pulse()
 	pulse_timer = null
 	if(!LAZYLEN(open_uis))
 		return // the window is closed: stop until it opens again
-	SStgui.update_uis(src)
-	restart_pulse()
+	if(page != "log" || sent_log_id != GLOB.round_log_last_id)
+		SStgui.update_uis(src)
+	// A regular update already scheduled the next pulse through ui_interact().
+	if(!pulse_timer && LAZYLEN(open_uis))
+		restart_pulse()
 
 /datum/admin_menu/ui_close(mob/user)
 	. = ..()
 	if(pulse_timer)
 		deltimer(pulse_timer)
 		pulse_timer = null
-
-/// Called when a new admin log entry arrives: refreshes this window soon if it shows the log.
-/datum/admin_menu/proc/queue_log_refresh()
-	if(page != "log" || log_refresh_queued)
-		return
-	log_refresh_queued = TRUE
-	addtimer(CALLBACK(src, PROC_REF(refresh_log)), 1 SECONDS)
-
-/datum/admin_menu/proc/refresh_log()
-	log_refresh_queued = FALSE
-	if(page == "log")
-		SStgui.update_uis(src)
 
 /datum/admin_menu/proc/set_notice(text, type = "info")
 	notice = text
@@ -265,6 +248,7 @@ GLOBAL_DATUM_INIT(admin_menu_state, /datum/ui_state/admin_menu_state, new)
 	if(page == "mc")
 		data["mc"] = controller_data(admin)
 	if(page == "log")
+		sent_log_id = GLOB.round_log_last_id
 		var/list/feed = round_log_page(log_categories, log_player, log_search, log_page, log_cache)
 		// Top level on purpose: tgui only keeps unchanged values for top-level keys.
 		if(sent_actor_count != length(GLOB.round_log_actors))
@@ -294,7 +278,6 @@ GLOBAL_DATUM_INIT(admin_menu_state, /datum/ui_state/admin_menu_state, new)
 				page = new_page
 				sent_players = null // the new page sends its lists afresh
 				sent_actor_count = -1
-				sync_autoupdate(ui)
 			return TRUE
 
 		if("toggle_favorite")
