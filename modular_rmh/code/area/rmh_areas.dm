@@ -376,6 +376,22 @@
 	converted_type = /area/outdoors/exposed/town/rmh
 	//deathsight_message = "the town of Rivermist Hollow and all its bustling souls"
 
+/proc/spawn_rmh_town_dust()
+	var/floor_count = 0
+	var/dust_count = 0
+	for(var/area/indoors/town/rmh/town_area in GLOB.areas)
+		for(var/list/zlevel_turfs as anything in town_area.get_zlevel_turf_lists())
+			for(var/turf/open/floor/tile in zlevel_turfs)
+				floor_count++
+				if(!prob(10) || (locate(/obj/effect/decal/cleanable/dirt) in tile))
+					continue
+				var/obj/effect/decal/cleanable/dirt/dust/dust = new(tile)
+				if(QDELETED(dust))
+					continue
+				dust_count++
+		CHECK_TICK
+	log_game("RMH town dust: placed [dust_count] new decals across [floor_count] indoor floor tiles.")
+
 /area/indoors/shelter/town/rmh
 	name = "Rivermist Hollow Shelter Indoors"
 	icon_state = "town"
