@@ -145,7 +145,7 @@
 	var/turf/forward_turf = get_step(src, movedir)
 	var/obj/structure/roller/forward_roller = locate(/obj/structure/roller) in forward_turf
 
-	if(forward_roller && (forward_roller.movedir == movedir || forward_roller.movedir == REVERSE_DIR(movedir)))
+	if(anchored && forward_roller?.anchored && (forward_roller.movedir == movedir || forward_roller.movedir == REVERSE_DIR(movedir)))
 		connected_rollers |= forward_roller
 		forward_roller.connected_rollers |= src
 
@@ -248,7 +248,7 @@
 /obj/structure/roller_sorter/proc/on_entered(datum/source, atom/movable/entering_atom)
 	SIGNAL_HANDLER
 
-	if(!ismovable(entering_atom))
+	if(!anchored || !isturf(loc) || !ismovable(entering_atom))
 		return
 
 	if(entering_atom.anchored)

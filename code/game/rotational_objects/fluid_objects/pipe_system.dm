@@ -24,11 +24,15 @@
 
 /obj/structure/water_pipe/Initialize()
 	. = ..()
+	connect_pipe()
+
+// RMH EDIT - also used when reinstalling a pipe with the engineering wrench.
+/obj/structure/water_pipe/proc/connect_pipe()
 	for(var/direction in GLOB.cardinals_multiz)
 		var/turf/cardinal_turf = get_step_multiz(src, direction)
 		for(var/obj/structure/water_pipe/pipe in cardinal_turf)
-			if(!istype(pipe))
-				return
+			if(!pipe.anchored)
+				continue
 			set_connection(get_dir_multiz(src, pipe))
 			pipe.set_connection(get_dir_multiz(pipe, src))
 			pipe.update_appearance(UPDATE_OVERLAYS)
@@ -38,7 +42,7 @@
 		if(!(direction & ALL_CARDINALS))
 			continue
 		for(var/obj/structure/structure in cardinal_turf)
-			if(!structure.accepts_water_input)
+			if(!structure.anchored || !structure.accepts_water_input)
 				continue
 			if(!structure.valid_water_connection(direction, src))
 				continue
@@ -50,11 +54,15 @@
 /obj/structure/water_pipe/Destroy()
 	var/turf/old_turf = get_turf(src)
 	. = ..()
+	if(anchored)
+		disconnect_pipe(old_turf)
+
+/obj/structure/water_pipe/proc/disconnect_pipe(turf/old_turf)
 	var/list/directional_pipes = list()
 	for(var/direction in GLOB.cardinals_multiz)
 		var/turf/cardinal_turf = get_step_multiz(old_turf, direction)
 		for(var/obj/structure/water_pipe/pipe in cardinal_turf)
-			if(!istype(pipe))
+			if(!pipe.anchored)
 				continue
 			pipe.unset_connection(REVERSE_DIR(direction))
 			pipe.update_appearance(UPDATE_OVERLAYS)
@@ -68,21 +76,30 @@
 			if(structure.output == src)
 				structure.output = null
 
-	var/list/orphaned_pipes = directional_pipes
-	var/list/last_connected_pipes = list()
-	for(var/obj/structure/water_pipe/provider in providers)
-		var/list/connected_pipes = provider.build_connected(last_connected_pipes)
-		last_connected_pipes = connected_pipes
-		for(var/obj/structure/water_pipe/pipe in orphaned_pipes)
-			if(pipe in connected_pipes)
-				orphaned_pipes -= pipe
-				if(!length(orphaned_pipes))
-					return
-
-	check_id++
-	for(var/obj/structure/water_pipe/pipe in orphaned_pipes)
-		pipe.propagate_change(check_id, null, 0, null, null)
-		pipe.providers = list()
+	// RMH EDIT - each resulting branch must forget suppliers on the other side
+	// of the gap, including pipes beyond the first neighbor and closed loops.
+	while(length(directional_pipes))
+		var/obj/structure/water_pipe/first = directional_pipes[1]
+		var/list/branch = list(first)
+		var/list/sources = list()
+		for(var/index = 1; index <= length(branch); index++)
+			var/obj/structure/water_pipe/current = branch[index]
+			if(!QDELETED(current.taking_from))
+				sources += current
+			for(var/direction in GLOB.cardinals_multiz)
+				var/obj/structure/water_pipe/next = installed_water_pipe(get_step_multiz(current, direction))
+				if(next && next != src)
+					branch |= next
+		directional_pipes -= branch
+		for(var/obj/structure/water_pipe/pipe in branch)
+			pipe.providers = sources.Copy()
+			if(!length(sources))
+				pipe.water_pressure = 0
+				pipe.carrying_reagent = null
+				pipe.remove_all_steam_creaks()
+			for(var/obj/structure/pressurizer/booster in pipe.loc)
+				if(booster.connected_pipe == pipe)
+					booster.update_pressure()
 
 /obj/structure/water_pipe/return_rotation_chat()
 	return "Pressure: [water_pressure]\n\
@@ -100,27 +117,6 @@
 
 /obj/structure/water_pipe/proc/use_pressure(pressure)
 	taking_from?.use_water_pressure(pressure)
-
-/obj/structure/water_pipe/proc/build_connected(list/last_checked)
-	if(src in last_checked)
-		return last_checked
-
-	check_id++
-	return check_adjacency(list(src), check_id)
-
-
-/obj/structure/water_pipe/proc/check_adjacency(list/checked, id)
-	check_id = id
-	checked |= src
-	for(var/direction in GLOB.cardinals_multiz)
-		var/turf/cardinal_turf = get_step_multiz(src, direction)
-		for(var/obj/structure/water_pipe/pipe in cardinal_turf)
-			if(!istype(pipe))
-				continue
-			if(pipe.check_id == id)
-				continue
-			checked |= pipe.check_adjacency(checked, id)
-	return checked
 
 /obj/structure/water_pipe/proc/propagate_change(change_id, datum/reagent/id, pressure, obj/structure/water_pipe/added_provider, obj/structure/water_pipe/removed_provider)
 	water_pressure = pressure
@@ -142,7 +138,7 @@
 	for(var/direction in GLOB.cardinals_multiz)
 		var/turf/cardinal_turf = get_step_multiz(src, direction)
 		for(var/obj/structure/water_pipe/pipe in cardinal_turf)
-			if(!istype(pipe))
+			if(!pipe.anchored)
 				continue
 			if((pipe.carrying_reagent == id && pipe.water_pressure == pressure) || pipe.check_id == change_id)
 				continue

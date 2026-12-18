@@ -47,7 +47,7 @@
 /obj/structure/redstone/observer/proc/unregister_observation_signals()
 	if(!observing_turf)
 		return
-	UnregisterSignal(observing_turf, list(COMSIG_TURF_CHANGE, COMSIG_ATOM_ENTERED, COMSIG_TURF_EXITED))
+	UnregisterSignal(observing_turf, list(COMSIG_TURF_CHANGE, COMSIG_TURF_ENTERED, COMSIG_TURF_EXITED))
 
 /obj/structure/redstone/observer/proc/get_turf_state(turf/T)
 	if(!T)
@@ -97,7 +97,8 @@
 	if(!Adjacent(user))
 		return
 	dir = turn(dir, 90)
-	update_observing_turf()
-	register_observation_signals()
+	if(anchored)
+		update_observing_turf()
+		register_observation_signals()
 	update_appearance(UPDATE_ICON_STATE)
 	to_chat(user, "<span class='notice'>You rotate the [name].</span>")

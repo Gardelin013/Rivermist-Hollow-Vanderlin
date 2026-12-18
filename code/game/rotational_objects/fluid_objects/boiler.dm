@@ -36,8 +36,10 @@
 	var/turf/east_turf = get_step(src, turn(dir, 90))
 	var/turf/west_turf = get_step(src, turn(dir, -90))
 
-	input = locate(/obj/structure/water_pipe) in east_turf
-	output = locate(/obj/structure/water_pipe) in west_turf
+	input = installed_water_pipe(east_turf)
+	output = installed_water_pipe(west_turf)
+	input?.set_connection(get_dir(input, src))
+	output?.set_connection(get_dir(output, src))
 
 /obj/structure/boiler/return_rotation_chat()
 	return	"Input Pressure:[input ? input.water_pressure : "0"]\n\

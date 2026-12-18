@@ -150,30 +150,37 @@
 
 	// Listen to the actual tile contents. Unlike a table object, this fake
 	// machine's "surface" is its turf, which is where table-style drops land.
+	bind_workshop_surface(TRUE)
+
+/obj/structure/fake_machine/technician_workshop/proc/bind_workshop_surface(install_starting_tools = FALSE)
 	staging_turf = get_turf(src)
-	staged_items = list()
 	if(staging_turf)
 		RegisterSignal(staging_turf, COMSIG_ATOM_ENTERED, PROC_REF(on_surface_entered))
-		RegisterSignal(staging_turf, COMSIG_ATOM_EXITED, PROC_REF(on_surface_exited))
-		// Account for objects already present when the workstation initializes.
+		RegisterSignal(staging_turf, COMSIG_TURF_EXITED, PROC_REF(on_surface_exited))
+		// Moving a bench over a tool must never install it without an actor.
 		for(var/obj/item/I in staging_turf)
-			var/datum/technician_station_equipment/preplaced_equipment = get_technician_station_equipment_definition(I)
-			if(preplaced_equipment)
-				qdel(preplaced_equipment)
-				install_station_equipment_item(I, null)
-			else
-				register_staged_item(I, FALSE)
+			if(install_starting_tools)
+				var/datum/technician_station_equipment/preplaced_equipment = get_technician_station_equipment_definition(I)
+				if(preplaced_equipment)
+					qdel(preplaced_equipment)
+					install_station_equipment_item(I, null)
+					continue
+			register_staged_item(I, FALSE)
+
+/obj/structure/fake_machine/technician_workshop/proc/unbind_workshop_surface()
+	if(staging_turf)
+		UnregisterSignal(staging_turf, list(COMSIG_ATOM_ENTERED, COMSIG_TURF_EXITED))
+		staging_turf = null
+	for(var/obj/item/staged_item as anything in staged_items)
+		if(staged_item && !QDELETED(staged_item))
+			UnregisterSignal(staged_item, COMSIG_PARENT_QDELETING)
+	staged_items.Cut()
 
 /obj/structure/fake_machine/technician_workshop/Destroy()
 	if(craft_timer_id)
 		deltimer(craft_timer_id)
 		craft_timer_id = null
-
-	if(staging_turf)
-		UnregisterSignal(staging_turf, list(COMSIG_ATOM_ENTERED, COMSIG_ATOM_EXITED))
-	for(var/obj/item/staged_item as anything in staged_items)
-		if(staged_item && !QDELETED(staged_item))
-			UnregisterSignal(staged_item, COMSIG_PARENT_QDELETING)
+	unbind_workshop_surface()
 
 	// If the station is deleted mid-upgrade, do not delete the customer's
 	// target or physical ingredients with the machine.
@@ -206,6 +213,13 @@
 	return current_amount
 
 /obj/structure/fake_machine/technician_workshop/proc/can_access_workshop(mob/user, show_message = FALSE)
+	if(!anchored)
+		if(show_message)
+			to_chat(user, span_warning("I need to secure the workbench first."))
+		return FALSE
+	return can_adjust_fasteners(user, show_message)
+
+/obj/structure/fake_machine/technician_workshop/can_adjust_fasteners(mob/user, show_message = TRUE)
 	if(!user || QDELETED(user))
 		return FALSE
 	// A mapper can assign one or more existing faction IDs to the workstation

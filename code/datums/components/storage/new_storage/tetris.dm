@@ -268,6 +268,10 @@
 				return deeper
 	return null
 
+/// The enclosing container for nesting checks. Separate compartments can share a host.
+/datum/component/storage/proc/enclosing_location(atom/physical_location)
+	return physical_location?.loc
+
 /datum/component/storage/can_be_inserted(obj/item/storing, stop_messages, mob/user, worn_check = FALSE, list/modifiers, storage_click = FALSE)
 	if(!istype(storing) || (storing.item_flags & ABSTRACT))
 		return FALSE //Not an item
@@ -316,7 +320,7 @@
 		if(!stop_messages)
 			to_chat(user, span_warning("\The [oversized] inside \the [oversized.loc] is too big for \the [host]."))
 		return FALSE
-	var/atom/recursive_loc = real_location?.loc
+	var/atom/recursive_loc = enclosing_location(real_location)
 	var/depth = 0
 	while(ismovable(recursive_loc))
 		depth++
@@ -452,7 +456,7 @@
 		return TRUE
 	if(!istype(src, /datum/component/storage/concrete/organ))
 		var/atom/real_location = real_location()
-		var/atom/recursive_loc = real_location?.loc
+		var/atom/recursive_loc = enclosing_location(real_location)
 		var/depth = 0
 		while(isatom(recursive_loc) && !isturf(recursive_loc) && !isarea(recursive_loc))
 			var/datum/component/storage/biggerfish = recursive_loc.GetComponent(/datum/component/storage)

@@ -126,12 +126,8 @@ GLOBAL_LIST_INIT(ported_color_map, COLOR_MAP)
 
 
 // ---------------------------------------------------------------------------
-// Everything below only applies to clothing ported from Azure Peak and Twilight Axis
-// (ported_clothing = TRUE). Existing Rivermist Hollow clothing keeps its own controls.
+// Armor, headwear and masks share cosmetic controls. Other toggles are opt-in.
 // ---------------------------------------------------------------------------
-
-/// How many cosmetic pieces one hat or armour can carry.
-#define PORTED_COSMETIC_CAPACITY 2
 
 /obj/item/clothing
 	/// Set on clothing ported from Azure Peak and Twilight Axis; enables the controls and hints below.
@@ -146,79 +142,75 @@ GLOBAL_LIST_INIT(ported_color_map, COLOR_MAP)
 	var/hint_decorate = FALSE
 	/// Shows the hint about picking a pattern with right-click.
 	var/hint_pattern = FALSE
-	/// Purely decorative pieces layered over this one. They are kept in contents.
-	var/list/cosmetic_pieces
 	/// Set on a piece layered over another one while it is toggled hidden.
 	var/cosmetic_hidden = FALSE
 
 // ---------------------------------------------------------------------------
-// Cosmetic layering: drag a piece onto a worn hat, helmet or armour to wear it over it.
-// Works on every hat and armour, not only ported ones, so plumes and helm crests fit
-// any helmet. No storage component is involved, so bags and storage checks are unaffected.
+// Cosmetic layering uses a separate grid to preserve pockets.
 // ---------------------------------------------------------------------------
 
 /// Slots a piece must fit to be layered over this one.
 /obj/item/clothing/proc/cosmetic_slots()
-	// pieces live in contents; a storage component would list them as stored items
-	if(GetComponent(/datum/component/storage))
-		return NONE
-	if(istype(src, /obj/item/clothing/head))
-		return ITEM_SLOT_HEAD|ITEM_SLOT_MASK
-	if(istype(src, /obj/item/clothing/armor))
+	if((slot_flags & ITEM_SLOT_ARMOR) && (istype(src, /obj/item/clothing/armor) || istype(src, /obj/item/clothing/suit/roguetown/armor)))
 		return ITEM_SLOT_CLOAK|ITEM_SLOT_SHIRT|ITEM_SLOT_ARMOR
 	return NONE
+
+/obj/item/clothing/head/cosmetic_slots()
+	return ITEM_SLOT_HEAD|ITEM_SLOT_MASK|ITEM_SLOT_NECK
+
+/obj/item/clothing/face/cosmetic_slots()
+	return ITEM_SLOT_MASK
+
+/// Most hats rely on the fallback file supplied by update_inv_head().
+/obj/item/clothing/proc/cosmetic_icon_file()
+	if(mob_overlay_icon)
+		return mob_overlay_icon
+	if(istype(src, /obj/item/clothing/head))
+		return 'icons/roguetown/clothing/onmob/head.dmi'
+	if(istype(src, /obj/item/clothing/face))
+		return 'icons/roguetown/clothing/onmob/masks.dmi'
 
 /obj/item/clothing/proc/can_layer_cosmetic(obj/item/clothing/piece, mob/user)
 	var/allowed = cosmetic_slots()
 	if(!allowed || piece == src)
 		return FALSE
-	if(LAZYLEN(cosmetic_pieces) >= PORTED_COSMETIC_CAPACITY)
-		to_chat(user, span_warning("[src] can't carry any more decorations."))
-		return FALSE
-	// jewellery keeps its value visible; it never hides under other clothing
-	if(istype(piece, /obj/item/clothing/ring) || istype(piece, /obj/item/clothing/neck))
+	if(!piece.cosmetic_icon_file() || (piece.slot_flags & ITEM_SLOT_EXTRA) || istype(piece, /obj/item/clothing/ring))
 		return FALSE
 	if(!(piece.slot_flags & allowed))
 		to_chat(user, span_warning("[piece] can't be worn over [src]."))
 		return FALSE
-	if(piece.get_armor_rating(STAB) > 0 || piece.get_armor_rating(BLUNT) > 0)
-		to_chat(user, span_warning("[piece] is too sturdy to be a mere decoration."))
-		return FALSE
-	if(length(piece.contents) || piece.GetComponent(/datum/component/storage))
+	// Opening an empty cosmetic grid creates a holder. Only actual contents block layering.
+	if(length(piece.get_cosmetic_pieces()) || length(piece.contents) > (piece.cosmetic_storage ? 1 : 0))
 		to_chat(user, span_warning("[piece] needs to be empty first."))
+		return FALSE
+	var/datum/component/storage/pockets = piece.GetComponent(/datum/component/storage)
+	if(pockets && (!piece.is_cosmetic_armor() || pockets.locked || pockets.real_location() != piece))
 		return FALSE
 	return TRUE
 
 /obj/item/clothing/MouseDrop_T(atom/dropping, mob/user)
-	if(!isliving(user) || loc != user || !istype(dropping, /obj/item/clothing) || !cosmetic_slots())
+	if(!isliving(user) || loc != user || !istype(dropping, /obj/item/clothing) || !user.is_holding(dropping))
 		return ..()
 	var/obj/item/clothing/piece = dropping
-	if(!user.is_holding(piece) || !can_layer_cosmetic(piece, user))
+	if(!cosmetic_slots())
 		return ..()
-	if(!user.transferItemToLoc(piece, src))
+	if(!can_manage_armor_cosmetics(user))
 		return
-	LAZYADD(cosmetic_pieces, piece)
+	var/datum/component/storage/grid = get_cosmetic_storage()
+	if(!grid.handle_item_insertion(piece, FALSE, user))
+		return ..()
 	to_chat(user, span_info("I wear [piece] over [src]."))
-	refresh_cosmetic_wearer()
-
-/obj/item/clothing/Exited(atom/movable/gone, direction)
-	. = ..()
-	if(!LAZYLEN(cosmetic_pieces) || !(gone in cosmetic_pieces))
-		return
-	LAZYREMOVE(cosmetic_pieces, gone)
-	var/obj/item/clothing/piece = gone
-	piece.cosmetic_hidden = FALSE
-	refresh_cosmetic_wearer()
 
 /obj/item/clothing/Destroy()
-	if(LAZYLEN(cosmetic_pieces))
-		var/atom/drop_to = drop_location()
-		for(var/obj/item/clothing/piece as anything in cosmetic_pieces.Copy())
-			if(drop_to)
-				piece.forceMove(drop_to)
-			else
-				qdel(piece)
-		cosmetic_pieces = null
+	if(cosmetic_storage)
+		var/atom/holder = cosmetic_storage.real_location()
+		cosmetic_storage.close_all()
+		var/turf/ground = get_turf(src)
+		if(ground)
+			for(var/obj/item/piece in holder.contents.Copy())
+				cosmetic_storage.remove_from_storage(piece, ground)
+		cosmetic_storage = null
+		qdel(holder)
 	return ..()
 
 /obj/item/clothing/proc/refresh_cosmetic_wearer()
@@ -226,39 +218,19 @@ GLOBAL_LIST_INIT(ported_color_map, COLOR_MAP)
 		var/mob/M = loc
 		M.update_clothing(slot_flags)
 
-/// Lets the wearer show, hide or take off a layered piece. Returns TRUE if there was anything to manage.
-/obj/item/clothing/proc/manage_cosmetic_pieces(mob/user)
-	if(!LAZYLEN(cosmetic_pieces) || loc != user)
-		return FALSE
-	var/list/stored = list()
-	for(var/obj/item/clothing/piece as anything in cosmetic_pieces)
-		stored["[piece.name] ([piece.cosmetic_hidden ? "hidden" : "shown"])"] = piece
-	var/choice = browser_input_list(user, "Choose a decoration.", "Decorations", stored)
-	var/obj/item/clothing/picked = stored[choice]
-	if(!picked || picked.loc != src || loc != user)
-		return TRUE
-	var/action = browser_input_list(user, "What to do with [picked]?", "Decorations", list(picked.cosmetic_hidden ? "Show" : "Hide", "Take off"))
-	if(!action || picked.loc != src || loc != user)
-		return TRUE
-	if(action == "Take off")
-		user.put_in_hands(picked)
-		return TRUE
-	picked.cosmetic_hidden = !picked.cosmetic_hidden
-	to_chat(user, span_info("[picked] will be [picked.cosmetic_hidden ? "hidden under" : "shown over"] [src]."))
-	refresh_cosmetic_wearer()
-	return TRUE
-
 /obj/item/clothing/AltRightClick(mob/user, list/modifiers)
-	if(manage_cosmetic_pieces(user))
+	if(cosmetic_storage && length(get_cosmetic_pieces()))
+		toggle_armor_cosmetic(user)
 		return TRUE
 	return ..()
 
 /obj/item/clothing/get_examine_name(mob/user, use_article = TRUE)
 	. = ..()
-	if(!LAZYLEN(cosmetic_pieces))
+	var/list/pieces = get_cosmetic_pieces()
+	if(!length(pieces))
 		return
 	var/list/shown = list()
-	for(var/obj/item/clothing/piece as anything in cosmetic_pieces)
+	for(var/obj/item/clothing/piece as anything in pieces)
 		if(!piece.cosmetic_hidden)
 			shown += piece.name
 	if(length(shown))
@@ -271,12 +243,13 @@ GLOBAL_LIST_INIT(ported_color_map, COLOR_MAP)
 	if(worn_offsets)
 		standing.pixel_x += worn_offsets["x"]
 		standing.pixel_y += worn_offsets["y"]
-	if(!LAZYLEN(cosmetic_pieces))
+	var/list/pieces = get_cosmetic_pieces()
+	if(!length(pieces))
 		return standing
-	for(var/obj/item/clothing/piece as anything in cosmetic_pieces)
+	for(var/obj/item/clothing/piece as anything in pieces)
 		if(piece.cosmetic_hidden)
 			continue
-		var/mutable_appearance/layered = piece.build_worn_icon(age, default_layer, piece.cosmetic_fallback_icon(default_icon_file), FALSE, femaleuniform, null, coom, customi, sleeveindex, breast_size, clip_mask)
+		var/mutable_appearance/layered = piece.build_worn_icon(age, default_layer, piece.cosmetic_icon_file(), FALSE, femaleuniform, null, coom, customi, sleeveindex, breast_size, clip_mask)
 		if(!layered)
 			continue
 		layered.appearance_flags |= RESET_COLOR
@@ -287,16 +260,6 @@ GLOBAL_LIST_INIT(ported_color_map, COLOR_MAP)
 		layered.pixel_y -= standing.pixel_y
 		standing.overlays += layered
 	return standing
-
-/// Worn-sprite sheet a layered piece without its own mob_overlay_icon is drawn from, matching its own slot.
-/obj/item/clothing/proc/cosmetic_fallback_icon(default_icon_file)
-	if(istype(src, /obj/item/clothing/head))
-		return 'icons/roguetown/clothing/onmob/head.dmi'
-	if(istype(src, /obj/item/clothing/face))
-		return 'icons/roguetown/clothing/onmob/masks.dmi'
-	return default_icon_file
-
-#undef PORTED_COSMETIC_CAPACITY
 
 // ---------------------------------------------------------------------------
 // Middle-click layer and visibility toggles
@@ -355,11 +318,13 @@ GLOBAL_LIST_INIT(ported_color_map, COLOR_MAP)
 	user.update_inv_wear_mask()
 
 /obj/item/clothing/face/AltRightClick(mob/user, list/modifiers)
-	if(!ported_clothing || loc != user || LAZYLEN(cosmetic_pieces))
+	if(!ported_clothing || loc != user)
 		return ..()
 	var/snout_state = "[initial(icon_state)]_snout"
 	if(!snouted && !(mob_overlay_icon && icon_exists(mob_overlay_icon, snout_state)))
 		return ..()
+	if(length(get_cosmetic_pieces()) && toggle_armor_cosmetic(user, "Adjust mask fit"))
+		return TRUE
 	snouted = !snouted
 	icon_state = snouted ? snout_state : initial(icon_state)
 	to_chat(user, span_info("I adjust [src] to fit [snouted ? "a snout" : "a flat face"]."))
@@ -389,7 +354,7 @@ GLOBAL_LIST_INIT(ported_color_map, COLOR_MAP)
 /obj/item/clothing/head/roguehood/AltRightClick(mob/user, list/modifiers)
 	if(!ported_clothing || loc != user)
 		return ..()
-	if(manage_cosmetic_pieces(user))
+	if(length(get_cosmetic_pieces()) && toggle_armor_cosmetic(user, "Move hood over or under hair"))
 		return TRUE
 	layer_flipped = !layer_flipped
 	alternate_worn_layer = layer_flipped ? (HAIR_LAYER - 0.5) : initial(alternate_worn_layer)
@@ -432,8 +397,14 @@ GLOBAL_LIST_INIT(ported_color_map, COLOR_MAP)
 
 /obj/item/clothing/get_mechanics_examine(mob/user)
 	. = ..()
-	if(cosmetic_slots())
-		. += span_info("Drag a light piece of clothing from your hand onto [src] while wearing it to layer it over as a decoration. Alt+RMB lets you show, hide or take off those pieces.")
+	var/slots = cosmetic_slots()
+	if(slots)
+		var/accepted = "armor, dresses, shirts and cloaks"
+		if(slots & ITEM_SLOT_HEAD)
+			accepted = "helmets, hats, masks and neckwear"
+		else if(slots & ITEM_SLOT_MASK)
+			accepted = "masks and face accessories"
+		. += span_info("Shift+RMB opens a 4x4 cosmetic grid for [accepted]. Drag a piece onto [src] to add it. Alt+RMB shows or hides layers. Attaching or removing armor takes 6 seconds. Decorations add weight but no protection or durability.")
 	if(!ported_clothing)
 		return
 	if(hoodtype)

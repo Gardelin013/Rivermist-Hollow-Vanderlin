@@ -1176,6 +1176,7 @@ GLOBAL_PROTECT(no_child_icons)
 		var/list/sleeves = list()
 		if(!wear_armor.ignore_sleeves_code && wear_armor.sleeved && armsindex > 0)
 			sleeves = get_sleeves_layer(wear_armor,armsindex,ARMORSLEEVE_LAYER)
+		wear_armor.add_cosmetic_sleeves(src, sleeves, armsindex)
 
 		if(sleeves)
 			for(var/mutable_appearance/S as anything in sleeves)

@@ -26,7 +26,7 @@
 
 /obj/structure/closet/crate/miningcar/LateInitialize()
 	. = ..()
-	if(locate(/obj/structure/minecart_rail) in loc)
+	if(installed_cart_rail(get_turf(src)))
 		update_rail_state(TRUE)
 
 /obj/structure/closet/crate/miningcar/examine(mob/user)
@@ -156,7 +156,7 @@
 	. = ..()
 	if(!.)
 		return
-	if(!(locate(/obj/structure/minecart_rail) in get_turf(destination)))
+	if(!installed_cart_rail(get_turf(destination)))
 		update_rail_state(FALSE)
 
 /obj/structure/closet/crate/miningcar/MouseDrop(atom/over, src_location, over_location, src_control, over_control, params)
@@ -198,7 +198,7 @@
 /obj/structure/closet/crate/miningcar/proc/try_put_on_rails(mob/living/user, turf/open/new_destination)
 	if(!do_after(user, 2 SECONDS, src))
 		return
-	var/obj/structure/minecart_rail/set_rail = locate() in new_destination
+	var/obj/structure/minecart_rail/set_rail = installed_cart_rail(new_destination)
 	if(isnull(set_rail))
 		return
 	Move(new_destination)
@@ -250,7 +250,7 @@
 		return
 
 	if(isliving(bumped_atom))
-		var/obj/structure/minecart_rail/rail = locate() in loc
+		var/obj/structure/minecart_rail/rail = installed_cart_rail(get_turf(src))
 		var/mob/living/bumper = bumped_atom
 		if(bumper.mob_size <= MOB_SIZE_SMALL)
 			return
@@ -301,10 +301,12 @@
 			break
 		for(var/turf/open/viable_turfs in travel.return_connected_turfs())
 			for(var/obj/structure/minecart_rail/rail in viable_turfs)
+				if(!rail.anchored)
+					continue
 				forceMove(viable_turfs)
 				for(var/card in GLOB.cardinals)
 					var/turf/dir_step = get_step(rail, card)
-					var/obj/structure/minecart_rail/located = locate(/obj/structure/minecart_rail) in dir_step
+					var/obj/structure/minecart_rail/located = installed_cart_rail(dir_step)
 					if(!located)
 						continue
 					setDir(get_dir(rail, located))
@@ -388,10 +390,12 @@
 /// Checks if we can travel via rail on the passed turf. dir_to_check is the direction of minecart movement
 /obj/structure/closet/crate/miningcar/proc/can_travel_on_turf(turf/next_turf, dir_to_check = dir)
 
-	var/obj/structure/minecart_rail/located_rail = locate(/obj/structure/minecart_rail) in get_turf(src)
+	var/obj/structure/minecart_rail/located_rail = installed_cart_rail(get_turf(src))
 
 	// If our current turf does NOT have a rail, only check the next rail. Otherwise, check our current rail then check the next rail.
 	for(var/obj/structure/minecart_rail/rail in next_turf)
+		if(!rail.anchored)
+			continue
 		if(!located_rail)
 			if(REVERSE_DIR(dir_to_check) & rail.minecart_dirs)
 				return TRUE
@@ -406,6 +410,8 @@
 	for(var/obj/structure/fluff/traveltile/travel in next_turf)
 		for(var/turf/open/viable_turfs in travel.return_connected_turfs())
 			for(var/obj/structure/minecart_rail/rail in viable_turfs)
+				if(!rail.anchored)
+					continue
 				if(!located_rail)
 					return TRUE
 				else
@@ -440,7 +446,7 @@
 	return FALSE
 
 /obj/structure/closet/crate/miningcar/proc/check_powered()
-	var/obj/structure/minecart_rail/potential_power = locate() in loc
+	var/obj/structure/minecart_rail/potential_power = installed_cart_rail(get_turf(src))
 	if(!potential_power)
 		return
 	update_rail_state(TRUE)
@@ -478,6 +484,8 @@
 		visible_message(span_warning("[src] breaks open, spilling its contents[yeet_rider ? " and throwing its rider":""]!"))
 
 	for(var/obj/structure/minecart_rail/rail in get_turf(src))
+		if(!rail.anchored)
+			continue
 		update_rail_state(TRUE)
 		break
 

@@ -65,7 +65,7 @@
 	var/obj/effect/fog_parter/fog_parter_effect = /obj/effect/fog_parter // set to null to remove fog parter
 
 /obj/machinery/light/Move()
-	if(status != LIGHT_BROKEN)
+	if(status != LIGHT_BROKEN && !GetComponent(/datum/component/loose_furniture)) // RMH EDIT - preserve a forge's light while dragging it.
 		break_light_tube(1)
 	return ..()
 
