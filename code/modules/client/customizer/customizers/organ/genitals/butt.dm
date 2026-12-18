@@ -19,7 +19,7 @@
 /datum/customizer_choice/organ/genitals/butt/validate_entry(datum/preferences/prefs, datum/customizer_entry/entry)
 	..()
 	var/datum/customizer_entry/organ/genitals/butt/butt_entry = entry
-	var/max_butt_size = BUTT_SIZE_MEDIUM
+	var/max_butt_size = BUTT_SIZE_LARGE
 	if(istype(prefs, /datum/preferences))
 		max_butt_size = prefs.get_max_butt_size()
 	butt_entry.butt_size = sanitize_body_size_by_max(butt_entry.butt_size, MIN_BUTT_SIZE, max_butt_size, DEFAULT_BUTT_SIZE)

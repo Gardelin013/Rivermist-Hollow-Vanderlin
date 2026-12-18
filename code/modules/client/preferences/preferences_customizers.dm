@@ -147,7 +147,7 @@
 	return has_generous_figure_size_unlock() ? MAX_BREASTS_SIZE : BREAST_SIZE_LARGE
 
 /datum/preferences/proc/get_max_butt_size()
-	return has_generous_figure_size_unlock() ? MAX_BUTT_SIZE : BUTT_SIZE_MEDIUM
+	return has_generous_figure_size_unlock() ? MAX_BUTT_SIZE : BUTT_SIZE_LARGE
 
 /datum/preferences/proc/get_max_belly_size()
 	return has_generous_figure_size_unlock() ? MAX_BELLY_SIZE : BELLY_SIZE_MEDIUM

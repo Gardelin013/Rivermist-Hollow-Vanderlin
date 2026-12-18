@@ -653,22 +653,25 @@ GLOBAL_LIST_INIT(sex_actions, build_sex_actions())
 	"Large" = BELLY_SIZE_LARGE,\
 )
 
-#define BUTT_SIZE_FLAT 0
-#define BUTT_SIZE_SMALL 1
-#define BUTT_SIZE_MEDIUM 2
-#define BUTT_SIZE_LARGE 3
+#define BUTT_SIZE_AVERAGE 0
+#define BUTT_SIZE_THICK 1
+#define BUTT_SIZE_LARGE 2
+#define BUTT_SIZE_MASSIVE 3
+#define BUTT_SIZE_ENORMOUS 4
 
 #define BUTT_SIZES list(\
-	BUTT_SIZE_FLAT = 0,\
-	BUTT_SIZE_SMALL = 1,\
-	BUTT_SIZE_MEDIUM = 2,\
-	BUTT_SIZE_LARGE = 3,\
+	BUTT_SIZE_AVERAGE = 0,\
+	BUTT_SIZE_THICK = 1,\
+	BUTT_SIZE_LARGE = 2,\
+	BUTT_SIZE_MASSIVE = 3,\
+	BUTT_SIZE_ENORMOUS = 4,\
 )
 #define BUTT_SIZES_BY_NAME list(\
-	"Flat" = BUTT_SIZE_FLAT,\
-	"Small" = BUTT_SIZE_SMALL,\
-	"Medium" = BUTT_SIZE_MEDIUM,\
+	"Average" = BUTT_SIZE_AVERAGE,\
+	"Thick" = BUTT_SIZE_THICK,\
 	"Large" = BUTT_SIZE_LARGE,\
+	"Massive" = BUTT_SIZE_MASSIVE,\
+	"Enormous" = BUTT_SIZE_ENORMOUS,\
 )
 
 #define DEFAULT_BELLY_SIZE BELLY_SIZE_FLAT
@@ -678,9 +681,9 @@ GLOBAL_LIST_INIT(sex_actions, build_sex_actions())
 /// Largest stuffed or pregnant bump; levels 1 to this use the preg_N belly sprites.
 #define BELLY_BUMP_MAX 4
 
-#define DEFAULT_BUTT_SIZE BUTT_SIZE_FLAT
-#define MIN_BUTT_SIZE BUTT_SIZE_SMALL
-#define MAX_BUTT_SIZE BUTT_SIZE_LARGE //5 available, above 4 may be too big.
+#define DEFAULT_BUTT_SIZE BUTT_SIZE_AVERAGE
+#define MIN_BUTT_SIZE BUTT_SIZE_AVERAGE
+#define MAX_BUTT_SIZE BUTT_SIZE_MASSIVE //5 available, above 4 may be too big.
 #define TOTAL_BUTT_SIZE 3
 
 
