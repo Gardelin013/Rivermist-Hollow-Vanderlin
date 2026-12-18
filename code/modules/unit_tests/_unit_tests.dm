@@ -75,7 +75,6 @@
 #include "ai_planning_freezes.dm"
 #include "ai_targeting_allegiances.dm"
 #include "anchored_mobs.dm"
-#include "armor_cosmetics.dm"
 #include "arousal_display.dm"
 #include "autotranslate.dm"
 #include "behaviour_toggles.dm"
@@ -106,7 +105,6 @@
 #include "faction_supply_packs.dm"
 #include "fire_deaths.dm"
 #include "focus_only_tests.dm"
-#include "furniture_moving.dm"
 #include "heeled_shoes.dm"
 #include "holiday_decor.dm"
 #include "horny_hunters.dm"
@@ -184,7 +182,6 @@
 #include "voice_sounds.dm"
 #include "washing_clothes.dm"
 #include "weapon_icons.dm"
-#include "wearable_bedsheets.dm"
 #include "weather_extras.dm"
 #include "womb_pairing.dm"
 // END_INCLUDE
