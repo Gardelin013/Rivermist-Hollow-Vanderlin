@@ -287,8 +287,7 @@ INITIALIZE_IMMEDIATE(/atom/movable/screen/lobby)
 	if(!.)
 		return
 
-	var/datum/preferences/prefs = hud.mymob.client?.prefs
-	prefs?.lore_popup(hud.mymob)
+	hud.mymob.client?.do_rp_prompt()
 
 /atom/movable/screen/lobby/button/migration
 	name = "Migration"

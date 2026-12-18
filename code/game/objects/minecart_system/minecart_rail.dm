@@ -43,6 +43,10 @@
 	set_minecart_dirs()
 
 /obj/structure/minecart_rail/proc/set_minecart_dirs(initial)
+	// RMH EDIT - a loose rail is cargo even if it is rotated while being dragged.
+	if(!anchored)
+		minecart_dirs = NONE
+		return
 	var/turf/our_turf = get_turf(src)
 	switch(dir)
 		if(NORTH, SOUTH)

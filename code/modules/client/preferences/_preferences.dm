@@ -779,15 +779,6 @@ GLOBAL_LIST_INIT(name_adjustments, list())
 	popup.set_content(dat.Join())
 	popup.open(FALSE)
 
-/datum/preferences/proc/lore_popup(mob/user)
-	if(!user || !user.client)
-		return
-	var/list/dat = list()
-	var/datum/browser/noclose/popup  = new(user, "lore_primer", "<div align='center'>Lore Primer</div>", 650, 900)
-	dat += GLOB.roleplay_readme
-	popup.set_content(dat.Join())
-	popup.open(FALSE)
-
 /datum/preferences/proc/process_link(mob/user, list/href_list)
 
 	if(href_list["bancheck"])

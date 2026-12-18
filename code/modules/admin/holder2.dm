@@ -123,6 +123,7 @@ GLOBAL_PROTECT(href_token)
 		remove_verb(owner, /client/proc/readmin)
 		add_verb(owner, /client/proc/deadmin)
 		GLOB.admins |= C
+		C.refresh_scene_keys()
 		if(!deadmined)
 			C?.native_say?.refresh_channels()
 
@@ -138,6 +139,7 @@ GLOBAL_PROTECT(href_token)
 		GLOB.admins -= owner
 		owner.remove_admin_verbs()
 		owner.holder = null
+		owner.refresh_scene_keys()
 		owner = null
 
 /datum/admins/proc/check_for_rights(rights_required)

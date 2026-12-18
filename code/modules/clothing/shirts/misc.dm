@@ -158,3 +158,15 @@
 	item_state = "vrobe"
 	r_sleeve_status = SLEEVE_NORMAL
 	l_sleeve_status = SLEEVE_NORMAL
+
+/obj/item/clothing/shirt/sweater
+	name = "sweater"
+	desc = "Warm but breathable."
+	icon_state = "sweater"
+	item_state = "sweater"
+	sleeved = 'icons/roguetown/clothing/onmob/helpers/sleeves_shirts.dmi'
+	r_sleeve_status = SLEEVE_NORMAL
+	l_sleeve_status = SLEEVE_NORMAL
+	body_parts_covered = CHEST|VITALS
+	slot_flags = ITEM_SLOT_SHIRT|ITEM_SLOT_ARMOR
+	min_cold_protection_temperature = -40

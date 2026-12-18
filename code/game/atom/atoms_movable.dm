@@ -516,6 +516,18 @@
 /atom/movable/proc/after_being_moved_by_pull(atom/movable/puller)
 	return
 
+/// Move as part of the puller's step. A normal Move would break the pull before closing the gap.
+/atom/movable/proc/follow_puller(atom/movable/puller, turf/previous_tile)
+	moving_from_pull = puller
+	var/update_dir = TRUE
+	for(var/obj/item/grabbing/grab in grabbedby)
+		if(grab.chokehold)
+			update_dir = FALSE
+			break
+	Move(previous_tile, get_dir(src, previous_tile), puller.glide_size, update_dir)
+	after_being_moved_by_pull(puller)
+	moving_from_pull = null
+
 /mob/living/Move_Pulled(atom/movable/A)
 	. = ..()
 	if(!. || !isliving(A))
@@ -743,15 +755,7 @@
 			var/pull_dir = get_dir(src, pulling)
 			//puller and pullee more than one tile away or in diagonal position
 			if(get_dist(src, pulling) > 1 || (moving_diagonally != SECOND_DIAG_STEP && ((pull_dir - 1) & pull_dir)))
-				pulling.moving_from_pull = src
-				var/pulling_update_dir = TRUE
-				for(var/obj/item/grabbing/G in pulling.grabbedby) // only chokeholds prevent turning
-					if(G.chokehold)
-						pulling_update_dir = FALSE
-						break
-				pulling.Move(T, get_dir(pulling, T), glide_size, pulling_update_dir) //the pullee tries to reach our previous position
-				pulling.after_being_moved_by_pull(src)
-				pulling.moving_from_pull = null
+				pulling.follow_puller(src, T)
 			check_pulling()
 
 	//glide_size strangely enough can change mid movement animation and update correctly while the animation is playing

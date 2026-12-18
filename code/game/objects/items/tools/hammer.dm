@@ -7,7 +7,7 @@
 	mob_overlay_icon = 'icons/roguetown/onmob/onmob.dmi'
 	force = DAMAGE_HAMMER
 	usesound = list('sound/items/bsmith1.ogg','sound/items/bsmith2.ogg','sound/items/bsmith3.ogg','sound/items/bsmith4.ogg')
-	possible_item_intents = list(MACE_STRIKE, MACE_SMASH)
+	possible_item_intents = list(MACE_STRIKE, MACE_SMASH, /datum/intent/use/furniture/unanchor, /datum/intent/use/furniture/anchor) // RMH EDIT
 	max_integrity = INTEGRITY_STRONG
 	sharpness = IS_BLUNT
 	wlength = 10
@@ -276,8 +276,8 @@
 	desc = "It's almost asking to be put to work."
 	icon = 'icons/roguetown/weapons/32/clubs.dmi'
 	icon_state = "sledgehammer"
-	possible_item_intents = list(MACE_STRIKE)
-	gripped_intents = list(MACE_HVYSTRIKE, MACE_HVYSMASH)
+	possible_item_intents = list(MACE_STRIKE, /datum/intent/use/furniture/unanchor, /datum/intent/use/furniture/anchor) // RMH EDIT
+	gripped_intents = list(MACE_HVYSTRIKE, MACE_HVYSMASH, /datum/intent/use/furniture/unanchor, /datum/intent/use/furniture/anchor) // RMH EDIT
 	wbalance = EASY_TO_DODGE // Heavy
 	minstr = 8
 

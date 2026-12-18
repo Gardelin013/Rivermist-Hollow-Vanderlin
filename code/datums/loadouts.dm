@@ -663,3 +663,37 @@ GLOBAL_LIST_EMPTY(loadout_items)
 /datum/loadout_item/leather_apron
 	name = "Leather apron"
 	item_path = /obj/item/clothing/cloak/apron/brown
+
+//Winter Stuff
+
+/datum/loadout_item/woolen_collar
+	name = "Woolen Collar"
+	item_path = /obj/item/clothing/neck/woolen
+
+/datum/loadout_item/woolen_scarf
+	name = "Woolen Scarf"
+	item_path = /obj/item/clothing/neck/scarf
+
+/datum/loadout_item/sweater
+	name = "Sweater"
+	item_path = /obj/item/clothing/shirt/sweater
+
+/datum/loadout_item/poncho_winter
+	name = "Winter Poncho"
+	item_path = /obj/item/clothing/cloak/poncho/winter
+
+/datum/loadout_item/shoes_winter
+	name = "Winter Boots"
+	item_path = /obj/item/clothing/shoes/boots/winter
+
+/datum/loadout_item/head_winter
+	name = "Winter Hood"
+	item_path = /obj/item/clothing/head/winter
+
+/datum/loadout_item/wizhat_winter
+	name = "Winter Wizard Hat"
+	item_path = /obj/item/clothing/head/wizhat/winter
+
+/datum/loadout_item/skirt_winter
+	name = "Winter Skirt"
+	item_path = /obj/item/clothing/pants/skirt/winter

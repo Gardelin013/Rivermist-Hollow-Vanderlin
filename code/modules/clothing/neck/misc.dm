@@ -256,6 +256,34 @@
 	AddComponent(/datum/component/item_equipped_movement_rustle, custom_sounds = list(SFX_JINGLE_BELLS))
 	if(bellsound)
 		AddComponent(/datum/component/squeak, list(SFX_COLLARJINGLE), 50, 100, 1)
+
+/obj/item/clothing/neck/woolen
+	name = "woolen collar"
+	desc = "A comfortable and thick collar made of wools and cloth, not protective but it sure keeps your neck warm."
+	icon_state = "woolencollar"
+	item_state = "woolencollar"
+	slot_flags = ITEM_SLOT_NECK|ITEM_SLOT_MOUTH
+	salvage_result = /obj/item/natural/cloth
+	salvage_amount = 1
+	dropshrink = 0.5
+	muteinmouth = FALSE
+	spitoutmouth = FALSE
+	sewrepair = TRUE
+	min_cold_protection_temperature = -40
+
+/obj/item/clothing/neck/scarf
+	name = "woolen scarf"
+	desc = "A comfortable and warm scarf made of wools and cloth, not protective but it sure keeps your neck warm."
+	icon_state = "scarf"
+	item_state = "scarf"
+	slot_flags = ITEM_SLOT_NECK|ITEM_SLOT_MOUTH
+	salvage_result = /obj/item/natural/cloth
+	salvage_amount = 1
+	muteinmouth = FALSE
+	spitoutmouth = FALSE
+	sewrepair = TRUE
+	dyeable = TRUE
+	min_cold_protection_temperature = -40
 //..................................................................................................................................
 /*---------------\
 |			 	 |

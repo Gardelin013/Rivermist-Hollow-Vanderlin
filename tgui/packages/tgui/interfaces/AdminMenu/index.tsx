@@ -112,7 +112,7 @@ export const AdminMenu = () => {
   const query = search.trim().toLowerCase();
   const results = query
     ? catalog.filter((verb) =>
-        query.split(/\s+/).every((word) => verb.haystack.includes(word)),
+        query.split(/\s+/).every((word) => verb.searchName.includes(word)),
       )
     : [];
 
@@ -415,7 +415,7 @@ export const AdminMenu = () => {
               className="AdminMenu__search"
               fluid
               autoFocus
-              placeholder="Search commands by name, description or category..."
+              placeholder="Search commands by name..."
               value={search}
               onChange={setSearch}
             />

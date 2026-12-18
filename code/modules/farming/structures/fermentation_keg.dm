@@ -793,7 +793,8 @@ GLOBAL_LIST_EMPTY(custom_fermentation_recipes)
 
 /obj/structure/fermentation_keg/distiller/setup_water()
 	var/turf/north_turf = get_step(src, NORTH)
-	input = locate(/obj/structure/water_pipe) in north_turf
+	input = installed_water_pipe(north_turf)
+	input?.set_connection(SOUTH)
 
 /obj/structure/fermentation_keg/distiller/return_rotation_chat()
 	if(!input)

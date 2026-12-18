@@ -1088,6 +1088,8 @@ GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/e
 		else
 			. = item_weight
 
+	if(cosmetic_storage)
+		. += cosmetic_storage.get_carry_weight(carrier)
 	var/datum/component/storage/storage = GetComponent(/datum/component/storage)
 	if(storage)
 		var/modifier = 1

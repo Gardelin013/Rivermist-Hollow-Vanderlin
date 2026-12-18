@@ -85,22 +85,9 @@
 
 	var/turf/T = get_turf(interacting_with)
 
-	for(var/obj/structure/structure in T)
-		if(structure.rotation_structure && !ispath(placed_type, /obj/structure/water_pipe))
-			return ITEM_INTERACT_BLOCKING
-
-		if(structure.accepts_water_input && !ispath(placed_type, /obj/structure/rotation_piece))
-			if(place_behavior != PLACE_ON_PIPE)
-				return ITEM_INTERACT_BLOCKING
-			if((place_behavior == PLACE_ON_PIPE) && !istype(structure, /obj/structure/water_pipe))
-				return ITEM_INTERACT_BLOCKING
-
-		if(istype(structure, placed_type))
-			return ITEM_INTERACT_BLOCKING
-
-	if(place_behavior == PLACE_ON_PIPE)
-		if(!(locate(/obj/structure/water_pipe) in T))
-			return ITEM_INTERACT_BLOCKING
+	// RMH EDIT - building and reattaching a component use the same clearance rules.
+	if(engineering_placement_blocker(T, placed_type, place_behavior == PLACE_ON_PIPE))
+		return ITEM_INTERACT_BLOCKING
 
 	visible_message("[user] starts placing down [src].", "You start to place [src].")
 	if(!do_after(user, 1.2 SECONDS - GET_MOB_SKILL_VALUE_OLD(user, /datum/attribute/skill/craft/engineering), T))
