@@ -369,6 +369,13 @@
 	craftdiff = 1
 	category = "Neck"
 
+/datum/repeatable_crafting_recipe/sewing/woolenneck
+	name = "woolen collar"
+	output = /obj/item/clothing/neck/woolen
+	requirements = list(/obj/item/natural/cloth = 3)
+	craftdiff = 1
+	category = "Neck"
+
 /datum/repeatable_crafting_recipe/sewing/keffiyeh
 	name = "keffiyeh"
 	requirements = list(/obj/item/natural/cloth = 2, /obj/item/natural/fibers = 1,)
@@ -493,6 +500,13 @@
 	requirements = list(/obj/item/natural/fibers = 1,\
 					/obj/item/alch/herb/salvia = 2)
 	output = /obj/item/clothing/head/flowercrown/salvia
+
+/datum/repeatable_crafting_recipe/sewing/neck/scarf
+	name = "woolen scarf"
+	output = /obj/item/clothing/neck/scarf
+	requirements = list(/obj/item/natural/cloth = 3)
+	craftdiff = 1
+	category = "Neck"
 
 /*.............. recipes requiring skill 2 ..............*/
 /datum/repeatable_crafting_recipe/sewing/gambeson
@@ -1092,8 +1106,71 @@
 	craftdiff = 3
 	category = "Belt"
 
+/datum/repeatable_crafting_recipe/sewing/shoes/boots/winter
+	name = "winter boots"
+	requirements = list(
+		/obj/item/natural/hide = 1,
+		/obj/item/natural/cloth = 1,
+	)
+	output = /obj/item/clothing/shoes/boots/winter
+	category = "Shoes"
+	craftdiff = 3
+
+/datum/repeatable_crafting_recipe/sewing/wizhat/winter
+	name = "winter wizard hat"
+	output = /obj/item/clothing/head/wizhat/winter
+	requirements = list(
+		/obj/item/natural/cloth = 2,
+		/obj/item/natural/fibers = 2,
+		/obj/item/natural/fur = 1
+		)
+	craftdiff = 4
+	category = "Hat"
+
+/datum/repeatable_crafting_recipe/sewing/skirt/winter
+	name = "winter skirt"
+	output = /obj/item/clothing/pants/skirt/winter
+	requirements = list(
+		/obj/item/natural/cloth = 2,
+		/obj/item/natural/fibers = 1,
+		/obj/item/natural/fur = 1
+		)
+	craftdiff = 3
+	category = "Pants"
 
 /* .............. recipes requiring skill 4 ..............*/
+
+/datum/repeatable_crafting_recipe/sewing/shirt/sweater
+	name = "sweater"
+	output = /obj/item/clothing/shirt/sweater
+	requirements = list(
+		/obj/item/natural/cloth = 2,
+		/obj/item/natural/fibers = 4,
+	)
+	category = "Armor"
+	craftdiff = 4
+
+/datum/repeatable_crafting_recipe/sewing/poncho/winter
+	name = "winter poncho"
+	output = /obj/item/clothing/cloak/poncho/winter
+	requirements = list(
+		/obj/item/natural/cloth = 2,
+		/obj/item/natural/fibers = 1,
+		/obj/item/natural/fur = 1
+		)
+	craftdiff = 4
+	category = "Cloak"
+
+/datum/repeatable_crafting_recipe/sewing/head/winter
+	name = "winter hood"
+	requirements = list(
+		/obj/item/natural/cloth = 1,
+		/obj/item/natural/fibers = 1,
+		/obj/item/natural/fur = 1
+		)
+	output = /obj/item/clothing/head/winter
+	craftdiff = 4
+	category = "Hat"
 
 /datum/repeatable_crafting_recipe/sewing/camisole
 	name = "Camisole"

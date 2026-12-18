@@ -317,3 +317,25 @@
 	item_state = "seecloak"
 	boobed = FALSE
 	sleeved = 'icons/roguetown/clothing/onmob/cloaks.dmi'
+
+/obj/item/clothing/cloak/poncho/winter
+	name = "winter poncho"
+	desc = "A warm garment that is usually draped across ones upper body."
+	color = null
+	icon_state = "winter_poncho"
+	item_state = "winter_poncho"
+	slot_flags = ITEM_SLOT_CLOAK
+	boobed = FALSE
+	sleeved = FALSE
+	detail_tag = "_detail"
+	color = "#FFFFFF"
+	detail_color = "#FFFFFF"
+	salvage_result = /obj/item/natural/fur
+	salvage_result = /obj/item/natural/cloth
+	salvage_result = /obj/item/natural/fibers
+	salvage_amount = 1
+	min_cold_protection_temperature = -40
+
+/obj/item/clothing/cloak/poncho/winter/Initialize(mapload, ...)
+	. = ..()
+	AddComponent(/datum/component/storage/concrete/grid/coin_pouch)
