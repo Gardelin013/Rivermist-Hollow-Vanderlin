@@ -57,6 +57,12 @@ GARMENTS = {
     "bikini_top": "modular_rmh/icons/clothing/underwear/onmob/bra.dmi",
     "exoticsilkbra": "modular_rmh/icons/clothing/onmob/shirts.dmi",
     "shibari": "modular_rmh/icons/clothing/underwear/onmob/shibari.dmi",
+    "cloth_bedsheet": "modular_rmh/icons/clothing/onmob/bedsheets.dmi",
+    "pelt_bedsheet": "modular_rmh/icons/clothing/onmob/bedsheets.dmi",
+    "wool_bedsheet": "modular_rmh/icons/clothing/onmob/bedsheets.dmi",
+    "double_pelt_bedsheet": "modular_rmh/icons/clothing/onmob/bedsheets.dmi",
+    "fabric_bedsheet": "modular_rmh/icons/clothing/onmob/bedsheets.dmi",
+    "double_fabric_bedsheet": "modular_rmh/icons/clothing/onmob/bedsheets.dmi",
 }
 
 

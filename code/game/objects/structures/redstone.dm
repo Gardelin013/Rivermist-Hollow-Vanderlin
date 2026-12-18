@@ -308,7 +308,7 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 	if(user.used_intent.type == INTENT_HARM)
 		playsound(src, 'sound/combat/hits/punch/punch (1).ogg', 100, FALSE, -1)
 		triggerplate()
-		anchored = !anchored
+		set_anchored(!anchored) // RMH EDIT - release GRAB and its slowdown when secured by hand.
 
 /obj/structure/activator
 	name = "activator"

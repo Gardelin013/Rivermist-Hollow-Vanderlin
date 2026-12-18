@@ -33,6 +33,14 @@
 	icon_state = "exoticsilkbra"
 
 //kazengite content
+/obj/item/clothing/shirt/undershirt/easttats
+	ignore_sleeves_code = FALSE
+	sleeved = 'modular_rmh/icons/clothing/onmob/helpers/sleeves_shirts.dmi'
+	sleevetype = "shirt"
+	nodismemsleeves = FALSE
+	r_sleeve_zone = null
+	l_sleeve_zone = null
+
 /obj/item/clothing/shirt/undershirt/eastshirt1
 	icon = 'modular_rmh/icons/clothing/shirts.dmi'
 	mob_overlay_icon = 'modular_rmh/icons/clothing/onmob/shirts.dmi'

@@ -114,7 +114,7 @@
 	for(var/direction in GLOB.cardinals)
 		var/turf/cardinal_turf = get_step(src, direction)
 		for(var/obj/structure/water_pipe/structure in cardinal_turf)
-			if(!valid_water_connection(REVERSE_DIR(direction), structure))
+			if(!structure.anchored || !valid_water_connection(REVERSE_DIR(direction), structure))
 				continue
 			structure.set_connection(get_dir(structure, src))
 
