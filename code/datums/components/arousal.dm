@@ -113,6 +113,7 @@
 	handle_passive_orgasm()
 	handle_orgasm_cooling()
 	handle_ear_flick()
+	handle_body_warmth() //RMH EDITED
 
 /// High arousal makes flickable ears twitch on a fixed interval.
 /datum/component/arousal/proc/handle_ear_flick()
@@ -846,6 +847,7 @@
 			to_chat(user, span_love("Finally finally finally!"))
 
 	add_orgasm_strain(user)
+	warm_after_climax(user) //RMH EDITED
 
 	// A worn strapon is no penis, so its wearer follows the edging rules for a vagina.
 	if(user.has_real_penis())

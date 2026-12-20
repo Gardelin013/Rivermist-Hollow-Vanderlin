@@ -5485,6 +5485,8 @@
 #include "modular_rmh\modular\temperature\body_warmth.dm"
 #include "modular_rmh\modular\temperature\clothing_warmth.dm"
 #include "modular_rmh\modular\temperature\exposure.dm"
+#include "modular_rmh\modular\temperature\thermometer_hud.dm"
+#include "modular_rmh\modular\temperature\warmth_sources.dm"
 #include "modular_rmh\modular\toggles_menu\toggles_menu.dm"
 #include "modular_rmh\modular\toggles_menu\toggles_menu_hooks.dm"
 #include "modular_rmh\modular\weather_extras\barometer.dm"

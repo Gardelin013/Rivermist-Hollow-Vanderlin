@@ -153,3 +153,44 @@
 	var/obj/item/clothing/neck/snscarf/scarf = allocate(/obj/item/clothing/neck/snscarf)
 	TEST_ASSERT(human.equip_to_slot_or_del(scarf, ITEM_SLOT_NECK), "Could not put on the scarf")
 	TEST_ASSERT(human.get_cold_protection(-12) > hat_only, "A scarf adds no warmth to a hat")
+
+/// Comforts warm a cold body only up to their cap, strong drink warms more than weak, the thermometer follows the self-check bands, and a hot spring replaces the air around a soaking body.
+/datum/unit_test/body_warmth_sources
+
+/datum/unit_test/body_warmth_sources/Run()
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human, run_loc_floor_bottom_left)
+	human.pending_warmth_change = 0
+	human.recent_exertion = 0
+	human.bodytemperature = 20
+	human.warm_body(5)
+	TEST_ASSERT_EQUAL(human.bodytemperature, 25, "warm_body did not warm a cold body by the amount asked")
+	TEST_ASSERT_EQUAL(human.handle_body_warmth_sources(), 5, "The warmth from warm_body is missing from the trend")
+	TEST_ASSERT_EQUAL(human.pending_warmth_change, 0, "The trend did not take the pending warmth")
+	human.bodytemperature = COMFORT_WARMTH_CAP - 0.5
+	human.warm_body(5)
+	TEST_ASSERT_EQUAL(human.bodytemperature, COMFORT_WARMTH_CAP, "warm_body went past its cap")
+	human.bodytemperature = COMFORT_WARMTH_CAP + 2
+	human.warm_body(5)
+	TEST_ASSERT_EQUAL(human.bodytemperature, COMFORT_WARMTH_CAP + 2, "warm_body changed a body already past its cap")
+
+	var/datum/reagent/consumable/ethanol/drink = allocate(/datum/reagent/consumable/ethanol)
+	drink.boozepwr = 15
+	TEST_ASSERT_EQUAL(drink.get_drink_warmth(), 0, "A weak drink gives warmth")
+	drink.boozepwr = 30
+	var/ale_warmth = drink.get_drink_warmth()
+	drink.boozepwr = 70
+	TEST_ASSERT(drink.get_drink_warmth() > ale_warmth, "Strong drink warms no more than ale")
+
+	var/list/expected_readings = list("5" = "very_cold", "30" = "cold", "37" = "normal", "40" = "hot", "45" = "very_hot")
+	for(var/body_temperature in expected_readings)
+		human.bodytemperature = text2num(body_temperature)
+		TEST_ASSERT_EQUAL(human.get_thermometer_reading(), expected_readings[body_temperature], "Wrong thermometer reading at [body_temperature] degrees")
+	human.bodytemperature = 5
+	ADD_TRAIT(human, TRAIT_RESISTCOLD, TRAIT_GENERIC)
+	TEST_ASSERT_EQUAL(human.get_thermometer_reading(), "normal", "A body that resists cold reads cold")
+	REMOVE_TRAIT(human, TRAIT_RESISTCOLD, TRAIT_GENERIC)
+
+	var/turf/spring_turf = get_turf(human)
+	TEST_ASSERT_EQUAL(human.get_felt_temperature(-10, spring_turf), -10, "Test setup: the air is not felt as it is")
+	allocate(/obj/structure/hotspring/border/two, spring_turf)
+	TEST_ASSERT(human.get_felt_temperature(-10, spring_turf) > AMBIENT_COMFORT_MAX, "A body soaking in a hot spring feels the winter air")

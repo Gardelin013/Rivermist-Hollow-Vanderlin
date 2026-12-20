@@ -60,6 +60,12 @@
 		snow_melt_damage = SNOW_MELT_DAMAGE_CLEAR
 	return snow_melt_damage
 
+/// The snow effect of the weather running now, or null while no snow falls.
+/datum/controller/subsystem/ParticleWeather/proc/get_falling_snow()
+	if(!runningWeather?.running || runningWeather.target_trait != PARTICLEWEATHER_SNOW)
+		return null
+	return istype(weather_special_effect, /datum/weather_effect/snow) ? weather_special_effect : null
+
 /datum/weather_effect
 	/// Snow piles one subsystem fire may create under this effect.
 	var/piles_per_fire = SNOW_PILES_PER_FIRE
@@ -67,12 +73,15 @@
 /datum/weather_effect/snow
 	/// Layer of the first pile of a drift; the rest are layer 1.
 	var/drift_center_layer = 2
+	/// Percent chance per pile process that this snow fills the walk marks of an open-air pile.
+	var/track_fill_chance = 50
 
 /datum/weather_effect/snow/gentle
 	name = "gentle snow effect"
 	probability = 13
 	drift_center_layer = 1
 	piles_per_fire = 13
+	track_fill_chance = 15
 
 /// Whether a drift may spread onto this turf.
 /datum/weather_effect/snow/proc/can_drift_onto(turf/target_turf)
@@ -133,6 +142,8 @@
 /obj/structure/snow
 	/// Living crossings since the pile last gained a layer.
 	var/crossings = 0
+	/// Whether anyone walked the pile since fresh snow last covered it.
+	var/has_tracks = FALSE
 
 /obj/structure/snow/proc/get_melt_damage()
 	if(snowed_turf?.temperature_modification > 0)
@@ -144,6 +155,7 @@
 	object_slowdown = get_slowdown()
 
 /obj/structure/snow/proc/add_crossing()
+	has_tracks = TRUE
 	if(crossings >= SNOW_PACKED_CROSSINGS)
 		return
 	crossings++
@@ -152,9 +164,18 @@
 
 /// Fresh snow fills the walk marks and loosens the packed snow.
 /obj/structure/snow/proc/cover_tracks()
+	has_tracks = FALSE
 	crossings = 0
 	for(var/direction in diged)
 		diged[direction] = FALSE
+
+/// Falling snow fills the walk marks of a pile under the open sky, by chance each process.
+/obj/structure/snow/proc/try_refill_tracks(datum/weather_effect/snow/falling = SSParticleWeather.get_falling_snow())
+	if(!falling || !prob(falling.track_fill_chance) || !snowed_turf?.is_weather_exposed())
+		return
+	cover_tracks()
+	update_slowdown()
+	update_appearance(UPDATE_OVERLAYS)
 
 /// An empty hand packs a snowball out of the pile, which wears the pile down a little.
 /obj/structure/snow/attack_hand(mob/user, list/modifiers)

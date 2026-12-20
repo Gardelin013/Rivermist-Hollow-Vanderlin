@@ -213,8 +213,11 @@ GLOBAL_LIST_EMPTY(clothing_warmth_by_type)
 			. += soaked * get_coverage_weight(worn.get_thermal_coverage()) * WET_CLOTHING_COOLING
 	. = min(., WET_CLOTHING_COOLING)
 
-/// The surrounding temperature as the body feels it. Above the comfort band warm clothing adds heat; wet clothes, water and shade take it off.
+/// The surrounding temperature as the body feels it. Warm water it soaks in replaces the air. Above the comfort band warm clothing adds heat; wet clothes, water and shade take it off.
 /mob/living/carbon/human/proc/get_felt_temperature(loc_temp, turf/location)
+	var/soaking_temperature = get_soaking_temperature(location)
+	if(!isnull(soaking_temperature))
+		return soaking_temperature
 	if(loc_temp <= AMBIENT_COMFORT_MAX)
 		return loc_temp
 	var/felt = loc_temp + get_clothing_heat_load() - get_wet_cooling()

@@ -186,6 +186,8 @@
 	var/melt_damage = get_melt_damage()
 	if(melt_damage)
 		damage_act(melt_damage)
+	else if(has_tracks)
+		try_refill_tracks()
 	//RMH EDITED END
 
 /obj/structure/snow/proc/get_slowdown()
@@ -322,6 +324,7 @@
 	if(!(key in diged) || diged[key])
 		return
 	diged[key] = TRUE
+	has_tracks = TRUE
 	//RMH EDITED END
 	update_appearance(UPDATE_OVERLAYS)
 

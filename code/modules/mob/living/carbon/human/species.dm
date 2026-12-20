@@ -2353,6 +2353,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			// Just natural regulation in comfort zone
 			H.adjust_bodytemperature(natural_adjustment)
 			H.bodytemperature_trend = natural_adjustment //RMH EDITED
+		H.bodytemperature_trend += H.handle_body_warmth_sources() //RMH EDITED
 
 	// Apply temperature damage and effects
 	handle_temperature_effects(H)
