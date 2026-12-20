@@ -521,12 +521,6 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 		return "weapons"
 	return "misc"
 
-/datum/preferences/proc/character_creator_loadout_categories()
-	. = list()
-	for(var/datum/loadout_item/item as anything in GLOB.loadout_items)
-		if(item.item_path)
-			.["[item.type]"] = character_creator_loadout_category(item.item_path)
-
 // ---- TGUI data ----
 
 /datum/preferences/ui_static_data(mob/user)
@@ -535,7 +529,6 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 		return
 	.["cc_origins"] = character_creator_origin_catalog()
 	.["cc_subclasses"] = character_creator_subclass_catalog()
-	.["cc_loadout_categories"] = character_creator_loadout_categories()
 	.["cc_species_groups"] = character_creator_species_groups()
 	.["cc_species_desc"] = character_creator_species_descriptions()
 	.["cc_loadout_catalog"] = character_creator_loadout_catalog()

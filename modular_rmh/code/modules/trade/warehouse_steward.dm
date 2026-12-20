@@ -22,6 +22,13 @@
 		return FALSE
 	SStgui.try_update_ui(user, src, ui)
 
+/// Catalogue tooltips never change in a round, so they go out once and not with every update.
+/obj/structure/fake_machine/steward/ui_static_data(mob/user)
+	var/list/data = list()
+	if(SStreasury.city_virtual_enabled && can_manage_city_trade(user) && user.can_read(src, TRUE))
+		data["tooltips"] = SStreasury.city_trade_tooltips(include_imports = TRUE)
+	return data
+
 /obj/structure/fake_machine/steward/ui_data(mob/user)
 	var/list/data = get_city_trade_ui_data(user)
 	if(can_manage_banker_warehouse(user))
@@ -34,8 +41,9 @@
 	var/mob/user = ui?.user
 	if(. || !can_use_steward_trade(user))
 		return
-	if(handle_city_trade_action(action, params, user))
-		return TRUE
+	var/city_result = handle_city_trade_action(action, params, user)
+	if(!isnull(city_result))
+		return city_result
 	if(!can_manage_banker_warehouse(user))
 		return
 	var/datum/rmh_trade_warehouse/warehouse = rmh_trade_warehouse(trade_warehouse_id, "banker", src)

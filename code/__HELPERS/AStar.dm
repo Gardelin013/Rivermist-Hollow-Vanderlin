@@ -56,20 +56,23 @@ Actual Adjacent procs :
 /proc/HeapPathWeightCompare(list/a, list/b)
 	return b[TOTAL_COST_F] - a[TOTAL_COST_F]
 
-/proc/get_path_to(atom/movable/requester, end, dist, maxnodes, maxnodedepth = 30, mintargetdist, adjacent = /turf/proc/reachableTurftest, id = null, turf/exclude = null, simulated_only = TRUE, check_z_levels = TRUE)
+/proc/get_path_to(atom/movable/requester, end, dist, maxnodes, maxnodedepth = 30, mintargetdist, adjacent = /turf/proc/reachableTurftest, id = null, turf/exclude = null, simulated_only = TRUE, check_z_levels = TRUE, max_expansions = 0)
 	var/l = SSpathfinder.mobs.getfree(requester)
 	while (!l)
 		stoplag(3)
 		if(QDELETED(requester)) // check if we've stopped existing, since we slept
 			return list() // no path, we got deleted
 		l = SSpathfinder.mobs.getfree(requester)
-	var/list/path = AStar(requester, end, dist, maxnodes, maxnodedepth, mintargetdist, adjacent, id, exclude, simulated_only, check_z_levels)
+	var/list/path = AStar(requester, end, dist, maxnodes, maxnodedepth, mintargetdist, adjacent, id, exclude, simulated_only, check_z_levels, max_expansions = max_expansions)
 	SSpathfinder.mobs.found(l)
 	if (!path)
 		path = list()
 	return path
 
-/proc/AStar(atom/movable/requester, _end, dist, maxnodes, maxnodedepth = 30, mintargetdist, adjacent = /turf/proc/reachableTurftest, id = null, turf/exclude = null, simulated_only = TRUE, check_z_levels = TRUE, return_closest = FALSE)
+/// max_expansions caps how many nodes one search may expand, so an unreachable goal costs a bounded search
+/// instead of a flood of everything within maxnodedepth; 0 means no cap. A capped closest-approach search
+/// returns the path to the best node found so far.
+/proc/AStar(atom/movable/requester, _end, dist, maxnodes, maxnodedepth = 30, mintargetdist, adjacent = /turf/proc/reachableTurftest, id = null, turf/exclude = null, simulated_only = TRUE, check_z_levels = TRUE, return_closest = FALSE, max_expansions = 0)
 	var/turf/end = get_turf(_end)
 	var/turf/start = get_turf(requester)
 	if (!start || !end)
@@ -88,6 +91,7 @@ Actual Adjacent procs :
 	var/list/path = null
 	var/list/best_node = null
 	var/best_heuristic = call(start, dist)(end, requester)
+	var/expansions = 0
 	var/const/ALL_DIRS = NORTH|SOUTH|EAST|WEST
 
 	// Create initial node
@@ -133,16 +137,15 @@ Actual Adjacent procs :
 			CHECK_TICK
 			continue
 
+		if(max_expansions && ++expansions > max_expansions)
+			break
+
+		var/obj/structure/stairs/source_stairs = locate(/obj/structure/stairs) in cur_turf
 		for(var/dir_to_check in GLOB.cardinals)
 			if(!(cur[BLOCKED_FROM] & dir_to_check))
 				continue
 
-			var/turf/T = get_step(cur_turf, dir_to_check)
-
-			var/obj/structure/stairs/source_stairs = locate(/obj/structure/stairs) in cur_turf
-			if(source_stairs)
-				T = source_stairs.get_transit_destination(dir_to_check)
-
+			var/turf/T = source_stairs ? source_stairs.get_transit_destination(dir_to_check) : get_step(cur_turf, dir_to_check)
 			if(!T || T == exclude)
 				continue
 
@@ -198,7 +201,7 @@ Actual Adjacent procs :
  * Finds a normal A* path, or a path to the closest reachable turf when the
  * destination itself is blocked. The fallback never moves away from the goal.
  */
-/proc/get_path_to_closest_approach(atom/movable/requester, atom/end, dist, maxnodes, maxnodedepth = 30, mintargetdist, adjacent = /turf/proc/reachableTurftest, id = null, turf/exclude = null, simulated_only = TRUE, check_z_levels = TRUE)
+/proc/get_path_to_closest_approach(atom/movable/requester, atom/end, dist, maxnodes, maxnodedepth = 30, mintargetdist, adjacent = /turf/proc/reachableTurftest, id = null, turf/exclude = null, simulated_only = TRUE, check_z_levels = TRUE, max_expansions = 0)
 	var/pathfinder_slot = SSpathfinder.mobs.getfree(requester)
 	while(!pathfinder_slot)
 		stoplag(3)
@@ -206,7 +209,7 @@ Actual Adjacent procs :
 			return list()
 		pathfinder_slot = SSpathfinder.mobs.getfree(requester)
 
-	var/list/path = AStar(requester, end, dist, maxnodes, maxnodedepth, mintargetdist, adjacent, id, exclude, simulated_only, check_z_levels, return_closest = TRUE)
+	var/list/path = AStar(requester, end, dist, maxnodes, maxnodedepth, mintargetdist, adjacent, id, exclude, simulated_only, check_z_levels, return_closest = TRUE, max_expansions = max_expansions)
 	SSpathfinder.mobs.found(pathfinder_slot)
 	return path || list()
 

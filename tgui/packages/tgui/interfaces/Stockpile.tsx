@@ -10,7 +10,7 @@ import { Window } from '../layouts';
 import { TradeCatalog, tradePageStyle, tradeRowStyle } from './_common/TradeCatalog';
 import type { TradeCatalogRow, TradeCategory } from './_common/TradeCatalog';
 import { TradeItemName } from './_common/TradeItemName';
-import type { TradeTooltipFields } from './_common/TradeItemName';
+import type { TradeItemTooltip, TradeTooltipFields } from './_common/TradeItemName';
 
 // ---------------------------------------------------------------------------
 // Types (match stockpile ui_data)
@@ -56,6 +56,8 @@ type StockpileData = {
   can_read: BooleanLike;
   is_full: BooleanLike;
   items: StockItem[];
+  /** Static data: catalogue tooltips keyed by a stock row's ref. */
+  tooltips?: Record<string, TradeItemTooltip>;
   categories?: string[];
   local_categories?: TradeCategory[];
   local_rows?: LocalItem[];
@@ -263,7 +265,7 @@ export const Stockpile = () => {
   const canRead = !!data.can_read;
   const isFull = !!data.is_full;
   const [compact, setCompact] = useState(false);
-  const stockItems = data.items ?? [];
+  const stockItems = (data.items ?? []).map((item) => ({ ...item, tooltip: data.tooltips?.[item.ref] }));
   const bounties = isFull ? data.bounties ?? [] : [];
   const labels = data.categories ?? [...new Set(stockItems.map((item) => item.category || 'City stock'))];
   const categories = [

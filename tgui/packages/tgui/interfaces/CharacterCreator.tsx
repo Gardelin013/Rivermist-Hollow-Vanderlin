@@ -130,23 +130,6 @@ type SmallclothesEntry = {
   name: string;
   color: string | null;
 };
-type LoadoutCatalogEntry = {
-  name: string;
-  desc: string;
-  point_cost: number;
-  typepath: string;
-  icon: string;
-  nobility_locked: Booleanish;
-};
-type LoadoutSlotData = {
-  slot: number;
-  item_name: string | null;
-  typepath: string | null;
-  point_cost: number;
-  custom_name: string | null;
-  custom_desc: string | null;
-  custom_hex: string | null;
-};
 type JobChoice = { value: string };
 type StatLine = { name: string; value: number };
 type TraitLine = { name: string; desc: string };
@@ -346,10 +329,6 @@ type CreatorData = {
   speech_moans: Booleanish;
   strength_voice_pitch: Booleanish;
   moan_selection: string;
-  loadout_catalog: LoadoutCatalogEntry[];
-  loadout_slots: LoadoutSlotData[];
-  loadout_points: { total: number; spent: number; remaining: number };
-  loadout_presets: { slot: number; summary: string }[];
   body_build?: string | null;
   body_build_name?: string;
   body_build_options?: { id: string; name: string }[];
@@ -373,7 +352,6 @@ type CreatorData = {
   cc_lang?: string;
   cc_origins?: { origins: OriginEntry[]; groups: OriginGroup[] };
   cc_subclasses?: Record<string, SubclassEntry[]>;
-  cc_loadout_categories?: Record<string, string>;
   cc_culture?: string;
   cc_cultures_available?: string[];
   cc_subclass_prefs?: Record<string, string>;

@@ -202,7 +202,6 @@ GLOBAL_VAR_INIT(character_setup_debug, FALSE)
 	.["thumbs"] = character_setup_thumbnail_catalog()
 	.["species_options"] = character_setup_species_options()
 	.["smallclothes_catalog"] = character_setup_smallclothes_static()
-	.["loadout_catalog"] = character_setup_loadout_static(user)
 	.["job_categories"] = character_setup_job_categories(user)
 	.["speech_bark_options"] = speech_bark_catalog()
 	character_setup_log_op("ui_static_data", _t, "thumbs=[length(.["thumbs"])] species=[length(.["species_options"])]")
@@ -604,13 +603,30 @@ GLOBAL_VAR_INIT(character_setup_debug, FALSE)
 			ready_button.update_appearance(UPDATE_ICON)
 			break
 		SEND_SIGNAL(lobby_hud, COMSIG_HUD_PLAYER_READY_TOGGLE)
-	character_setup_push_lobby_menus()
+	character_setup_push_lobby_menus(src)
 	return TRUE
 
-/// Open lobby menus show the ready count, so every ready toggle refreshes them.
-/proc/character_setup_push_lobby_menus()
+/// Open lobby menus show the ready count. A toggle changes only those two numbers for everyone but
+/// the player who toggled, so the others get the numbers alone; the window keeps the rest of its data.
+/proc/character_setup_push_lobby_menus(mob/dead/new_player/toggled)
+	var/ready_count = 0
 	for(var/mob/dead/new_player/lobby_player as anything in GLOB.new_player_list)
-		lobby_player.client?.prefs?.character_setup_queue_push()
+		if(lobby_player.ready == PLAYER_READY_TO_PLAY)
+			ready_count++
+	var/list/counters = list(
+		"round_ready_players" = ready_count,
+		"round_total_players" = length(GLOB.new_player_list),
+	)
+	for(var/mob/dead/new_player/lobby_player as anything in GLOB.new_player_list)
+		var/datum/preferences/lobby_prefs = lobby_player.client?.prefs
+		if(!lobby_prefs)
+			continue
+		if(lobby_player == toggled)
+			lobby_prefs.character_setup_queue_push()
+			continue
+		for(var/datum/tgui/menu as anything in lobby_prefs.open_uis)
+			if(menu.user == lobby_player)
+				menu.send_update(counters)
 
 /mob/dead/new_player/proc/character_setup_chargen_join_round()
 	if(!SSticker?.IsRoundInProgress())
@@ -952,10 +968,6 @@ GLOBAL_VAR_INIT(character_setup_debug, FALSE)
 	data["speech_moans"] = !!read_preference(/datum/preference/toggle/speech_moans)
 	data["strength_voice_pitch"] = !!read_preference(/datum/preference/toggle/strength_voice_pitch)
 	data["moan_selection"] = moan_selection || MOANPACK_TYPE_DEF
-
-	data["loadout_slots"] = character_setup_loadout_slots_data()
-	data["loadout_points"] = character_setup_loadout_points_data()
-	data["loadout_presets"] = character_setup_loadout_presets_data()
 
 	var/combat_music_name = combat_music?.shortname ? combat_music.shortname : combat_music?.name
 	data["combat_music"] = combat_music_name || "Default"

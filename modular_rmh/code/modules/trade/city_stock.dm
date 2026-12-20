@@ -612,6 +612,17 @@
 			return stock
 	return null
 
+/// Catalogue tooltips keyed by city trade id. They never change in a round, so a window sends them once as static data.
+/datum/controller/subsystem/treasury/proc/city_trade_tooltips(include_imports = FALSE)
+	var/list/tooltips = list()
+	for(var/datum/stock/stock as anything in stockpile_datums)
+		if(!istype(stock, /datum/stock/stockpile) && !(include_imports && istype(stock, /datum/stock/import)))
+			continue
+		var/list/tooltip = rmh_trade_tooltip(stock.item_type)
+		if(tooltip)
+			tooltips[stock.city_trade_id] = tooltip
+	return tooltips
+
 /datum/controller/subsystem/treasury/proc/refresh_city_trade_uis()
 	for(var/obj/structure/fake_machine/machine as anything in SSroguemachine.stock_machines)
 		SStgui.update_uis(machine)

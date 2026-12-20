@@ -45,6 +45,13 @@
 			ui.set_autoupdate(FALSE)
 		ui.open()
 
+/// Catalogue tooltips never change in a round, so they go out once and not with every update.
+/obj/structure/fake_machine/stockpile/ui_static_data(mob/user)
+	var/list/data = list()
+	if(withdraw_tab && user.can_read(src, TRUE))
+		data["tooltips"] = SStreasury.city_trade_tooltips()
+	return data
+
 /obj/structure/fake_machine/stockpile/ui_data(mob/user)
 	var/list/data = list()
 	data["title"] = stockpile_title
@@ -87,14 +94,20 @@
 			if(!withdraw_tab.refund(get_turf(usr)) && withdraw_tab.budget)
 				say("Could not dispense the balance.")
 			return TRUE
+		// A completed sale has already pushed every trade window, this one included.
+		// Only a refused sale needs the push from returning TRUE, to replace the stale quote.
 		if("withdraw")
-			if(withdraw_tab.buy_city_stock(params["ref"], params["price"], usr, params["quality_key"], params["revision"]) && !QDELETED(src))
+			if(!withdraw_tab.buy_city_stock(params["ref"], params["price"], usr, params["quality_key"], params["revision"]))
+				return TRUE
+			if(!QDELETED(src))
 				play_stockpile_delivery()
-			return TRUE
+			return FALSE
 		if("buy_local")
-			if(withdraw_tab.buy_banker_lot(params, usr) && !QDELETED(src))
+			if(!withdraw_tab.buy_banker_lot(params, usr))
+				return TRUE
+			if(!QDELETED(src))
 				play_stockpile_delivery()
-			return TRUE
+			return FALSE
 //RMH EDITED END
 
 /obj/structure/fake_machine/stockpile/proc/play_stockpile_delivery()
@@ -244,7 +257,6 @@
 			"ref" = A.city_trade_id,
 			"name" = can_read ? A.name : stars(A.name),
 			"desc" = can_read ? A.desc : stars(A.desc),
-			"tooltip" = can_read ? rmh_trade_tooltip(A.item_type) : null,
 			"category" = A.city_category,
 			"held" = virtual ? A.get_city_amount() : A.get_held_count(),
 			"limit" = virtual ? A.get_quality_limit(1) : null,

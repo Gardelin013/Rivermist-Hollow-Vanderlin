@@ -63,8 +63,9 @@
 			parent_structure.say("This lot or its price changed.")
 		complete_transaction()
 		return FALSE
+	// finish_purchase() pushes every stockpile and steward window, and those are all the banker terminals.
 	finish_purchase(item, user, price, "Banker warehouse sale: [warehouse.id], lot [params["listing_id"]]")
-	warehouse.refresh_terminals()
+	warehouse.drop_queued_refresh()
 	return TRUE
 
 /datum/withdraw_tab/proc/finish_purchase(obj/item/item, mob/user, price, treasury_source)
