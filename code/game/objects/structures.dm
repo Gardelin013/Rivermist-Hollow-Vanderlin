@@ -25,7 +25,7 @@
 	/// Where hiders go, for messages: "in", "under" or "behind".
 	var/hide_preposition = "in"
 
-	/// Словарь названий спрайтов, используемых в конкретные праздники.
+	/// A dictionary of sprite names used for specific holidays.
 	VAR_PROTECTED/list/holiday_icon_states = list()
 
 /obj/structure/Initialize()
@@ -257,16 +257,16 @@
 		crumpled_mob.AdjustKnockdown(levels * 20)
 		crumpled_mob.take_overall_damage(impact_damage, damage_type = BCLASS_BLUNT)
 
-/// Геттер для получения названия спрайта под какой-либо праздник.
-/// Возвращает значение по ключу из `holiday_icon_states` либо ничего.
+/// Getter for obtaining the name of the sprite for a particular holiday.
+/// Returns the value corresponding to the key from `holiday_icon_states` or nothing.
 /obj/structure/proc/get_holiday_sprite()
 	PROTECTED_PROC(TRUE)
 	for(var/holiday_id in src.holiday_icon_states)
 		if(is_decor_holiday_active(holiday_id))
 			return src.holiday_icon_states[holiday_id]
 
-/// Прок для применения праздничного спрайта к структуре.
-/// Если спрайта нет - остается стандартный или переопределенный в наследниках.
+/// Proceed to apply the holiday sprite to the structure.
+/// If there is no sprite, the standard one remains, or the one overridden in the descendants.
 /obj/structure/proc/setup_holiday_sprite()
 	PROTECTED_PROC(TRUE)
 	src.icon_state = src.get_holiday_sprite() || src.icon_state
