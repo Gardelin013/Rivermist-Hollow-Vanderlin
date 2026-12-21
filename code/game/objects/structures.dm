@@ -25,6 +25,9 @@
 	/// Where hiders go, for messages: "in", "under" or "behind".
 	var/hide_preposition = "in"
 
+	/// Словарь названий спрайтов, используемых в конкретные праздники.
+	VAR_PROTECTED/list/holiday_icon_states = list()
+
 /obj/structure/Initialize()
 	. = ..()
 	if(smoothing_flags & (SMOOTH_BITMASK|SMOOTH_BITMASK_CARDINALS))
@@ -35,6 +38,9 @@
 			lordcolor()
 		else
 			RegisterSignal(SSdcs, COMSIG_LORD_COLORS_SET, TYPE_PROC_REF(/obj/structure, lordcolor))
+
+	setup_holiday_sprite()
+
 	if(redstone_id)
 		GLOB.redstone_objs += src
 		. = INITIALIZE_HINT_LATELOAD
@@ -250,3 +256,17 @@
 		crumpled_mob.Stun(1)
 		crumpled_mob.AdjustKnockdown(levels * 20)
 		crumpled_mob.take_overall_damage(impact_damage, damage_type = BCLASS_BLUNT)
+
+/// Геттер для получения названия спрайта под какой-либо праздник.
+/// Возвращает значение по ключу из `holiday_icon_states` либо ничего.
+/obj/structure/proc/get_holiday_sprite()
+	PROTECTED_PROC(TRUE)
+	for(var/holiday_id in src.holiday_icon_states)
+		if(is_decor_holiday_active(holiday_id))
+			return src.holiday_icon_states[holiday_id]
+
+/// Прок для применения праздничного спрайта к структуре.
+/// Если спрайта нет - остается стандартный или переопределенный в наследниках.
+/obj/structure/proc/setup_holiday_sprite()
+	PROTECTED_PROC(TRUE)
+	src.icon_state = src.get_holiday_sprite() || src.icon_state
