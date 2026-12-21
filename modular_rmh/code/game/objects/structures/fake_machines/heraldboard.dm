@@ -213,12 +213,17 @@ GLOBAL_LIST_EMPTY(heraldboard_prune_log)
 /obj/structure/fake_machine/heraldboard
 	name = "herald's board"
 	desc = "A large wooden board bearing postings and proclamations from all across the realm."
-	icon = 'modular_rmh/icons/obj/structures/herald_board64.dmi'
-	icon_state = "heraldboard0"
+	icon = 'modular_rmh/icons/obj/structures/herald_board/board.dmi'
+	icon_state = "base"
 	density = TRUE
 	blade_dulling = DULLING_BASH
 	layer = ABOVE_MOB_LAYER
 	plane = GAME_PLANE_UPPER
+
+	VAR_PROTECTED/paper_overlays_file = 'modular_rmh/icons/obj/structures/herald_board/paper_overlays.dmi'
+	holiday_icon_states = list(
+		DECOR_HOLIDAY_WINTER = "new-year"
+	)
 
 /obj/structure/fake_machine/heraldboard/Initialize()
 	. = ..()
@@ -230,10 +235,12 @@ GLOBAL_LIST_EMPTY(heraldboard_prune_log)
 	return ..()
 
 /obj/structure/fake_machine/heraldboard/wall
-	icon = 'modular_rmh/icons/obj/structures/herald_board32.dmi'
+	icon = 'modular_rmh/icons/obj/structures/herald_board/board_wall.dmi'
 	density = FALSE
 	layer = ABOVE_MOB_LAYER
 	pixel_y = 32
+	paper_overlays_file = 'modular_rmh/icons/obj/structures/herald_board/paper_overlays_wall.dmi'
+	holiday_icon_states = list()
 
 /obj/structure/fake_machine/heraldboard/wall/OnCrafted(dirin, mob/user)
 	pixel_x = 0
@@ -251,15 +258,22 @@ GLOBAL_LIST_EMPTY(heraldboard_prune_log)
 
 /obj/structure/fake_machine/heraldboard/update_icon()
 	. = ..()
-	switch(length(GLOB.heraldboard_posts))
-		if(0)
-			icon_state = "heraldboard0"
+	src.cut_overlays()
+
+	var/posts_count = GLOB.heraldboard_posts.len
+	if(!posts_count)
+		return
+
+	var/overlay_name = ""
+	switch(posts_count)
 		if(1 to 3)
-			icon_state = "heraldboard1"
+			overlay_name = "a-little"
 		if(4 to 6)
-			icon_state = "heraldboard2"
+			overlay_name = "on-average"
 		else
-			icon_state = "heraldboard3"
+			overlay_name = "a-lot"
+
+	src.add_overlay(mutable_appearance(src.paper_overlays_file, overlay_name))
 
 /obj/structure/fake_machine/heraldboard/attack_hand(mob/user)
 	. = ..()
