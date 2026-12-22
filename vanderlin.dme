@@ -4752,6 +4752,7 @@
 #include "modular_rmh\code\modules\antagonists\gnoll\gnoll_passages.dm"
 #include "modular_rmh\code\modules\antagonists\gnoll\gnoll_pregnancy.dm"
 #include "modular_rmh\code\modules\antagonists\gnoll\gnoll_rites.dm"
+#include "modular_rmh\code\modules\antagonists\gnoll\gnoll_scent.dm"
 #include "modular_rmh\code\modules\antagonists\gnoll\gnoll_species.dm"
 #include "modular_rmh\code\modules\antagonists\gnoll\gnoll_spells.dm"
 #include "modular_rmh\code\modules\antagonists\mothbug\mothbug.dm"
