@@ -10,6 +10,7 @@
 	accessory_type = /datum/sprite_accessory/wings/wide/succubus
 	flight_for_species = list(SPEC_ID_DEMON)
 	flight_time = 30 SECONDS
+	heavy_flier = TRUE
 
 /// The Succubus's natural body. This species is assigned by antagonist code, never selected in preferences.
 /datum/species/demon

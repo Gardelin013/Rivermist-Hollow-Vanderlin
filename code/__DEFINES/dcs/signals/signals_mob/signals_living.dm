@@ -91,6 +91,13 @@
 	/// Do not do the spin animation when landing
 	#define ZIMPACT_NO_SPIN (1<<2)
 
+/// From /mob/living/down(), before any vertical movement: ()
+#define COMSIG_LIVING_MOVE_DOWN "living_move_down"
+	/// The listener is taking the mob down itself.
+	#define COMPONENT_MOVE_DOWN_HANDLED (1<<0)
+/// From /datum/component/flight/proc/end_flight(), after the flight is gone: ()
+#define COMSIG_LIVING_FLIGHT_ENDED "living_flight_ended"
+
 ///from base of mob/living/set_body_position(): (new_position, old_position)
 #define COMSIG_LIVING_SET_BODY_POSITION  "living_set_body_position"
 

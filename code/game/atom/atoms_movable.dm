@@ -278,7 +278,8 @@
 		if(!target)
 			return FALSE
 
-	if((movement_type & FLYING) && HAS_TRAIT(src, TRAIT_HOLLOWBONES))
+	// Walking on air only bridges a drop of one level. Real flight has no such limit.
+	if((movement_type & FLYING) && HAS_TRAIT(src, TRAIT_HOLLOWBONES) && !HAS_TRAIT(src, TRAIT_ON_THE_WING))
 		var/turf/below = GET_TURF_BELOW(source)
 		if(isopenspace(below))
 			return TRUE

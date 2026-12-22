@@ -107,6 +107,7 @@
 #include "emote_presentation.dm"
 #include "faction_supply_packs.dm"
 #include "fire_deaths.dm"
+#include "flight.dm"
 #include "focus_only_tests.dm"
 #include "heeled_shoes.dm"
 #include "holiday_decor.dm"

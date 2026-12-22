@@ -867,6 +867,9 @@
 	if(pulledby)
 		to_chat(src, span_warning("I'm grabbed!"))
 		return
+	if(HAS_TRAIT(src, TRAIT_ON_THE_WING) && isopenspace(loc))
+		balloon_alert(src, "not in mid-air!")
+		return
 	if(!resting)
 		set_resting(TRUE, FALSE)
 
@@ -1488,6 +1491,9 @@
 		toggle_cmode()
 	show_surrender_flag()
 	drop_all_held_items()
+	// A yielding flier comes down on their own terms instead of dropping.
+	var/datum/component/flight/flight = GetComponent(/datum/component/flight)
+	flight?.land()
 	Stun(20)
 	Knockdown(200)
 	src.visible_message("<span class='notice'>[src] yields utterly - they cannot harm anyone like this!</span>")

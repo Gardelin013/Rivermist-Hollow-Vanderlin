@@ -153,6 +153,8 @@
 /mob/living/down()
 	if(stat >= UNCONSCIOUS || HAS_TRAIT(src, TRAIT_IMMOBILIZED))
 		return
+	if(SEND_SIGNAL(src, COMSIG_LIVING_MOVE_DOWN) & COMPONENT_MOVE_DOWN_HANDLED)
+		return
 	return ..()
 
 /// Relay z-movement to whatever we are riding, or dismount when the movement does not support buckled mobs.

@@ -10,3 +10,15 @@
 	var/can_open
 	///Whether an openable wing is currently opened
 	var/is_open
+
+/obj/item/organ/wings/get_render_key_state()
+	return is_open ? "open" : null
+
+/// Spreads or folds wings that have an open sprite.
+/obj/item/organ/wings/proc/set_open(new_open)
+	if(!can_open || !!is_open == new_open)
+		return
+	is_open = new_open
+	var/mob/living/carbon/flier = owner
+	if(istype(flier))
+		flier.update_body_parts()

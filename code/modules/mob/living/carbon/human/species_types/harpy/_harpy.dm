@@ -25,8 +25,8 @@
 	Harpies have been uplifted and reconnected to divinity by Sune, having developed culture of music and song which caught the attention of such a goddess. \
 	Their songs and voices may be their own, or proud mimicking other voices they've heard with unnatural accuracy. \
 	\
-	Whilst harpies may fly, their freedom is weighed by corruption of fleshcrafting to this day. Complete open-air freedom is still foreign to them. \
-	Harpies tend to live and gather in colonies at the tops of great sequoia forests and in nearby cliffs. Due to their laden flight, they must employ use of updrafts and proximity to large objects or structures to bolster their limited range and air-dancing performances. \
+	The open sky belongs to harpies, and they climb as high as their breath will carry them. Yet the corruption of fleshcrafting weighs on their hollow bones to this day, and even the strongest must come down to rest. \
+	Harpies tend to live and gather in colonies at the tops of great sequoia forests and in nearby cliffs, and perch on rooftops, statues and branches between flights. Aloft, their arms are given over to their wings, so they carry, snatch and fight with their talons. \
 	Their serene songs and blissful music can be heard echoing far below, guiding travelers and thieves both to respite... or treasure. For as lifted into grace as they might be, these 'magpies' earn such a nickname from instinctual Mask-touched greed and love for anything that shines. \
 	Yet if one can work past that distrust and compensate them well, harpies make for unparalleled couriers. \
 	\

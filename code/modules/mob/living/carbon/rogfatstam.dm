@@ -1,6 +1,6 @@
 /mob/living/proc/update_stamina() //update hud and regen after last_fatigued delay on taking
 	var/delay = (HAS_TRAIT(src, TRAIT_APRICITY) && (GLOB.tod == TOD_DAWN || GLOB.tod == TOD_DAY)) ? 11 : 20
-	if(world.time > last_fatigued + delay) //regen fatigue
+	if(world.time > last_fatigued + delay && !HAS_TRAIT(src, TRAIT_FLIGHT_STRAIN)) //regen fatigue
 		var/added = max(1, energy) / max(max_energy, 1)
 		added = round(-10+ (added*-40))
 		if(HAS_TRAIT(src, TRAIT_MISSING_NOSE))
@@ -8,6 +8,8 @@
 		//Assuming full energy bar give you 50 regen, this make it with the trait that even if you have higher endurance/athletics skill, which mean a higher fatigue bar, you won't have your regen halved
 		if(HAS_TRAIT(src, TRAIT_NOENERGY))
 			added = -50
+		if(HAS_TRAIT(src, TRAIT_RESTING_ALOFT))
+			added = round(added * 0.5, 1)
 		if(stamina >= 1)
 			adjust_stamina(added)
 		else

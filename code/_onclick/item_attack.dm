@@ -365,6 +365,7 @@
 	var/attack_result = M.attacked_by(src, user)
 	M.clear_damage_attack_context()
 	if(attack_result)
+		try_hook_flier(M, user)
 		if(user.used_intent == cached_intent)
 			var/tempsound = user.used_intent.hitsound
 			if(tempsound)
