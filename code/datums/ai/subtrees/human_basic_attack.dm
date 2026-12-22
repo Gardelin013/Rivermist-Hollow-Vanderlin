@@ -548,7 +548,7 @@
 	if(!was_fixedeye)
 		pawn.fixedeye = TRUE
 
-	var/list/candidates = pawn.get_dodge_destinations(target, null)
+	var/list/candidates = pawn.get_dodge_destinations(target)
 	if(!length(candidates))
 		pawn.tempfixeye = FALSE
 		if(!was_fixedeye)
@@ -567,26 +567,16 @@
 		pawn.fixedeye = FALSE
 	return TRUE
 
-/mob/living/proc/get_dodge_destinations(mob/living/attacker, atom/origin = src)
-	var/dodge_dir = get_dir(attacker, origin)
+/// Clean tiles beside us and straight away from attacker.
+/mob/living/proc/get_dodge_destinations(mob/living/attacker)
+	var/dodge_dir = get_dir(attacker, src)
 	if(!dodge_dir)
 		return null
-	var/list/dirry = list(turn(dodge_dir, -90), dodge_dir, turn(dodge_dir, 90))
 	var/list/turf/dodge_candidates = list()
-	for(var/dir_to_check in dirry)
-		var/turf/dodge_candidate = get_step(origin, dir_to_check)
-		if(!dodge_candidate)
-			continue
-		if(dodge_candidate.density)
-			continue
-		var/has_impassable_atom = FALSE
-		for(var/atom/movable/AM in dodge_candidate)
-			if(!AM.CanPass(src, dodge_candidate))
-				has_impassable_atom = TRUE
-				break
-		if(has_impassable_atom)
-			continue
-		dodge_candidates += dodge_candidate
+	for(var/dir_to_check in list(turn(dodge_dir, -90), dodge_dir, turn(dodge_dir, 90)))
+		var/turf/dodge_candidate = get_step(src, dir_to_check)
+		if(is_valid_dodge_turf(dodge_candidate) && !get_dodge_harm(dodge_candidate))
+			dodge_candidates += dodge_candidate
 	return dodge_candidates
 
 /mob/living/carbon/human/proc/deadite_get_aimheight(victim)

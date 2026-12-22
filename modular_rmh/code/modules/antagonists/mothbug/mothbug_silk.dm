@@ -59,6 +59,9 @@
 		to_chat(spinner, span_notice("A distant thread trembles: my snare in [get_area_name(src)] caught someone."))
 	qdel(src)
 
+/obj/structure/mothbug_snare/mob_touched_down(mob/living/landed)
+	Crossed(landed)
+
 /obj/structure/mothbug_cocoon
 	name = "silk cocoon"
 	desc = "A thick, person-sized bundle of pale silk, wound tight."

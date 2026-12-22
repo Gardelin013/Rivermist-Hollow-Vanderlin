@@ -80,7 +80,6 @@
 	canparry = TRUE
 	candodge = TRUE
 
-	dodgecd = FALSE
 	dodgetime = 0
 
 	var/canseebandits = FALSE

@@ -19,7 +19,7 @@
 	var/stun_penalty = 0
 	if(incapacitated())
 		stun_penalty = 4
-	if(cmode && (client || d_intent == INTENT_PARRY))
+	if(cmode && (d_intent == INTENT_PARRY))
 		modifier += 2
 	return floor(max(0, 3 + GET_MOB_SKILL_VALUE(src, skill_used)/2 + modifier - stun_penalty - parrying_penalty))
 

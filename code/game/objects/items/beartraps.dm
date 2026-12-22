@@ -189,6 +189,9 @@
 				L.consider_ambush()
 	..()
 
+/obj/item/restraints/legcuffs/beartrap/mob_touched_down(mob/living/landed)
+	Crossed(landed)
+
 // When craftable beartraps get added, make these the ones crafted.
 /obj/item/restraints/legcuffs/beartrap/crafted
 	old = FALSE

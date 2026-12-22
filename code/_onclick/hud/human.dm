@@ -72,6 +72,9 @@
 	quad_intents = new /atom/movable/screen/quad_intents(null, src)
 	static_inventory += quad_intents
 
+	def_intent = new /atom/movable/screen/def_intent(null, src)
+	static_inventory += def_intent
+
 	interact_heart = new /atom/movable/screen/interact_heart(null, src)
 	static_inventory += interact_heart
 
@@ -79,8 +82,6 @@
 	static_inventory += using
 
 	cmode_button = new /atom/movable/screen/cmode(null, src)
-	var/atom/movable/screen/cmode/combat_mode_screen = cmode_button
-	combat_mode_screen.update_dodge_charges()
 	static_inventory += cmode_button
 
 	give_intent = new /atom/movable/screen/give_intent(null, src)

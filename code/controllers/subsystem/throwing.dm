@@ -256,7 +256,22 @@ SUBSYSTEM_DEF(throwing)
 	if(thrownthing)
 		SEND_SIGNAL(thrownthing, COMSIG_MOVABLE_THROW_LANDED, src)
 
+	if(isliving(thrownthing) && !thrownthing.throwing)
+		touch_down(thrownthing)
+
 	qdel(src)
+
+/// Tells everything on the landing tile that the mob is no longer in flight.
+/datum/thrownthing/proc/touch_down(mob/living/landed)
+	var/turf/landing_turf = landed.loc
+	if(!isturf(landing_turf))
+		return
+	for(var/atom/movable/thing as anything in landing_turf)
+		if(thing == landed || QDELETED(thing))
+			continue
+		thing.mob_touched_down(landed)
+		if(QDELETED(landed) || landed.loc != landing_turf)
+			return
 
 #undef MAX_THROWING_DIST
 #undef MAX_TICKS_TO_MAKE_UP

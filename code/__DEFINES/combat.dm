@@ -504,12 +504,11 @@ GLOBAL_LIST_INIT(shove_disarming_types, typecacheof(list(
 #define SWINGDELAY_CANCEL 3     // No defense during it; interrupted if struck.
 #define SWINGDELAY_CANCELSLOW 4 // Same as CANCEL but movement is also crippled.
 
-// Defense cooldown bounds (deciseconds). setparrytime/dodgetime default to
-// DEFENSE_CD_DEFAULT and are mutated by combat events via changeNext_def().
+// Defense cooldown bounds (deciseconds). setparrytime/dodgetime default to DEFENSE_CD_DEFAULT.
 #define DEFENSE_CD_DEFAULT 12
 #define DEFENSE_CD_MIN 4
 #define DEFENSE_CD_MAX 30
-#define DEFENSE_CD_BUILDUP 2	// added per consecutive successful dodge
+#define DEFENSE_CD_BUILDUP 2	// added per consecutive successful dodge, see get_dodge_buildup()
 
 // Defense resolution results. Non-zero values remain truthy for legacy callers.
 #define DEFENSE_NONE 0
@@ -518,27 +517,6 @@ GLOBAL_LIST_INIT(shove_disarming_types, typecacheof(list(
 
 /// Percent chance that a dual-wielder's off-hand weapon follows a main-hand attack.
 #define DUAL_WIELD_FOLLOW_UP_CHANCE 25
-
-// Player-controlled dodge tuning.
-#define DODGE_CHARGE_MAX 2
-#define DODGE_RECHARGE_BASE 1 SECONDS
-#define DODGE_RECHARGE_SPEED_STEP 0.1 SECONDS
-#define DODGE_RECHARGE_LIGHT_MULTIPLIER 2
-#define DODGE_RECHARGE_MEDIUM_MULTIPLIER 10
-#define DODGE_RECHARGE_HEAVY_MULTIPLIER 18
-#define DODGE_RECHARGE_MIN 0.5 SECONDS
-#define DODGE_RECHARGE_MAX 18 SECONDS
-#define DODGE_STAMINA_BASE 10
-#define DODGE_STAMINA_SPEED_STEP 0.5
-#define DODGE_STAMINA_LIGHT_PENALTY 4
-#define DODGE_STAMINA_MEDIUM_PENALTY 10
-#define DODGE_STAMINA_HEAVY_PENALTY 18
-#define DODGE_STAMINA_MIN 6
-#define DODGE_STAMINA_MAX 32
-#define DODGE_GRACE_MIN 3
-#define DODGE_GRACE_MAX 8
-#define DODGE_DISTANCE_TWO_THRESHOLD 12
-#define DODGE_DISTANCE_THREE_THRESHOLD 16
 
 // Tempo: escalating defensive buffs while engaged by multiple attackers. TRAIT_TEMPO gated.
 #define TEMPO_CULL_DELAY 12 SECONDS

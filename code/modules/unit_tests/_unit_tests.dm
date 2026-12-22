@@ -76,6 +76,7 @@
 #include "ai_targeting_allegiances.dm"
 #include "anchored_mobs.dm"
 #include "arousal_display.dm"
+#include "auto_dodge.dm"
 #include "autotranslate.dm"
 #include "behaviour_toggles.dm"
 #include "blood_req_baseline.dm"

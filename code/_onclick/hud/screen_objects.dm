@@ -576,6 +576,29 @@
 		else
 			icon_state = "take[giving]"
 
+/atom/movable/screen/def_intent
+	name = "defense intent"
+	desc = "Upper half: parry incoming attacks. Lower half: dodge them."
+	icon = 'icons/mob/roguehud.dmi'
+	icon_state = "def2n"
+	screen_loc = rogueui_def
+
+/atom/movable/screen/def_intent/Initialize(mapload, datum/hud/hud_owner)
+	. = ..()
+	update_appearance(UPDATE_ICON_STATE)
+
+/atom/movable/screen/def_intent/update_icon_state()
+	. = ..()
+	if(hud?.mymob)
+		icon_state = "def[hud.mymob.d_intent]n"
+
+/atom/movable/screen/def_intent/Click(location, control, params)
+	var/mob/user = hud?.mymob
+	if(!user || user != usr)
+		return
+	var/list/modifiers = params2list(params)
+	user.def_intent_change(text2num(LAZYACCESS(modifiers, ICON_Y)) > 16 ? INTENT_PARRY : INTENT_DODGE)
+
 /// The heart medallion at the foot of the HUD; lit red on hover, filled pink by arousal.
 /atom/movable/screen/interact_heart
 	name = "interact"
@@ -648,13 +671,10 @@
 
 /atom/movable/screen/cmode
 	name = "combat mode"
-	desc = "Left click: combat mode. Right click: yield. Middle click: compliance, no resisting grabs, ties or strips. The marks above the button show available dodge charges."
+	desc = "Left click: combat mode. Right click: yield. Middle click: compliance, no resisting grabs, ties or strips."
 	icon_state = "combat0"
 	icon = 'icons/mob/roguehud.dmi'
 	screen_loc = rogueui_cmode
-	maptext_width = 32
-	maptext_height = 12
-	maptext_y = 21
 	/// Stops one middle click from flipping compliance twice.
 	COOLDOWN_DECLARE(compliance_click_cooldown)
 
@@ -679,17 +699,6 @@
 /atom/movable/screen/cmode/update_icon_state()
 	. = ..()
 	icon_state = "combat[hud?.mymob?.cmode]"
-
-/atom/movable/screen/cmode/proc/update_dodge_charges()
-	var/mob/living/living_mob = hud?.mymob
-	if(!living_mob)
-		maptext = null
-		return
-
-	var/charge_text = ""
-	for(var/charge_number in 1 to DODGE_CHARGE_MAX)
-		charge_text += charge_number <= living_mob.dodge_charges ? "●" : "○"
-	maptext = "<div style='text-align:center;color:#e8d7a7;font-size:7px'>[charge_text]</div>"
 
 /atom/movable/screen/mov_intent
 	name = "run/walk toggle"

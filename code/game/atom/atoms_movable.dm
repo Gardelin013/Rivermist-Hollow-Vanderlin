@@ -880,6 +880,10 @@
 /atom/movable/Crossed(atom/movable/AM, oldloc)
 	SEND_SIGNAL(src, COMSIG_MOVABLE_CROSSED, AM)
 
+/// A thrown, leaping or dodging mob came down on our tile. Crossed() already ran while it was still in flight.
+/atom/movable/proc/mob_touched_down(mob/living/landed)
+	return
+
 /**
  * `Uncross()` is a default BYOND proc that is called when something is *going*
  * to exit this atom's turf. It is preferred over `Uncrossed` when you want to
