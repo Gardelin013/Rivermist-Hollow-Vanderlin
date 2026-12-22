@@ -8,3 +8,6 @@ The downloaded copy ships no license file; check the project page before redistr
 Womb pictures are cut to 128 px and every file is packed to a 128-colour palette by
 F:/ss13 dev/hole_art_generator/build_hole_art.py (outside the repo). The rear frames are split
 into anus-only steps plus two vagina overlays (closed slit, and the gape from Anal02).
+The womb_shell_eggs and womb_shell_stuffed pictures are drawn by shell_eggs.py beside the
+generator: plain shelled eggs on the source's empty womb and, for the stuffed steps, on its
+stretched wombs with the green insect eggs painted out.

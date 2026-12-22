@@ -15,6 +15,15 @@
 			return list("clench" = "clench", "clenches" = "clenches")
 	return list("clench" = "squirm", "clenches" = "squirms")
 
+/// The Mage Hand doing this act to someone else. Clenching against it pulls away from the hand instead.
+/datum/sex_action/proc/get_resisted_mage_hand()
+	if(action_target == action_user)
+		return null
+	var/datum/sex_remote_context/mage_hand/hand = get_valid_remote_context()
+	if(!istype(hand))
+		return null
+	return hand
+
 /// Whether this mob may clench this action right now.
 /datum/sex_action/proc/can_clench(mob/living/clencher)
 	if(!clencher || QDELETED(clencher) || QDELETED(src))
@@ -23,6 +32,9 @@
 		return FALSE
 	if(!is_runtime_active())
 		return FALSE
+	var/datum/sex_remote_context/mage_hand/hand = get_resisted_mage_hand()
+	if(hand)
+		return hand.can_pull_away(clencher)
 	if(clencher.stat != CONSCIOUS)
 		return FALSE
 	if(world.time < next_clench_time)
@@ -35,6 +47,10 @@
 /datum/sex_action/proc/try_clench(mob/living/clencher)
 	if(!can_clench(clencher))
 		return CLENCH_RESULT_FAIL
+	var/datum/sex_remote_context/mage_hand/hand = get_resisted_mage_hand()
+	if(hand)
+		var/result = hand.try_pull_away(clencher, FALSE)
+		return isnull(result) ? CLENCH_RESULT_FAIL : result
 	return apply_clench_result(clencher, roll_clench(clencher, action_user))
 
 /// Applies a clench outcome. Always charges stamina and sets the cooldown.
@@ -62,7 +78,8 @@
 		else
 			to_chat(clencher, span_warning("I [verbs["clench"]], but [action_user] does not falter."))
 
-	if(result != CLENCH_RESULT_FAIL)
+	// A remote act keeps the caster's body out of it.
+	if(result != CLENCH_RESULT_FAIL && !get_valid_remote_context())
 		perform_sex_action(action_user, clencher, CLENCH_AROUSAL_BONUS, 0, 0)
 	// A clench that throws a hunting mob off feeds its temper and its lust.
 	if(result == CLENCH_RESULT_STOP)

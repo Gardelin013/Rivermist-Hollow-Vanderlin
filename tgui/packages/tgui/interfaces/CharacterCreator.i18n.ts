@@ -157,6 +157,11 @@ const en = {
     'Worn items replace the role item in that slot; the role item goes to your bags or the stash.',
   handsOnly: 'Hands only',
   loadoutFull: 'Every loadout slot is full. Remove an item to add another.',
+  notEnoughPoints: 'Not enough points: it costs {cost}, you have {left} left.',
+  lockNobleRoles:
+    'Only for nobility and court roles. Set one of these roles to High priority to pick it: {roles}.',
+  lockAward: 'A reward for the {award} achievement.',
+  lockAwardProgress: 'Progress: {progress}.',
   needsBelt: 'Put a belt on first: hip items hang from it.',
   cannotWear: 'Cannot be worn by this character',
   lockWomenOnly: 'women only',
@@ -842,6 +847,11 @@ const ru: CharacterCreatorStrings = {
     'Надетые вещи заменяют вещь роли в этом слоте, а вещь роли уходит в сумки или сундук.',
   handsOnly: 'Только в руки',
   loadoutFull: 'Все слоты лоадаута заняты. Уберите предмет, чтобы добавить другой.',
+  notEnoughPoints: 'Не хватает очков: предмет стоит {cost}, осталось {left}.',
+  lockNobleRoles:
+    'Только для знати и придворных ролей. Чтобы выбрать, поставьте одной из этих ролей высокий приоритет: {roles}.',
+  lockAward: 'Награда за достижение «{award}».',
+  lockAwardProgress: 'Прогресс: {progress}.',
   needsBelt: 'Сначала наденьте пояс: вещи на бедре висят на нём.',
   cannotWear: 'Этот персонаж не может это надеть',
   lockWomenOnly: 'только для женщин',
@@ -1399,7 +1409,6 @@ const ru: CharacterCreatorStrings = {
     doctors: 'Лекари',
     jesters: 'Шуты',
     clergy: 'Духовенство',
-    cultists: 'Культисты',
     darkness: 'Темнота',
     sunlight: 'Солнечный свет',
     heights: 'Высота',
@@ -1443,8 +1452,6 @@ const ru: CharacterCreatorStrings = {
     jesters: 'Шутовской наряд.',
     clergy:
       'Жрецы, монахини и храмовники в облачении, а также все, кто носит священный символ.',
-    cultists:
-      'Нечестивые амулеты, плащи культа и доспехи избранных Ллос. Культиста в обычной одежде не узнать.',
     darkness: 'Нахождение в темноте.',
     sunlight: 'Нахождение под открытым небом днём.',
     heights: 'Стоять у обрыва или смотреть вниз.',

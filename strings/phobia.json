@@ -350,14 +350,6 @@
 		"clergyman"
 	],
 
-	"cultists": [
-		"cult",
-		"cultist",
-		"heretic",
-		"heresy",
-		"profane"
-	],
-
 	"weapons": [
 		"sword",
 		"blade",

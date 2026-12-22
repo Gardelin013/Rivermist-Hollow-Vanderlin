@@ -124,3 +124,33 @@
 	TEST_ASSERT_EQUAL(length(target.customizer_entries), length(source.customizer_entries), "Every customizer entry should come back")
 	var/display = target.read_preference(/datum/preference/text/flavortext_display)
 	TEST_ASSERT(findtext(display, "<i>woman</i>"), "Display text should be rebuilt from the plain flavour text")
+
+/// Emptying a text field clears it instead of keeping the old text.
+/datum/unit_test/character_creator_text_fields_clear/Run()
+	var/datum/preferences/prefs = allocate(/datum/preferences)
+	var/static/list/editor_fields = list(
+		"flavortext" = /datum/preference/text/flavortext,
+		"nsfwflavortext" = /datum/preference/text/nsfwflavortext,
+		"ooc_notes" = /datum/preference/text/ooc_notes,
+		"erpprefs_flavor" = /datum/preference/text/erpprefs_flavor,
+	)
+	for(var/field in editor_fields)
+		TEST_ASSERT(prefs.character_creator_set_text(null, field, "Old text"), "[field] should take text")
+		TEST_ASSERT_EQUAL(prefs.read_preference(editor_fields[field]), "Old text", "[field] should hold the text")
+		TEST_ASSERT(prefs.character_creator_set_text(null, field, ""), "[field] should take an empty value")
+		TEST_ASSERT(!prefs.read_preference(editor_fields[field]), "[field] should be empty after saving an empty editor")
+	TEST_ASSERT(!prefs.read_preference(/datum/preference/text/flavortext_display), "The shown flavour text should be cleared with it")
+	TEST_ASSERT(!prefs.read_preference(/datum/preference/text/ooc_notes_display), "The shown OOC notes should be cleared with them")
+
+	var/static/list/cleared_by_null = list(
+		/datum/preference/text/song_title,
+		/datum/preference/text/song_artist,
+		/datum/preference/text/song_link,
+		/datum/preference/text/ooc_extra,
+		/datum/preference/text/ooc_extra_link,
+		/datum/preference/text/setspouse,
+	)
+	for(var/pref_type in cleared_by_null)
+		TEST_ASSERT(prefs.write_preference(pref_type, "Old text"), "[pref_type] should take text")
+		TEST_ASSERT(prefs.write_preference(pref_type, null), "[pref_type] should accept being cleared")
+		TEST_ASSERT_EQUAL(prefs.read_preference(pref_type), "", "[pref_type] should be empty after clearing")

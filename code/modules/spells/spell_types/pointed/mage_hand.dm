@@ -49,8 +49,11 @@
 		return FALSE
 	if(!can_see(caster, target, cast_range))
 		return FALSE
-	if(is_mage_hand_warded(caster, target))
+	if(is_mage_hand_warded(caster, target) || is_mage_hand_refused(caster, target))
 		owner.balloon_alert(owner, "the hand won't take hold!")
+		return FALSE
+	if(get_mage_hand_context(caster, target))
+		owner.balloon_alert(owner, "already held!")
 		return FALSE
 	return TRUE
 
@@ -118,7 +121,10 @@
 		return FALSE
 	if(!caster.loc || !target.loc)
 		return FALSE
-	if(is_mage_hand_warded(caster, target))
+	if(is_mage_hand_warded(caster, target) || is_mage_hand_refused(caster, target))
+		return FALSE
+	// A held target can't be grabbed afresh to reset the grip and the clock.
+	if(get_mage_hand_context(caster, target))
 		return FALSE
 
 	clear_mage_hand_tethers_for(caster)
@@ -152,11 +158,18 @@
 		return FALSE
 	return TRUE
 
-/// TRUE while the target recently tore free of a Mage Hand. Never blocks a caster's hand on themself.
+/// TRUE while the target recently got rid of a Mage Hand. Never blocks a caster's hand on themself.
 /proc/is_mage_hand_warded(mob/living/caster, mob/living/target)
 	if(!target || caster == target)
 		return FALSE
 	return !!target.has_status_effect(/datum/status_effect/mage_hand_ward)
+
+/// TRUE when the target's lust magic preference or anti-magic keeps another's hand off them.
+/// Checking spends no anti-magic charges.
+/proc/is_mage_hand_refused(mob/living/caster, mob/living/target)
+	if(!target || caster == target)
+		return FALSE
+	return !target.allows_lust_magic() || target.can_block_magic(MAGIC_RESISTANCE, 0)
 
 /proc/can_start_scrying_mage_hand(mob/living/caster, mob/living/target)
 	if(!caster || !target || caster == target)
@@ -167,7 +180,9 @@
 		return FALSE
 	if(!caster.loc || !target.loc)
 		return FALSE
-	if(is_mage_hand_warded(caster, target))
+	if(is_mage_hand_warded(caster, target) || is_mage_hand_refused(caster, target))
+		return FALSE
+	if(get_mage_hand_context(caster, target))
 		return FALSE
 	var/datum/action/cooldown/spell/mage_hand/mage_hand = caster.get_spell(/datum/action/cooldown/spell/mage_hand, TRUE)
 	if(!mage_hand?.can_scrying)
@@ -201,13 +216,20 @@
 	INVOKE_ASYNC(vision, TYPE_PROC_REF(/mob/dead/observer/screye, reach_with_mage_hand))
 	return TRUE
 
-/// Left on someone who tore free of a Mage Hand. No Mage Hand of another can take hold of them until it fades.
+/// Left on someone who tore free of a Mage Hand, or fought one until it ended. No Mage Hand of another
+/// can take hold of them until it fades.
 /datum/status_effect/mage_hand_ward
 	id = "mage_hand_ward"
 	duration = 5 MINUTES
 	status_type = STATUS_EFFECT_REFRESH
 	alert_type = /atom/movable/screen/alert/status_effect/buff/mage_hand_ward
 
+/// A shorter ward never cuts a longer one short.
+/datum/status_effect/mage_hand_ward/refresh(mob/living/new_owner, duration_override, ...)
+	var/new_length = isnum(duration_override) ? duration_override : initial(duration)
+	duration = max(duration, world.time + new_length)
+	update_alert_countdown()
+
 /atom/movable/screen/alert/status_effect/buff/mage_hand_ward
 	name = "Hand-Warded"
-	desc = "I tore free of a ghostly hand. No such hand can take hold of me for a while."
+	desc = "I fought off a ghostly hand. No such hand can take hold of me for a while."

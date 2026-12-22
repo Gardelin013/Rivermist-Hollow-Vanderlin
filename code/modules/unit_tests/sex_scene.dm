@@ -354,6 +354,169 @@
 	TEST_ASSERT(start_mage_hand_tether(target, target, 2 MINUTES, 7, TRUE, FALSE, FALSE), "the ward should not refuse the target's own hand")
 	clear_mage_hand_tethers_for(target)
 
+/// Clenching under a Mage Hand pulls away from the hand and never feeds the caster's body.
+/datum/unit_test/mage_hand_clench_pulls_away/Run()
+	var/mob/living/carbon/human/caster = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/target = allocate(/mob/living/carbon/human)
+	TEST_ASSERT(start_mage_hand_tether(caster, target, 2 MINUTES, 7, TRUE, FALSE, FALSE), "the tether should start")
+	var/datum/sex_remote_context/mage_hand/context = get_mage_hand_context(caster, target)
+	TEST_ASSERT_NOTNULL(context, "the caster's scene should index the tether")
+	var/datum/sex_scene_controller/controller = caster.open_sex_scene(target, FALSE)
+	var/datum/sex_action/action = controller.try_start_action(/datum/sex_action/rub_body, "unit_test")
+	TEST_ASSERT_NOTNULL(action, "the hand's act should start")
+	TEST_ASSERT_EQUAL(action.get_resisted_mage_hand(), context, "the act should know the hand doing it")
+
+	var/datum/sex_scene_controller/target_controller = target.open_sex_scene(caster, FALSE)
+	TEST_ASSERT_EQUAL(target_controller?.get_mage_hand_on_user(), context, "the target's scene window should find the hand on them")
+	TEST_ASSERT_NULL(controller.get_mage_hand_on_user(), "the caster's own window should offer no pull-away")
+
+	var/datum/component/arousal/caster_arousal = caster.GetComponent(/datum/component/arousal)
+	TEST_ASSERT_NOTNULL(caster_arousal, "the caster should have arousal")
+	var/caster_arousal_before = caster_arousal.arousal
+	action.apply_clench_result(target, CLENCH_RESULT_INTERRUPT)
+	TEST_ASSERT_EQUAL(caster_arousal.arousal, caster_arousal_before, "a clench against a remote act should not arouse the caster")
+
+	context.pull_bonus = -200
+	TEST_ASSERT_EQUAL(action.try_clench(target), CLENCH_RESULT_FAIL, "a hopeless pull should miss")
+	TEST_ASSERT(context.resisted, "a pull should mark the hand as fought")
+	TEST_ASSERT(context.pull_bonus > -200, "a miss should make the next pull likelier")
+	TEST_ASSERT_EQUAL(context.grip, 4, "a miss should leave the grip")
+	TEST_ASSERT_EQUAL(caster_arousal.arousal, caster_arousal_before, "pulling away should not arouse the caster")
+
+	context.next_resist_time = 0
+	context.pull_bonus = 200
+	var/result = action.try_clench(target)
+	TEST_ASSERT(result != CLENCH_RESULT_FAIL, "a certain pull should land")
+	TEST_ASSERT_EQUAL(context.pull_bonus, 0, "a landed pull should reset the bonus")
+	TEST_ASSERT(context.grip < 4, "a landed pull should cost the hand grip")
+	TEST_ASSERT(QDELETED(action) || !(action in caster.sex_scene?.active_actions), "a landed pull should stop the hand's act")
+	TEST_ASSERT_EQUAL(caster_arousal.arousal, caster_arousal_before, "pulling away should not arouse the caster")
+	clear_mage_hand_tethers_for(caster)
+
+/// An automatic pull that lands ends the hand's act from inside its own loop without a runtime.
+/datum/unit_test/mage_hand_auto_pull_ends_act/Run()
+	var/mob/living/carbon/human/caster = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/target = allocate(/mob/living/carbon/human)
+	TEST_ASSERT(start_mage_hand_tether(caster, target, 2 MINUTES, 7, TRUE, FALSE, FALSE), "the tether should start")
+	var/datum/sex_remote_context/mage_hand/context = get_mage_hand_context(caster, target)
+	context.pull_bonus = 200
+	target.cmode = TRUE
+	target.auto_clench_override = TRUE
+
+	var/datum/sex_scene_controller/controller = caster.open_sex_scene(target, FALSE)
+	var/datum/sex_action/action = controller.try_start_action(/datum/sex_action/rub_body, "unit_test")
+	TEST_ASSERT_NOTNULL(action, "the hand's act should start")
+	sleep(1 SECONDS)
+	TEST_ASSERT(QDELETED(action), "a landed automatic pull should end the act")
+	TEST_ASSERT(QDELETED(context) || context.grip < 4, "a landed automatic pull should cost the hand grip")
+	target.cmode = FALSE
+	target.auto_clench_override = null
+	clear_mage_hand_tethers_for(caster)
+
+/// A fought hand that ends without being torn off leaves a short ward; an unfought one leaves none.
+/datum/unit_test/mage_hand_fought_hand_leaves_short_ward/Run()
+	var/mob/living/carbon/human/caster = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/fought = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/willing = allocate(/mob/living/carbon/human)
+
+	TEST_ASSERT(start_mage_hand_tether(caster, willing, 2 MINUTES, 7, TRUE, FALSE, FALSE), "the first tether should start")
+	clear_mage_hand_tethers_for(caster)
+	TEST_ASSERT_NULL(willing.has_status_effect(/datum/status_effect/mage_hand_ward), "an unfought hand should leave no ward")
+
+	TEST_ASSERT(start_mage_hand_tether(caster, fought, 2 MINUTES, 7, TRUE, FALSE, FALSE), "the second tether should start")
+	var/datum/sex_remote_context/mage_hand/context = get_mage_hand_context(caster, fought)
+	context.resisted = TRUE
+	clear_mage_hand_tethers_for(caster)
+	var/datum/status_effect/mage_hand_ward/ward = fought.has_status_effect(/datum/status_effect/mage_hand_ward)
+	TEST_ASSERT_NOTNULL(ward, "a fought hand should ward its target when it ends")
+	TEST_ASSERT(ward.duration - world.time <= 2 MINUTES, "the ward from a fought hand should be the short one")
+	TEST_ASSERT(!start_mage_hand_tether(caster, fought, 2 MINUTES, 7, TRUE, FALSE, FALSE), "the short ward should refuse a recast")
+
+	fought.apply_status_effect(/datum/status_effect/mage_hand_ward)
+	var/long_end = ward.duration
+	fought.apply_status_effect(/datum/status_effect/mage_hand_ward, 2 MINUTES)
+	TEST_ASSERT_EQUAL(ward.duration, long_end, "a short ward should not cut a longer one")
+
+/// Anti-magic keeps the hand off and breaks one already holding; a held target can't be grabbed afresh.
+/datum/unit_test/mage_hand_refuses_antimagic_and_held_targets/Run()
+	var/mob/living/carbon/human/caster = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/target = allocate(/mob/living/carbon/human)
+
+	ADD_TRAIT(target, TRAIT_ANTIMAGIC, TRAIT_GENERIC)
+	TEST_ASSERT(!start_mage_hand_tether(caster, target, 2 MINUTES, 7, TRUE, FALSE, FALSE), "anti-magic should refuse the hand")
+	TEST_ASSERT(start_mage_hand_tether(caster, caster, 2 MINUTES, 7, TRUE, FALSE, FALSE), "anti-magic on someone else should not refuse a self tether")
+	clear_mage_hand_tethers_for(caster)
+	REMOVE_TRAIT(target, TRAIT_ANTIMAGIC, TRAIT_GENERIC)
+
+	TEST_ASSERT(start_mage_hand_tether(caster, target, 2 MINUTES, 7, TRUE, FALSE, FALSE), "the tether should start without anti-magic")
+	var/datum/sex_remote_context/mage_hand/context = get_mage_hand_context(caster, target)
+	context.grip = 1
+	TEST_ASSERT(!start_mage_hand_tether(caster, target, 2 MINUTES, 7, TRUE, FALSE, FALSE), "a held target should refuse a fresh hand")
+	TEST_ASSERT_EQUAL(context.grip, 1, "a refused recast should not restore the grip")
+
+	ADD_TRAIT(target, TRAIT_ANTIMAGIC, TRAIT_GENERIC)
+	TEST_ASSERT(!context.is_valid(context.scene), "anti-magic should break a hand already holding")
+	REMOVE_TRAIT(target, TRAIT_ANTIMAGIC, TRAIT_GENERIC)
+	clear_mage_hand_tethers_for(caster)
+
+/// The lust magic preference keeps another's hand off, and ends one already at work. Its default lets the hand in.
+/datum/unit_test/mage_hand_respects_lust_magic_pref/Run()
+	var/mob/living/carbon/human/caster = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/target = allocate(/mob/living/carbon/human)
+	TEST_ASSERT(target.allows_lust_magic(), "someone with no preferences stored should get the default")
+
+	var/datum/preferences/prefs = allocate(/datum/preferences)
+	var/datum/erp_preference/boolean/lust_magic_targetable/pref = new
+	prefs.preference_cache[/datum/preference/list_type/erp_preferences] = null
+	prefs.setup_default_erp_preferences()
+	TEST_ASSERT_EQUAL(pref.get_value(prefs), TRUE, "a new character should be open to lust magic")
+	target.cache_erp_preferences_from_prefs(prefs)
+	TEST_ASSERT(start_mage_hand_tether(caster, target, 2 MINUTES, 7, TRUE, FALSE, FALSE), "the hand should take hold of someone open to lust magic")
+	var/datum/sex_remote_context/mage_hand/context = get_mage_hand_context(caster, target)
+	var/datum/sex_scene_controller/controller = caster.open_sex_scene(target, FALSE)
+	var/datum/sex_action/action = controller.try_start_action(/datum/sex_action/rub_body, "unit_test")
+	TEST_ASSERT_NOTNULL(action, "the hand's act should start")
+
+	pref.set_value(prefs, FALSE)
+	prefs.setup_default_erp_preferences()
+	TEST_ASSERT_EQUAL(pref.get_value(prefs), FALSE, "filling in defaults should keep a stored choice")
+	target.cache_erp_preferences_from_prefs(prefs)
+	TEST_ASSERT(!context.is_valid(context.scene), "opting out should break a hand already holding")
+	var/list/muted = action.begin_remote_visible_message_suppression()
+	TEST_ASSERT(caster in muted, "an act whose hand lapsed should still keep the caster's name quiet")
+	action.end_remote_visible_message_suppression(muted)
+	context.check_validity()
+	TEST_ASSERT(QDELETED(context), "opting out should clear the hand")
+	TEST_ASSERT(QDELETED(action), "the hand's act should end with it, even with the caster in arm's reach")
+
+	TEST_ASSERT(!start_mage_hand_tether(caster, target, 2 MINUTES, 7, TRUE, FALSE, FALSE), "someone who opted out should refuse the hand")
+	TEST_ASSERT(start_mage_hand_tether(target, target, 2 MINUTES, 7, TRUE, FALSE, FALSE), "opting out should not refuse one's own hand")
+	clear_mage_hand_tethers_for(target)
+
+/// The caster's focus drains the grip while the hand works and fades it at zero.
+/datum/unit_test/mage_hand_focus_drains_grip/Run()
+	var/mob/living/carbon/human/caster = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/target = allocate(/mob/living/carbon/human)
+	TEST_ASSERT(start_mage_hand_tether(caster, target, 2 MINUTES, 7, TRUE, FALSE, FALSE), "the tether should start")
+	var/datum/sex_remote_context/mage_hand/context = get_mage_hand_context(caster, target)
+
+	context.focus_spent = 20 SECONDS
+	context.check_validity()
+	TEST_ASSERT_EQUAL(context.grip, 4, "an idle hand should keep its grip")
+
+	var/datum/sex_scene_controller/controller = caster.open_sex_scene(target, FALSE)
+	var/datum/sex_action/action = controller.try_start_action(/datum/sex_action/rub_body, "unit_test")
+	TEST_ASSERT_NOTNULL(action, "the hand's act should start")
+	context.focus_spent = 20 SECONDS - context.check_interval
+	context.check_validity()
+	TEST_ASSERT_EQUAL(context.grip, 3, "a working hand should lose grip to the caster's focus")
+
+	context.grip = 1
+	context.focus_spent = 20 SECONDS - context.check_interval
+	context.check_validity()
+	TEST_ASSERT(QDELETED(context), "a hand out of focus should fade")
+	TEST_ASSERT_NULL(target.has_status_effect(/datum/status_effect/mage_hand_ward), "an unfought hand that fades should leave no ward")
+
 /// A caster's Mage Hand on themself opens partner-only acts on their own body.
 /datum/unit_test/mage_hand_self_tether_allows_partner_acts/Run()
 	var/mob/living/carbon/human/caster = allocate(/mob/living/carbon/human)

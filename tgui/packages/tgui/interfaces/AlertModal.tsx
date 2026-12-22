@@ -135,7 +135,7 @@ function HorizontalButtons(props: ButtonDisplayProps) {
   const { selected } = props;
 
   return (
-    <Stack fill justify="space-around" reverse={!swapped_buttons}>
+    <Stack fill justify="space-around" reverse={!!swapped_buttons}>
       {buttons.map((button, index) => (
         <Stack.Item grow={large_buttons ? 1 : undefined} key={index}>
           <Button
@@ -171,7 +171,7 @@ function VerticalButtons(props: ButtonDisplayProps) {
       align="center"
       fill
       justify="space-around"
-      reverse={!swapped_buttons}
+      reverse={!!swapped_buttons}
       vertical
     >
       {buttons.map((button, index) => (

@@ -309,7 +309,7 @@
 
 /atom/movable/screen/alert/status_effect/debuff/overstuffed
 	name = "Stuffed"
-	desc = "I ate past full. My belly is heavy and I move slower. Running tires me faster, and a blow to the belly may make me vomit."
+	desc = "I ate past full. My belly is heavy and I move slower. Running tires me faster."
 
 /datum/status_effect/debuff/waterlogged
 	id = "waterlogged"
@@ -320,7 +320,7 @@
 
 /atom/movable/screen/alert/status_effect/debuff/waterlogged
 	name = "Waterlogged"
-	desc = "I drank past full. My belly sloshes and I move slower. Running tires me faster, and a blow to the belly may make me vomit."
+	desc = "I drank past full. My belly sloshes and I move slower. Running tires me faster."
 
 #undef OVERFILL_FOOD_BLOCK
 #undef OVERFILL_FORCED_LIMIT

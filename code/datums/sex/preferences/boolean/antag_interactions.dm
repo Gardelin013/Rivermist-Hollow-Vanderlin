@@ -4,9 +4,15 @@
 
 /datum/erp_preference/boolean/lust_magic_targetable
 	name = "Lust Magic Targetable"
-	description = "Whether lust magic (succubus and similar lewd antagonists) can target you"
+	description = "Whether lust magic (succubus and similar lewd antagonists, or someone else's Mage Hand) can target you"
 	default_value = TRUE
 	category = "Antagonists"
+
+/// Whether lust magic may reach this mob. NPCs and saves with nothing stored use the preference's default.
+/mob/living/proc/allows_lust_magic()
+	refresh_erp_preference_cache()
+	var/datum/erp_preference/boolean/lust_magic_targetable/pref = new
+	return !!pref.get_value_from_list(cached_erp_preferences)
 
 /datum/erp_preference/boolean/enthrallable
 	name = "Can Be Enthralled"

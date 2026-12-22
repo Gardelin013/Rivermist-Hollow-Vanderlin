@@ -215,7 +215,7 @@ GLOBAL_LIST_EMPTY(cached_armsleeves_flat_icons)
 			var/undie_type = text2path(href_list["undie_type"])
 			var/preference_type = href_list["preference_type"]
 			if(!isnull(undie_type))
-				var/choice = input(user, "Choose a color.", "Underwear Colour") as null|anything in GLOB.colorlist
+				var/choice = tgui_input_list(user, "Choose a color.", "Underwear Colour", GLOB.colorlist)
 				if (choice)
 					var/selected_value = GLOB.colorlist[choice]
 					if(selected_value == "CUSTOM_RGB")
@@ -235,7 +235,7 @@ GLOBAL_LIST_EMPTY(cached_armsleeves_flat_icons)
 			var/legwear_type = text2path(href_list["legwear_type"])
 			var/preference_type = href_list["preference_type"]
 			if(!isnull(legwear_type))
-				var/choice = input(user, "Choose a color.", "Legwear Colour") as null|anything in GLOB.colorlist
+				var/choice = tgui_input_list(user, "Choose a color.", "Legwear Colour", GLOB.colorlist)
 				if (choice)
 					var/selected_value = GLOB.colorlist[choice]
 					if(selected_value == "CUSTOM_RGB")
@@ -301,7 +301,7 @@ GLOBAL_LIST_EMPTY(cached_armsleeves_flat_icons)
 			var/bra_type = text2path(href_list["bra_type"])
 			var/preference_type = href_list["preference_type"]
 			if(!isnull(bra_type))
-				var/choice = input(user, "Choose a color.", "Bra Colour") as null|anything in GLOB.colorlist
+				var/choice = tgui_input_list(user, "Choose a color.", "Bra Colour", GLOB.colorlist)
 				if (choice && GLOB.colorlist[choice])
 					smallclothes_preferences[preference_type] = GLOB.colorlist[choice]
 					to_chat(user, "The colour for your bra has been set to <b>[choice].</b>.")
@@ -315,7 +315,7 @@ GLOBAL_LIST_EMPTY(cached_armsleeves_flat_icons)
 			var/garter_type = text2path(href_list["garter_type"])
 			var/preference_type = href_list["preference_type"]
 			if(!isnull(garter_type))
-				var/choice = input(user, "Choose a color.", "Garter Colour") as null|anything in GLOB.colorlist
+				var/choice = tgui_input_list(user, "Choose a color.", "Garter Colour", GLOB.colorlist)
 				if (choice && GLOB.colorlist[choice])
 					smallclothes_preferences[preference_type] = GLOB.colorlist[choice]
 					to_chat(user, "The colour for your garter has been set to <b>[choice].</b>.")
@@ -329,7 +329,7 @@ GLOBAL_LIST_EMPTY(cached_armsleeves_flat_icons)
 			var/undershirt_type = text2path(href_list["undershirt_type"])
 			var/preference_type = href_list["preference_type"]
 			if(!isnull(undershirt_type))
-				var/choice = input(user, "Choose a color.", "Undershirt Colour") as null|anything in GLOB.colorlist
+				var/choice = tgui_input_list(user, "Choose a color.", "Undershirt Colour", GLOB.colorlist)
 				if (choice && GLOB.colorlist[choice])
 					smallclothes_preferences[preference_type] = GLOB.colorlist[choice]
 					to_chat(user, "The colour for your undershirt has been set to <b>[choice].</b>.")
@@ -343,7 +343,7 @@ GLOBAL_LIST_EMPTY(cached_armsleeves_flat_icons)
 			var/armsleeve_type = text2path(href_list["armsleeve_type"])
 			var/preference_type = href_list["preference_type"]
 			if(!isnull(armsleeve_type))
-				var/choice = input(user, "Choose a color.", "armsleeve Colour") as null|anything in GLOB.colorlist
+				var/choice = tgui_input_list(user, "Choose a color.", "armsleeve Colour", GLOB.colorlist)
 				if (choice && GLOB.colorlist[choice])
 					smallclothes_preferences[preference_type] = GLOB.colorlist[choice]
 					to_chat(user, "The colour for your armsleeve has been set to <b>[choice].</b>.")

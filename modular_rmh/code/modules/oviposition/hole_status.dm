@@ -110,7 +110,7 @@
 		return data
 
 	data["show_art"] = hole_art_enabled(user)
-	data["nutriment"] = round(owner.get_reagent_amount(/datum/reagent/consumable/nutriment), 0.1)
+	data["fed_pct"] = round(get_oviposition_fed_ratio(owner) * 100)
 	data["holding_in"] = owner.is_holding_fluids_in()
 	data["holes"] = list()
 	var/obj/item/organ/genitals/filling_organ/vagina/vagina = get_real_organ(owner, ORGAN_SLOT_VAGINA)
@@ -272,6 +272,7 @@
 	od["title"] = "WOMB"
 	od["icon"] = "venus"
 	od["egg_count"] = length(womb_eggs)
+	od["shell_eggs"] = uses_shell_egg_art(womb_eggs)
 	od["is_egg_layer"] = is_egg_layer
 	od["hatchling_count"] = womb.count_internal_womb_hatchlings()
 	od["hatchlings"] = build_hatchlings(womb)
@@ -371,7 +372,7 @@
 	settings["available_egg_types"] = build_egg_type_options()
 	settings["available_traits"] = build_trait_options()
 	settings["color_presets"] = get_oviposition_color_presets(owner)
-	settings["nutrient_cost"] = get_oviposition_nutrient_cost(ovipositor.ovi_egg_type, ovipositor.egg_scale, ovipositor.egg_traits, settings["clutch_size"])
+	settings["nutrient_cost"] = get_oviposition_cost_percent(get_oviposition_nutrient_cost(ovipositor.ovi_egg_type, ovipositor.egg_scale, ovipositor.egg_traits, settings["clutch_size"]))
 	return settings
 
 /datum/hole_status_menu/proc/build_womb_settings(obj/item/organ/genitals/filling_organ/womb/womb)
@@ -393,8 +394,12 @@
 	settings["available_egg_types"] = build_egg_type_options()
 	settings["available_traits"] = build_trait_options()
 	settings["color_presets"] = get_oviposition_color_presets(owner)
-	settings["nutrient_cost"] = get_oviposition_nutrient_cost(egg_type, womb.egg_scale, womb.egg_traits, womb.oviposition_egg_production_limit)
+	settings["nutrient_cost"] = get_oviposition_cost_percent(get_oviposition_nutrient_cost(egg_type, womb.egg_scale, womb.egg_traits, womb.oviposition_egg_production_limit))
 	return settings
+
+/// An egg's nutrition cost as a share of a full belly, for the window.
+/proc/get_oviposition_cost_percent(cost)
+	return round(cost / NUTRITION_LEVEL_FULL * 100, 0.1)
 
 /datum/hole_status_menu/proc/build_single_egg(obj/item/oviposition_egg/egg)
 	var/list/d = list()
@@ -752,6 +757,15 @@
 		return FALSE
 	return owner.try_retch_up(passenger)
 
+/// TRUE when most of [eggs] are plain shelled eggs, so the womb picture shows clean shells instead of slick creature eggs. Ties go to the creature eggs.
+/proc/uses_shell_egg_art(list/eggs)
+	var/static/list/shell_types = list(OVI_EGG_NORMAL, OVI_EGG_AVIAN, OVI_EGG_HARPY, OVI_EGG_SOFTSHELL)
+	var/shells = 0
+	for(var/obj/item/oviposition_egg/egg as anything in eggs)
+		if(egg.egg_type in shell_types)
+			shells++
+	return shells * 2 > length(eggs)
+
 /// Short display name for egg types.
 /proc/get_egg_type_short_name(egg_type)
 	switch(egg_type)
@@ -876,6 +890,16 @@
 		"hole_womb_preg_4.png" = 'modular_rmh/icons/hole_art/hole_womb_preg_4.png',
 		"hole_womb_preg_5.png" = 'modular_rmh/icons/hole_art/hole_womb_preg_5.png',
 		"hole_womb_preg_6.png" = 'modular_rmh/icons/hole_art/hole_womb_preg_6.png',
+		"hole_womb_shell_eggs_1.png" = 'modular_rmh/icons/hole_art/hole_womb_shell_eggs_1.png',
+		"hole_womb_shell_eggs_2.png" = 'modular_rmh/icons/hole_art/hole_womb_shell_eggs_2.png',
+		"hole_womb_shell_eggs_3.png" = 'modular_rmh/icons/hole_art/hole_womb_shell_eggs_3.png',
+		"hole_womb_shell_eggs_4.png" = 'modular_rmh/icons/hole_art/hole_womb_shell_eggs_4.png',
+		"hole_womb_shell_eggs_5.png" = 'modular_rmh/icons/hole_art/hole_womb_shell_eggs_5.png',
+		"hole_womb_shell_stuffed_1.png" = 'modular_rmh/icons/hole_art/hole_womb_shell_stuffed_1.png',
+		"hole_womb_shell_stuffed_2.png" = 'modular_rmh/icons/hole_art/hole_womb_shell_stuffed_2.png',
+		"hole_womb_shell_stuffed_3.png" = 'modular_rmh/icons/hole_art/hole_womb_shell_stuffed_3.png',
+		"hole_womb_shell_stuffed_4.png" = 'modular_rmh/icons/hole_art/hole_womb_shell_stuffed_4.png',
+		"hole_womb_shell_stuffed_5.png" = 'modular_rmh/icons/hole_art/hole_womb_shell_stuffed_5.png',
 		"hole_womb_stuffed_1.png" = 'modular_rmh/icons/hole_art/hole_womb_stuffed_1.png',
 		"hole_womb_stuffed_2.png" = 'modular_rmh/icons/hole_art/hole_womb_stuffed_2.png',
 		"hole_womb_stuffed_3.png" = 'modular_rmh/icons/hole_art/hole_womb_stuffed_3.png',

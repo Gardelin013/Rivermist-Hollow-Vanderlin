@@ -2,7 +2,7 @@
 /// Data procs here; action dispatch lives in character_setup_handle_loadout_link (same file).
 
 /datum/preferences/proc/get_base_points()
-	return 10
+	return LOADOUT_POINT_BUDGET
 
 /datum/preferences/proc/get_loadout_points_spent()
 	var/spent = 0
@@ -60,8 +60,9 @@
 
 /// Why an item may not go in a slot, or null when it may. Free items need only the slot.
 /datum/preferences/proc/loadout_pick_refusal(mob/user, datum/loadout_item/item, slot)
-	if(!item.nobility_check(user))
-		return "[item.name] is not available for your character."
+	var/list/lock = item.pick_lock(user)
+	if(lock)
+		return item.pick_lock_text(lock)
 	var/spent_points = 0
 	for(var/other_slot in 1 to LOADOUT_SLOT_COUNT)
 		if(other_slot == slot)

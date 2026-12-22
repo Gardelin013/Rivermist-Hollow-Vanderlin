@@ -83,9 +83,26 @@ GLOBAL_LIST_EMPTY(phobia_holders)
 		var/turf/owner_turf = get_turf(owner)
 		if(!owner_turf || owner_turf.z != center.z || get_dist(owner_turf, center) > range)
 			continue
-		if(needs_sight && (owner.is_blind() || !(origin in view(range, owner))))
+		if(needs_sight && (owner.is_blind() || !(origin in view(range, owner)) || (isliving(origin) && !phobia_can_see_mob(owner, origin))))
 			continue
 		holder.on_event(event, origin)
+
+/// TRUE when [owner] can make out [target]. view() still lists sneakers in the shadows and the
+/// magically invisible, who are faded out rather than hidden from BYOND.
+/proc/phobia_can_see_mob(mob/living/owner, mob/living/target)
+	if(target.invisibility > owner.see_invisible)
+		return FALSE
+	return !target.rogue_sneaking && target.alpha > 100 && !HAS_TRAIT(target, TRAIT_IMPERCEPTIBLE)
+
+/// TRUE when [thing] is a dead body: it unsettles instead of scaring.
+/proc/phobia_is_corpse(atom/thing)
+	var/mob/living/body = thing
+	return isliving(body) && body.stat == DEAD
+
+/datum/stress_event/phobia_corpse
+	desc = span_red("I saw the body of something I fear.")
+	stress_change = 2
+	timer = 2 MINUTES
 
 /// TRUE when [owner] has a Philia for [target].
 /proc/phobia_has_philia_for(mob/living/owner, atom/target)
@@ -218,6 +235,16 @@ GLOBAL_LIST_EMPTY(phobia_holders)
 	if(full_trigger && progression && world.time >= next_progress_roll_at)
 		next_progress_roll_at = world.time + PHOBIA_PROGRESS_COOLDOWN
 		roll_progress(owner)
+
+/// A dead [body] of what the owner fears: unease that weighs on the mood, without reactions,
+/// cooldown or bravery rolls. A Philia is indifferent to it.
+/datum/phobia/proc/unsettle(atom/body)
+	var/mob/living/carbon/human/owner = holder?.parent
+	if(overcome || philia || !owner || !holder.can_be_scared(owner))
+		return
+	if(!owner.has_stress_type(/datum/stress_event/phobia_corpse))
+		to_chat(owner, span_warning("Even dead, \the [body] makes my skin crawl."))
+	owner.add_stress(/datum/stress_event/phobia_corpse)
 
 /// Plays the next chosen emote; the custom text takes its turn after the standard ones.
 /datum/phobia/proc/play_emote(mob/living/carbon/human/owner)
@@ -352,7 +379,9 @@ GLOBAL_LIST_EMPTY(phobia_holders)
 			continue
 		seen ||= fov_view(PHOBIA_SIGHT_RANGE, owner)
 		var/atom/found = phobia.source.find_in_view(seen, owner)
-		if(found)
+		if(phobia_is_corpse(found))
+			phobia.unsettle(found)
+		else if(found)
 			phobia.trigger(PHOBIA_TRIGGER_SIGHT, found, "The sight of \the [found] fills me with dread.")
 		if(QDELETED(owner) || QDELETED(src))
 			return
@@ -362,8 +391,15 @@ GLOBAL_LIST_EMPTY(phobia_holders)
 	var/mob/living/carbon/human/owner = parent
 	if(!target || !can_be_scared(owner))
 		return
+	if(isliving(target) && !phobia_can_see_mob(owner, target))
+		return
+	var/corpse = phobia_is_corpse(target)
 	for(var/datum/phobia/phobia as anything in phobias)
-		if(phobia.source.atom_scares(target, owner, TRUE))
+		if(!phobia.source.atom_scares(target, owner, TRUE))
+			continue
+		if(corpse)
+			INVOKE_ASYNC(phobia, TYPE_PROC_REF(/datum/phobia, unsettle), target)
+		else
 			INVOKE_ASYNC(phobia, TYPE_PROC_REF(/datum/phobia, trigger), PHOBIA_TRIGGER_EXAMINE, target, "Looking at \the [target] fills me with dread.")
 
 /// Marks feared words in heard speech and reacts to them a moment after the line shows.
@@ -403,7 +439,8 @@ GLOBAL_LIST_EMPTY(phobia_holders)
 		if(!phobia.progression || phobia.overcome || phobia.philia || !phobia.source.watches_view())
 			continue
 		seen ||= view(PHOBIA_SIGHT_RANGE, owner)
-		if(phobia.source.find_in_view(seen, owner))
+		var/atom/found = phobia.source.find_in_view(seen, owner)
+		if(found && !phobia_is_corpse(found))
 			phobia.roll_progress(owner)
 
 /// A scare kept away by [coping]. Each one builds reliance; past a few, the habit may set in.

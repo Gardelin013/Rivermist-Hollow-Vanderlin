@@ -1,5 +1,7 @@
 /// How many items a character's loadout holds; presets hold the same number.
 #define LOADOUT_SLOT_COUNT 20
+/// Points a character's loadout items may cost in total.
+#define LOADOUT_POINT_BUDGET 20
 
 GLOBAL_LIST_EMPTY(preferences_datums)
 
@@ -1152,7 +1154,7 @@ GLOBAL_LIST_INIT(name_adjustments, list())
 			return TRUE
 		var/color_pref_key = smallclothes_category["color_pref"]
 		var/list/smallclothes_preferences = read_preference(/datum/preference/list_type/smallclothes_preferences)
-		var/color_choice = input(user, "Choose a color.", "[smallclothes_category["name"]] Colour") as null|anything in GLOB.colorlist
+		var/color_choice = tgui_input_list(user, "Choose a color.", "[smallclothes_category["name"]] Colour", GLOB.colorlist)
 		if(color_choice)
 			if(GLOB.colorlist[color_choice] == "CUSTOM_RGB")
 				var/current_color = smallclothes_preferences[color_pref_key] || "#FFFFFF"
@@ -1538,7 +1540,7 @@ GLOBAL_LIST_INIT(name_adjustments, list())
 				write_preference(/datum/preference/text/selected_title, new_title)
 			return TRUE
 		if("nsfw_headshot")
-			var/new_nsfw_headshot = tgui_input_text(user, "Input the NSFW headshot link (https, hosts: [get_image_host_names(TRUE)]):", "NSFW Headshot", read_preference(/datum/preference/text/nsfw_headshot_link), encode = FALSE)
+			var/new_nsfw_headshot = tgui_input_text(user, "Input the NSFW headshot link (https, hosts: [get_image_host_names(TRUE)]). Leave blank to remove it.", "NSFW Headshot", read_preference(/datum/preference/text/nsfw_headshot_link), encode = FALSE)
 			if(!isnull(new_nsfw_headshot))
 				new_nsfw_headshot = trim(new_nsfw_headshot)
 				if(!length(new_nsfw_headshot) || is_valid_nsfw_headshot_link(user, new_nsfw_headshot, FALSE))

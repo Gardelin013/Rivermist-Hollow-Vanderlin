@@ -401,14 +401,19 @@
 			res_replenish = world.time + 8 MINUTES
 		return
 
+/// The branches hit one limb. Clothes over it take the damage; only bare skin is scratched.
 /obj/structure/flora/grass/proc/apply_bush_collision_effects(mob/living/carbon/human/H, scratch_damage = BUSH_SCRATCH_DAMAGE, clothing_damage = 0, clothing_chance = 0, scratch_source = "Branches")
 	if(!istype(H))
 		return
-	damage_bush_clothing(H, clothing_damage, clothing_chance)
-	if(scratch_damage <= 0 || HAS_TRAIT(H, TRAIT_PIERCEIMMUNE))
-		return
 	var/obj/item/bodypart/scratched_bodypart = pick_bush_scratch_bodypart(H)
 	if(!scratched_bodypart)
+		return
+	var/obj/item/clothing/cover = get_bush_cover(H, scratched_bodypart.body_zone)
+	if(cover)
+		if(!damage_bush_clothing(H, cover, clothing_damage, clothing_chance))
+			to_chat(H, span_notice("[scratch_source] catch on my [cover.name], but it holds."))
+		return
+	if(scratch_damage <= 0 || HAS_TRAIT(H, TRAIT_PIERCEIMMUNE) || !scratched_bodypart.is_organic_limb())
 		return
 	var/datum/injury/scratch = scratched_bodypart.create_injury(WOUND_SCRATCH, scratch_damage)
 	if(!scratch)
@@ -434,44 +439,41 @@
 	var/list/candidates = list()
 	for(var/body_zone in scratch_zone_weights)
 		var/obj/item/bodypart/bodypart = H.get_bodypart(body_zone)
-		if(bodypart?.is_organic_limb())
+		if(bodypart)
 			candidates[bodypart] = scratch_zone_weights[body_zone]
 	if(!length(candidates))
 		for(var/obj/item/bodypart/bodypart as anything in H.bodyparts)
-			if(bodypart?.is_organic_limb())
-				candidates[bodypart] = 1
+			candidates[bodypart] = 1
 	if(!length(candidates))
 		return
 	return pickweight(candidates)
 
-/obj/structure/flora/grass/proc/damage_bush_clothing(mob/living/carbon/human/H, clothing_damage = 0, clothing_chance = 0)
+/// The outermost intact garment over [zone], or null when the skin there is bare.
+/obj/structure/flora/grass/proc/get_bush_cover(mob/living/carbon/human/H, zone)
+	for(var/obj/item/clothing/garment in list(H.cloak, H.wear_armor, H.wear_shirt, H.wear_pants))
+		if(!zone2covered(zone, garment.body_parts_covered))
+			continue
+		if(garment.uses_integrity && garment.get_integrity() <= 0)
+			continue
+		return garment
+	if(zone == BODY_ZONE_L_LEG || zone == BODY_ZONE_R_LEG)
+		var/obj/item/clothing/legwears/stockings = H.legwear_socks
+		if(istype(stockings) && stockings.get_integrity() > 0)
+			return stockings
+	return null
+
+/// Tears [cover] with [clothing_chance]% chance. Returns TRUE when it took damage.
+/obj/structure/flora/grass/proc/damage_bush_clothing(mob/living/carbon/human/H, obj/item/clothing/cover, clothing_damage = 0, clothing_chance = 0)
 	if(clothing_damage <= 0 || clothing_chance <= 0 || !prob(clothing_chance))
-		return
-	var/list/clothing_candidates = list()
-	var/obj/item/clothing/legwears/socks = H.get_exposed_legwear()
-	if(socks)
-		clothing_candidates[socks] = 6
-	var/obj/item/clothing/pants = H.get_item_by_slot(ITEM_SLOT_PANTS)
-	if(pants)
-		clothing_candidates[pants] = 4
-	var/obj/item/clothing/shoes = H.get_item_by_slot(ITEM_SLOT_SHOES)
-	if(shoes)
-		clothing_candidates[shoes] = 2
-	var/obj/item/clothing/shirt = H.get_item_by_slot(ITEM_SLOT_SHIRT)
-	if(shirt)
-		clothing_candidates[shirt] = 1
-	var/obj/item/clothing/armor = H.get_item_by_slot(ITEM_SLOT_ARMOR)
-	if(armor)
-		clothing_candidates[armor] = 1
-	if(!length(clothing_candidates))
-		return
-	var/obj/item/clothing/torn_clothing = pickweight(clothing_candidates)
-	to_chat(H, span_warning("[torn_clothing] catches on \the [src] and tears."))
-	if(torn_clothing == socks)
-		socks.snag(clothing_damage, SLASH)
-	else
-		torn_clothing.take_damage(clothing_damage, BRUTE, BCLASS_CUT, FALSE)
-	return torn_clothing
+		return FALSE
+	if(istype(cover, /obj/item/clothing/legwears))
+		var/obj/item/clothing/legwears/stockings = cover
+		to_chat(H, span_warning("[stockings] snag on \the [src]."))
+		stockings.snag(clothing_damage, SLASH)
+		return TRUE
+	to_chat(H, span_warning("[cover] catches on \the [src] and tears."))
+	cover.take_damage(clothing_damage, BRUTE, BCLASS_CUT, FALSE)
+	return TRUE
 
 /// A gentle walk through brush can still snag bare stockings.
 /obj/structure/flora/grass/proc/snag_walking_legwear(mob/living/carbon/human/H)

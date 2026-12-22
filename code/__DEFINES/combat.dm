@@ -516,6 +516,9 @@ GLOBAL_LIST_INIT(shove_disarming_types, typecacheof(list(
 #define DEFENSE_PARRY (1<<0)
 #define DEFENSE_DODGE (1<<1)
 
+/// Percent chance that a dual-wielder's off-hand weapon follows a main-hand attack.
+#define DUAL_WIELD_FOLLOW_UP_CHANCE 25
+
 // Player-controlled dodge tuning.
 #define DODGE_CHARGE_MAX 2
 #define DODGE_RECHARGE_BASE 1 SECONDS

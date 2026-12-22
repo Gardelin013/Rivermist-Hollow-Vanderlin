@@ -412,6 +412,7 @@
 			multiplier *= 1.2
 	return multiplier
 
+/// Nutrition one egg takes from its carrier: the food value of its nutriment-unit price.
 /proc/get_oviposition_nutrient_cost(egg_type, scale = OVI_EGG_DEFAULT_SCALE, list/trait_flags = null, clutch_size = 1)
 	var/cost = 0.35 * sanitize_oviposition_scale(scale)
 	cost *= get_oviposition_egg_type_resource_cost_multiplier(egg_type)
@@ -421,19 +422,26 @@
 			cost += 0.25
 		if(OVI_EGG_TRAIT_PARASITE in trait_flags)
 			cost += 0.35
-	return round(max(0.1, cost), 0.1)
+	return round(max(0.1, cost) * /datum/reagent/consumable/nutriment::nutriment_factor)
 
+/// 0 when hungry, 1 when well fed; resource-dependent eggs follow it. A body that never hungers counts as fed.
+/proc/get_oviposition_fed_ratio(mob/living/carrier)
+	if(!carrier || HAS_TRAIT(carrier, TRAIT_NOHUNGER))
+		return 1
+	return clamp((carrier.nutrition - NUTRITION_LEVEL_HUNGRY) / (NUTRITION_LEVEL_WELL_FED - NUTRITION_LEVEL_HUNGRY), 0, 1)
+
+/// Eggs are paid from nutrition and never push the carrier below hungry.
 /proc/can_pay_oviposition_nutrients(mob/living/carrier, cost)
-	if(!carrier || cost <= 0)
+	if(!carrier || cost <= 0 || HAS_TRAIT(carrier, TRAIT_NOHUNGER))
 		return TRUE
-	return carrier.get_reagent_amount(/datum/reagent/consumable/nutriment) >= cost
+	return carrier.nutrition - cost >= NUTRITION_LEVEL_HUNGRY
 
 /proc/consume_oviposition_nutrients(mob/living/carrier, cost)
-	if(!carrier || cost <= 0)
+	if(!carrier || cost <= 0 || HAS_TRAIT(carrier, TRAIT_NOHUNGER))
 		return TRUE
 	if(!can_pay_oviposition_nutrients(carrier, cost))
 		return FALSE
-	carrier.reagents?.remove_reagent(/datum/reagent/consumable/nutriment, cost)
+	carrier.adjust_nutrition(-cost)
 	return TRUE
 
 /proc/get_oviposition_color_presets(mob/living/owner)

@@ -28,10 +28,6 @@
 	engineering_difficulty = SKILL_RANK_EXPERT
 	installation_time = 25 SECONDS
 
-/datum/augment/special/dualwield
-	/// TRUE while the off-hand blow lands, so it does not start another.
-	var/complementing = FALSE
-
 /datum/augment/special/dualwield/on_install(mob/living/carbon/human/H)
 	RegisterSignal(H, COMSIG_MOB_ITEM_ATTACK, PROC_REF(on_item_attack))
 	to_chat(H, span_notice("The twin-blade harness is ready."))
@@ -40,29 +36,19 @@
 	UnregisterSignal(H, COMSIG_MOB_ITEM_ATTACK)
 	to_chat(H, span_notice("The twin-blade harness stops working."))
 
-/datum/augment/special/dualwield/proc/on_item_attack(datum/source, mob/target, mob/user, list/modifiers, obj/item/weapon)
+/datum/augment/special/dualwield/proc/on_item_attack(mob/living/carbon/human/source, mob/living/target, obj/item/weapon)
 	SIGNAL_HANDLER
 
-	var/mob/living/carbon/human/H = source
-	if(!istype(H))
+	if(!istype(source) || !istype(target) || !source.cmode)
 		return
-
-	if(!(H.cmode))
+	if(weapon != source.get_active_held_item())
 		return
-
-	if(weapon != H.get_active_held_item())
-		return
-
-	var/obj/item/offhand = H.get_inactive_held_item()
+	var/obj/item/offhand = source.get_inactive_held_item()
 	if(!offhand)
 		return
+	addtimer(CALLBACK(src, PROC_REF(complement_attack), source, offhand, target), max(1, (source.next_move - world.time) * 0.5), TIMER_UNIQUE)
 
-	if(complementing)
-		return
-	var/attack_time = (user.next_move - world.time) * 0.5
-	addtimer(CALLBACK(src, PROC_REF(complement_attack), H, offhand, target), attack_time, TIMER_UNIQUE)
-
-/datum/augment/special/dualwield/proc/complement_attack(mob/living/carbon/human/H, obj/item/item, mob/target)
+/datum/augment/special/dualwield/proc/complement_attack(mob/living/carbon/human/H, obj/item/item, mob/living/target)
 	if(QDELETED(H) || QDELETED(target))
 		return
 
@@ -72,11 +58,7 @@
 	if(handle_side_effects(H, item, target))
 		return
 
-	if(H.CanReach(target, item))
-		// The off-hand blow sends the same signal; the flag keeps it from chaining.
-		complementing = TRUE
-		item.attack(target, H)
-		complementing = FALSE
+	H.offhand_follow_up(target, item)
 
 /datum/augment/special/dualwield/proc/handle_side_effects(mob/living/carbon/human/H, obj/item/item, mob/target)
 	return FALSE

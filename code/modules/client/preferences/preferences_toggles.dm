@@ -467,7 +467,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	if(!CONFIG_GET(flag/allow_admin_asaycolor))
 		to_chat(src, "Custom Asay color is currently disabled by the server.")
 		return
-	var/new_asaycolor = input(src, "Please select your ASAY color.", "ASAY color", prefs.read_preference(/datum/preference/color/asaycolor)) as color|null
+	var/new_asaycolor = tgui_color_picker(src, "Please select your ASAY color.", "ASAY color", sanitize_hexcolor(prefs.read_preference(/datum/preference/color/asaycolor), 6, TRUE))
 	if(new_asaycolor)
 		prefs.write_preference(/datum/preference/color/asaycolor, sanitize_ooccolor(new_asaycolor))
 		prefs.save_preferences()
@@ -524,7 +524,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	if(!holder)
 		return
 
-	var/new_ooccolor = input(src, "Please select your OOC color.", "OOC color", prefs.read_preference(/datum/preference/color/ooccolor)) as color|null
+	var/new_ooccolor = tgui_color_picker(src, "Please select your OOC color.", "OOC color", sanitize_hexcolor(prefs.read_preference(/datum/preference/color/ooccolor), 6, TRUE, GLOB.normal_ooc_colour))
 	if(new_ooccolor)
 		prefs.write_preference(/datum/preference/color/ooccolor, sanitize_ooccolor(new_ooccolor))
 		prefs.save_preferences()

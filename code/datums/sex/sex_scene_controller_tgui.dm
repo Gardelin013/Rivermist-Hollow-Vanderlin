@@ -48,6 +48,8 @@
 		"reach_under_armor" = user.get_cached_erp_pref(/datum/erp_preference/boolean/allow_reach_under_armor) == TRUE,
 		"status_follows_examine" = status_follows_examine(),
 	)
+	var/datum/sex_remote_context/mage_hand/held_by = get_mage_hand_on_user()
+	data["controls"]["mage_hand_grip"] = held_by?.grip
 	data["zone_options"] = get_zone_options_ui_data()
 	data["actions"] = get_actions_ui_data()
 	data["scene_patterns"] = get_scene_patterns_ui_data()
@@ -56,6 +58,17 @@
 	data["intimacy"] = get_intimacy_ui_data()
 	data["notes"] = get_notes_ui_data()
 	return data
+
+/// Someone else's Mage Hand holding this controller's user, if any.
+/datum/sex_scene_controller/proc/get_mage_hand_on_user()
+	if(!scene || QDELETED(scene))
+		return null
+	for(var/datum/sex_remote_context/mage_hand/hand in scene.remote_contexts)
+		if(QDELETED(hand) || hand.get_target() != user || hand.get_caster() == user)
+			continue
+		if(hand.is_valid(scene))
+			return hand
+	return null
 
 /datum/sex_scene_controller/proc/sync_ui_selected_participant()
 	if(!scene || QDELETED(scene))
@@ -357,6 +370,13 @@
 		var/mob/living/carbon/human/human_user = user
 		if(istype(human_user))
 			human_user.view_holes()
+		return TRUE
+
+	if(action == "pull_away")
+		var/datum/sex_remote_context/mage_hand/held_by = get_mage_hand_on_user()
+		if(!held_by)
+			return FALSE
+		held_by.try_pull_away(user)
 		return TRUE
 
 	if(!sync_ui_selected_participant())

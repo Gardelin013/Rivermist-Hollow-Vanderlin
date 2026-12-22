@@ -464,6 +464,10 @@
 		swing_state = FALSE
 		return DEFENSE_NONE
 
+	// A compliant mob lets grabs and touches land: no passive parry, and no dodge charge spent on them.
+	if(is_compliant() && (istype(intenty, INTENT_GRAB) || istype(intenty, INTENT_HELP)))
+		return DEFENSE_NONE
+
 	if(!cmode || stat || (!canparry && !candodge) || user == src || HAS_TRAIT(src, TRAIT_IMMOBILIZED))
 		return DEFENSE_NONE
 	if(client && used_intent && client.charging && used_intent.tranged && !used_intent.tshield)
@@ -475,32 +479,25 @@
 	if(client && parry_suppressed)
 		return DEFENSE_NONE
 
-	var/prob2defend = user.defprob
 	var/can_dodge_see = TRUE
-	if(src && user)
-		prob2defend = 0
 
 	if(!can_see_cone(user)) //for future, if you can't see the attacker, parrying will be useless, unless you're on dodge intent. this also affect being blinded?
 		if((client || d_intent == INTENT_PARRY) && !HAS_TRAIT(src, TRAIT_BLINDFIGHTING) && !get_tempo_bonus(TEMPO_TAG_NOLOS_PARRY))
 			return DEFENSE_NONE
 		if(!get_tempo_bonus(TEMPO_TAG_NOLOS_DODGE)) // high tempo: dodge without seeing the attacker
 			can_dodge_see = FALSE
-		prob2defend = max(prob2defend - 15, 0)
-
-	if(m_intent == MOVE_INTENT_RUN)
-		prob2defend = max(prob2defend - 15, 0)
 
 	// Players passively parry while combat mode is active. NPCs retain their automatic intent behavior.
 	if(client)
 		if(!canparry || HAS_TRAIT(src, TRAIT_UNPARRYING))
 			return DEFENSE_NONE
-		return attempt_parry(intenty, user, prob2defend) ? DEFENSE_PARRY : DEFENSE_NONE
+		return attempt_parry(intenty, user) ? DEFENSE_PARRY : DEFENSE_NONE
 
 	switch(d_intent)
 		if(INTENT_PARRY)
 			if(HAS_TRAIT(src, TRAIT_UNPARRYING))
 				return DEFENSE_NONE
-			return attempt_parry(intenty, user, prob2defend) ? DEFENSE_PARRY : DEFENSE_NONE
+			return attempt_parry(intenty, user) ? DEFENSE_PARRY : DEFENSE_NONE
 		if(INTENT_DODGE)
 			if(HAS_TRAIT(src, TRAIT_UNDODGING))
 				return DEFENSE_NONE

@@ -53,6 +53,7 @@ type ControlsData = {
   hold_it_in: Booleanish;
   reach_under_armor: Booleanish;
   status_follows_examine: Booleanish;
+  mage_hand_grip?: number | null;
 };
 
 type ArousalData = {
@@ -797,6 +798,18 @@ export const SexScene = () => {
                     onClick={() => act('swap_side')}
                   >
                     Roll over
+                  </Button>
+                ) : null}
+                {controls.mage_hand_grip ? (
+                  <Button
+                    compact
+                    fluid
+                    icon="hand"
+                    color="bad"
+                    tooltip={`Fight off the ghostly hand. Every pull that lands loosens its grip (${controls.mage_hand_grip} left); every miss makes the next one likelier. Costs stamina.`}
+                    onClick={() => act('pull_away')}
+                  >
+                    Pull away
                   </Button>
                 ) : null}
               </Box>

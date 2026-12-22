@@ -396,18 +396,13 @@
 	var/attacker_dualwielding = user.dual_wielding_check()
 	var/defender_dualwielding = dual_wielding_check()
 
-	//mirror parry system here cause lazy
-	var/effective_score = dodge_score
-	if(attacker_dualwielding && !defender_dualwielding)
-		effective_score = max(0, dodge_score - 2)
-
 	if(client?.prefs.read_preference(/datum/preference/toggle/showrolls))
-		var/text = "Roll to dodge... (score: [effective_score])"
+		var/text = "Roll to dodge... (score: [dodge_score])"
 		if(attacker_dualwielding)
 			if(defender_dualwielding)
 				text += " Dual wield cancels out."
 			else
-				text += " Disadvantage! (score: [effective_score])"
+				text += " Twice! Disadvantage!"
 		to_chat(src, span_info("[text]"))
 
 	if(user.client?.prefs.read_preference(/datum/preference/toggle/showrolls) && attacker_dualwielding)
@@ -416,7 +411,7 @@
 			attacker_feedback += " Cancelled out!"
 		to_chat(user, span_info("[attacker_feedback]"))
 
-	var/roll_result = diceroll(effective_score, context = DICE_CONTEXT_PHYSICAL)
+	var/roll_result = defense_diceroll(dodge_score, user)
 
 	if(roll_result == DICE_FAILURE || roll_result == DICE_CRIT_FAILURE)
 		if(roll_result == DICE_CRIT_FAILURE)

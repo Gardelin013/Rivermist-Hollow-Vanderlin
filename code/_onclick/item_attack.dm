@@ -11,12 +11,12 @@
 	var/obj/item/grabbing/arm_grab = user.check_arm_grabbed(user.active_hand_index)
 	if(arm_grab)
 		to_chat(user, span_notice("I can't move my arm!"))
-		if(HAS_TRAIT(src, TRAIT_WIELDED))
+		if(HAS_TRAIT(src, TRAIT_WIELDED) && !user.holds_still_in_grab())
 			if(iscarbon(user))
 				var/mob/living/carbon/carbon_user = user
 				carbon_user.dna?.species.disarm(user, arm_grab.grabbee)
 		else
-			user.resist_grab()
+			user.auto_resist_grab()
 		return TRUE
 	if(!user.has_hand_for_held_index(user.active_hand_index, TRUE)) //we obviously have a hand, but we need to check for fingers/prosthetics
 		to_chat(user, span_warning("I can't move the fingers of my [user.active_hand_index == 1 ? "left" : "right"] hand.</span>"))
@@ -197,6 +197,7 @@
 		if(istype(user.rmb_intent, /datum/rmb_intent/swift))
 			adf = round(adf * 0.6)
 	user.changeNext_move(adf)
+	user.queue_offhand_follow_up(src, I)
 
 	for(var/obj/item/clothing/worn_thing in get_equipped_items(include_pockets = TRUE))//checks clothing worn by src.
 	// Things that are supposed to be worn, being held = cannot block

@@ -40,6 +40,39 @@ GLOBAL_LIST_EMPTY(loadout_items)
 /datum/loadout_item/proc/nobility_check(mob/C)
 	// Override this in subtypes that require nobility
 	return TRUE
+
+/// Role titles that unlock noble loadout items when one of them is at High priority.
+/proc/loadout_noble_role_titles()
+	return GLOB.lords_positions + GLOB.keep_positions + GLOB.townhall_positions
+
+/// TRUE when [user]'s character may pick noble loadout items: the noble trait on the preferences, or a noble role at High priority.
+/proc/loadout_noble_pick_allowed(mob/user)
+	var/datum/preferences/prefs = user?.client?.prefs
+	if(!prefs)
+		return FALSE
+	if(HAS_TRAIT(prefs, TRAIT_NOBLE))
+		return TRUE
+	for(var/job_title in loadout_noble_role_titles())
+		if(prefs.job_preferences[job_title] == JP_HIGH)
+			return TRUE
+	return FALSE
+
+/// Why [user]'s character may not pick this item, or null when it may. A list of "kind" ("award" or "noble") and "values": the award name and progress, or the roles that unlock it.
+/datum/loadout_item/proc/pick_lock(mob/user)
+	if(!is_unlocked_for(user?.client))
+		var/datum/award/award = SSachievements.awards[required_award]
+		var/progress = user?.client?.player_details?.achievements?.get_progress_string(required_award)
+		return list("kind" = "award", "values" = list(award?.name || "[required_award]", progress))
+	if(!nobility_check(user))
+		return list("kind" = "noble", "values" = loadout_noble_role_titles())
+	return null
+
+/// The chat line for a lock from pick_lock().
+/datum/loadout_item/proc/pick_lock_text(list/lock)
+	var/list/values = lock["values"]
+	if(lock["kind"] == "award")
+		return "[name] is a reward for the [values[1]] achievement[values[2] ? " (progress: [values[2]])" : ""]."
+	return "[name] is only for nobility and court roles. Set one of these roles to High priority to pick it: [english_list(values, and_text = " or ")]."
 //Miscellaneous
 
 /datum/loadout_item/card_deck
@@ -359,23 +392,7 @@ GLOBAL_LIST_EMPTY(loadout_items)
 	point_cost = 3
 
 /datum/loadout_item/tri_princess_dress/nobility_check(mob/C)
-	var/datum/preferences/P = C?.client?.prefs
-	if(!P)
-		return FALSE
-	// Check if user selected Nobility virtue
-	if(HAS_TRAIT(P, TRAIT_NOBLE))
-		return TRUE
-	// Check if user has high priority for any noble, courtier, or yeoman job
-	for(var/job_title in GLOB.lords_positions)
-		if(P.job_preferences[job_title] == JP_HIGH)
-			return TRUE
-	for(var/job_title in GLOB.keep_positions)
-		if(P.job_preferences[job_title] == JP_HIGH)
-			return TRUE
-	for(var/job_title in GLOB.townhall_positions)
-		if(P.job_preferences[job_title] == JP_HIGH)
-			return TRUE
-	return FALSE
+	return loadout_noble_pick_allowed(C)
 
 /datum/loadout_item/tri_ornate_tunic
 	name = "Ornate Tunic"
@@ -388,23 +405,7 @@ GLOBAL_LIST_EMPTY(loadout_items)
 	point_cost = 3
 
 /datum/loadout_item/tri_lady_cloak/nobility_check(mob/C)
-	var/datum/preferences/P = C?.client?.prefs
-	if(!P)
-		return FALSE
-	// Check if user selected Nobility virtue
-	if(HAS_TRAIT(P, TRAIT_NOBLE))
-		return TRUE
-	// Check if user has high priority for any noble, courtier, or yeoman job
-	for(var/job_title in GLOB.lords_positions)
-		if(P.job_preferences[job_title] == JP_HIGH)
-			return TRUE
-	for(var/job_title in GLOB.keep_positions)
-		if(P.job_preferences[job_title] == JP_HIGH)
-			return TRUE
-	for(var/job_title in GLOB.townhall_positions)
-		if(P.job_preferences[job_title] == JP_HIGH)
-			return TRUE
-	return FALSE
+	return loadout_noble_pick_allowed(C)
 
 // CLOTHING - HEADWEAR
 /datum/loadout_item/tri_circlet
@@ -413,23 +414,7 @@ GLOBAL_LIST_EMPTY(loadout_items)
 	point_cost = 3
 
 /datum/loadout_item/tri_circlet/nobility_check(mob/C)
-	var/datum/preferences/P = C?.client?.prefs
-	if(!P)
-		return FALSE
-	// Check if user selected Nobility virtue
-	if(HAS_TRAIT(P, TRAIT_NOBLE))
-		return TRUE
-	// Check if user has high priority for any noble, courtier, or yeoman job
-	for(var/job_title in GLOB.lords_positions)
-		if(P.job_preferences[job_title] == JP_HIGH)
-			return TRUE
-	for(var/job_title in GLOB.keep_positions)
-		if(P.job_preferences[job_title] == JP_HIGH)
-			return TRUE
-	for(var/job_title in GLOB.townhall_positions)
-		if(P.job_preferences[job_title] == JP_HIGH)
-			return TRUE
-	return FALSE
+	return loadout_noble_pick_allowed(C)
 
 // GUIDES
 

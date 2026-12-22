@@ -280,7 +280,7 @@
 			if(new_intensity >= 1 && new_intensity <= 5)
 				kink_data["intensity"] = new_intensity
 		if("set_notes")
-			var/new_notes = input(user, "Enter notes for [kink_name]:", "Kink Notes", kink_data["notes"]) as text|null
+			var/new_notes = tgui_input_text(user, "Enter notes for [kink_name]:", "Kink Notes", kink_data["notes"], encode = FALSE)
 			if(new_notes != null)
 				kink_data["notes"] = new_notes
 	mark_erp_preferences_dirty()

@@ -1870,7 +1870,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			return
 		else															//If only one leg is grabbed
 			to_chat(user, span_notice("I can't move my leg!"))
-			user.resist_grab()
+			user.auto_resist_grab()
 		return
 
 	if(user.stamina >= user.maximum_stamina)

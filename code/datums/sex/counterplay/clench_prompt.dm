@@ -13,6 +13,12 @@
 /datum/sex_action/proc/send_clench_prompt(force = FALSE)
 	if(!action_target?.client || action_target == action_user)
 		return
+	// Under a Mage Hand the target learns of each new act, combat mode or not, without the caster's name.
+	var/datum/sex_remote_context/mage_hand/hand = get_resisted_mage_hand()
+	if(hand)
+		if(force || action_target.cmode)
+			hand.send_resist_prompt(force)
+		return
 	if(!action_target.cmode)
 		return
 	if(!force && world.time < next_clench_prompt_time)
@@ -35,6 +41,10 @@
 		return TRUE
 
 	if(href_list["clench"])
+		var/datum/sex_remote_context/mage_hand/hand = get_resisted_mage_hand()
+		if(hand)
+			hand.try_pull_away(clicker)
+			return TRUE
 		if(!can_clench(clicker))
 			to_chat(clicker, span_warning("I cannot bring myself to tense up again yet."))
 			return FALSE
