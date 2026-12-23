@@ -63,7 +63,7 @@
 				var/obj/item/clothing/C = cloak
 				C.step_action()
 
-		if(shoes)
+		if(istype(shoes, /obj/item/clothing/shoes))
 			if(body_position != LYING_DOWN)
 				var/obj/item/clothing/shoes/S = shoes
 

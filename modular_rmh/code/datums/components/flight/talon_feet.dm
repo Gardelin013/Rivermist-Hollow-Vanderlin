@@ -170,7 +170,7 @@
 	var/mob/living/carbon/human/flier = Mastermob
 	if(!istype(flier) || !HAS_TRAIT(flier, TRAIT_TALON_GRIP))
 		return
-	if(flier.shoes)
+	if(flier.shoes && !flier.shoes.leaves_feet_bare())
 		name = "kick"
 		icon_state = "instrike"
 		attack_verb = list("kicks", "stamps on")

@@ -109,6 +109,7 @@
 #include "fire_deaths.dm"
 #include "flight.dm"
 #include "focus_only_tests.dm"
+#include "harpy_looks.dm"
 #include "heeled_shoes.dm"
 #include "holiday_decor.dm"
 #include "horny_hunters.dm"

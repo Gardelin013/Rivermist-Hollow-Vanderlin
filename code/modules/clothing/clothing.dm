@@ -260,7 +260,7 @@
 	if(!..())
 		return FALSE
 
-	if(!(slot_flags & slot))
+	if(!(slot_flags & slot) && !fits_talons(M, slot))
 		return FALSE
 
 	if(!(M.gender in allowed_sex))

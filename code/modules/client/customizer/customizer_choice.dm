@@ -29,6 +29,10 @@
 		var/mob/living/carbon/carbon = prefs
 		return carbon?.dna?.species
 
+/// Colours that a freshly picked accessory starts with, by KEY_* define.
+/datum/customizer_choice/proc/get_color_key_sources(datum/preferences/prefs)
+	return color_key_source_list_from_prefs(prefs)
+
 /datum/customizer_choice/proc/apply_customizer_to_character(mob/living/carbon/human/human, datum/preferences/prefs, datum/customizer_entry/entry)
 	return
 
@@ -218,7 +222,7 @@
 				if(color_list.len != accessory.color_keys)
 					reset_colors = TRUE
 			if(reset_colors)
-				entry.accessory_colors = accessory.get_default_colors(color_key_source_list_from_prefs(prefs))
+				entry.accessory_colors = accessory.get_default_colors(get_color_key_sources(prefs))
 
 /datum/customizer_choice/proc/set_accessory_type(datum/preferences/prefs, new_accessory_type, datum/customizer_entry/entry)
 	if(entry?.accessory_type == new_accessory_type)
@@ -230,7 +234,7 @@
 
 	entry?.accessory_type = new_accessory_type
 	var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(entry?.accessory_type)
-	entry.accessory_colors = accessory.get_default_colors(color_key_source_list_from_prefs(prefs))
+	entry.accessory_colors = accessory.get_default_colors(get_color_key_sources(prefs))
 
 /datum/customizer_choice/proc/set_accessory_colors(datum/preferences/prefs, datum/customizer_entry/entry, color)
 	entry.accessory_colors = color
@@ -239,7 +243,7 @@
 	if(!entry?.accessory_type)
 		return
 	var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(entry?.accessory_type)
-	entry.accessory_colors = accessory.get_default_colors(color_key_source_list_from_prefs(prefs))
+	entry.accessory_colors = accessory.get_default_colors(get_color_key_sources(prefs))
 
 /// When you want to customize an organ but not through DNA (hair dye for example)
 /datum/customizer_choice/proc/get_organ_slot(obj/item/organ/organ, datum/customizer_entry/entry)

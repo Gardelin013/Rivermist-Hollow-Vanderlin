@@ -113,9 +113,15 @@
 
 	meat = list(/obj/item/reagent_containers/food/snacks/meat/poultry/cutlet/harpy = 1)
 
+	optional_organ_slots = list(
+		ORGAN_SLOT_TAIL,
+	)
+
 	bodypart_features = list(
 		/datum/bodypart_feature/hair/head,
 		/datum/bodypart_feature/hair/facial,
+		/datum/bodypart_feature/harpy_leg/left,
+		/datum/bodypart_feature/harpy_leg/right,
 	)
 
 	customizers = list(
@@ -125,8 +131,11 @@
 		/datum/customizer/bodypart_feature/accessory,
 		/datum/customizer/bodypart_feature/face_detail,
 		/datum/customizer/bodypart_feature/piercing,
+		/datum/customizer/bodypart_feature/harpy_legs,
 		/datum/customizer/organ/tail/harpy,
 		/datum/customizer/organ/wings/harpy,
+		/datum/customizer/organ/horns/head_wings,
+		/datum/customizer/organ/snout/harpy,
 		/datum/customizer/organ/genitals/penis/anthro,
 		/datum/customizer/organ/genitals/vagina/anthro,
 		/datum/customizer/organ/genitals/womb,
@@ -224,6 +233,13 @@
 	..()
 	foreign.AddComponent(/datum/component/abberant_eater, DIET_HARPY, TRUE, _keeps_items = FALSE)
 	foreign.grant_language(/datum/language/common)
+	RegisterSignal(foreign, COMSIG_CARBON_LIMB_REGENERATED, PROC_REF(on_limb_regenerated))
+
+/datum/species/harpy/on_species_loss(mob/living/carbon/human/former, datum/species/new_species, pref_load)
+	. = ..()
+	UnregisterSignal(former, COMSIG_CARBON_LIMB_REGENERATED)
+	if(former.shoes?.fits_talons(former, ITEM_SLOT_SHOES))
+		former.dropItemToGround(former.shoes, TRUE)
 
 /datum/species/harpy/get_skin_list()
 	return sortList(list(
