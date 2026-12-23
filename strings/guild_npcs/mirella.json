@@ -1,0 +1,68 @@
+{
+	"en": {
+		"name": "Mirella Thistlewick",
+		"title": "Shopkeeper & Town Gossip",
+		"desc": "A short halfling woman with bouncy auburn curls, kind brown eyes, a red and white dress, and a rose-colored amulet. She smells faintly of warm pastries and cinnamon.",
+		"strengths": "Good buyback on oddities, kind to young travelers (-2%).",
+		"weaknesses": "Loves flowers and sweet food; easily swayed by warm words.",
+		"likes": "Young adventurers, flowers, food, quiet town news.",
+		"dislikes": "Arrogant nobles (charm penalty), rudeness, bad manners.",
+		"favored": "Halflings, humans, elves, tieberians, tabaxi.",
+		"disliked": "Drow, half-drow, half-orcs, lizardfolk.",
+		"gift_hint": "Food or flowers boost charm checks (+3)."
+	},
+	"ru": {
+		"name": "Мирелла Тислвик",
+		"title": "Лавочница и знаток слухов",
+		"desc": "Невысокая полурослица с рыжеватыми кудрями и добрыми карими глазами в красно-белом платье с розовым амулетом. От неё приятно пахнет выпечкой и корицей.",
+		"strengths": "Выгодно берёт редкости, добра к молодым путникам (-2%).",
+		"weaknesses": "Слаба к цветам и вкусной еде; легко смягчается от доброго слова.",
+		"likes": "Молодые приключенцы, цветы, еда, тихие новости.",
+		"dislikes": "Высокомерная знать (штраф к лести), грубость, хамство.",
+		"favored": "Полурослики, люди, эльфы, тифлинги, табакси.",
+		"disliked": "Дроу, полудроу, полуорки, людоящеры.",
+		"gift_hint": "Еда или цветы повышают шанс лести (+3)."
+	},
+	"lines": {
+		"greeting": {
+			"mood": "happy",
+			"en": ["Morning. Come on in out of the draft, take a look around.", "Hello there. How are things holding up on your end of town?", "Afternoon. If you need something, just point - I've got the book right here."],
+			"ru": ["Доброго дня. Заходи, не стой на сквозняке, посмотри что есть.", "Привет. Как там у тебя дела, всё спокойно?", "Заходи. Если что нужно - показывай, я всё запишу."]
+		},
+		"buyback_accept": {
+			"mood": "idle",
+			"en": ["Give me a moment, I'll stow these and grab your coin."],
+			"ru": ["Минутку, уберу это в ящик и принесу деньги."]
+		},
+		"buyback_done": {
+			"mood": "happy",
+			"en": ["All tucked away. Here's your coin.", "Put it in the crate. Count it up and we're square."],
+			"ru": ["Сложила в ящик. Вот твои монеты.", "Убрала всё. Пересчитай, и будем в расчёте."]
+		},
+		"haggle_win": {
+			"mood": "happy",
+			"en": ["Oh, alright. I can spare a little off the top for you.", "Fair enough, you've got a good way of asking. A small discount then."],
+			"ru": ["Ладно уж, немного уступлю тебе.", "Умеешь ты просить по-доброму. Сделаю небольшую скидку."]
+		},
+		"haggle_fail": {
+			"mood": "annoyed",
+			"en": ["No, I can't let it go for that. Sorry, it'll sit a little higher now.", "That's a bit steep of an ask. Price goes up a touch."],
+			"ru": ["Нет, за столько я отдать не могу. Извини, но цена теперь чуть выше.", "Уж слишком ты сбиваешь. Придётся немного накинуть."]
+		},
+		"ambient_counter": {
+			"mood": "idle",
+			"en": ["*brushes a stray crumb off her sleeve*", "*straightens a small jar on the corner of the desk*", "*glances toward the door, listening to the street*"],
+			"ru": ["*смахивает крошку с рукава*", "*поправляет баночку на краю прилавка*", "*прислушивается к шуму на улице*", "Пу-пу-пу...", "М-да... что-то никого."]
+		},
+		"ambient_rest": {
+			"mood": "idle",
+			"en": ["*adjusts her amulet*", "Could do with a warm cup of tea later.", "Hmm... quiet hour."],
+			"ru": ["*поправляет амулет*", "Надо бы потом заварить себе чаю.", "Хм-м-м... затишье."]
+		},
+		"ambient_sleep": {
+			"mood": "idle",
+			"en": ["*breathes softly in her sleep*", "...don't forget the salt...", "*turns over quietly*"],
+			"ru": ["*тихо дышит во сне*", "...соль не забыть...", "*переворачивается во сне*"]
+		}
+	}
+}

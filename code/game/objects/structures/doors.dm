@@ -344,6 +344,8 @@
 		return FALSE
 	if(HAS_TRAIT(requester, TRAIT_BASHDOORS))
 		return TRUE // bash into it!
+	if(istype(requester, /mob/living/simple_animal/silverface_merchant))
+		return TRUE
 	// it's openable
 	return ishuman(requester) && !locked()
 

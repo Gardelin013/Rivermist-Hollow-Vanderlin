@@ -514,6 +514,11 @@ GLOBAL_VAR_INIT(sky_handler_levy, 0.5)
 	if(!can_trade(customer) || sale_in_progress)
 		return
 	switch(action)
+		if("import_preview")
+			var/datum/supply_pack/pack = rmh_trade_import_pack(params["row_id"])
+			if(pack && pack_in_stock(pack))
+				rmh_trade_send_import_preview(ui, pack)
+			return FALSE
 		if("refund")
 			if(claim_refundable_cash(get_turf(customer)))
 				playsound(src, 'sound/misc/beep.ogg', 100, FALSE, -1)

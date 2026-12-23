@@ -32,7 +32,21 @@
 		return null
 	return user
 
-/obj/structure/fake_machine/rune_insurance/proc/get_item_status(obj/item/item, datum/rune_insurance_record/record)
+/obj/structure/fake_machine/rune_insurance/ui_data(mob/user)
+	return rune_insurance_ui_data(user)
+
+/obj/structure/fake_machine/rune_insurance/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
+		return
+	var/mob/living/carbon/human/customer = get_customer(ui.user)
+	if(!customer || !rune_insurance_act(action, params, customer, src))
+		return FALSE
+	if(action == "set_rate")
+		say("The premium is now [GLOB.rune_insurance_rate]% of an item's value.")
+	return TRUE
+
+/proc/rune_insurance_item_status(obj/item/item, datum/rune_insurance_record/record)
 	var/datum/component/rune_insured/policy = item.GetComponent(/datum/component/rune_insured)
 	if(policy && record && policy.record == record)
 		return "insured"
@@ -42,7 +56,7 @@
 		return "insured_other"
 	return "insurable"
 
-/obj/structure/fake_machine/rune_insurance/proc/get_policy_place(datum/component/rune_insured/policy, mob/user)
+/proc/rune_insurance_policy_place(datum/component/rune_insured/policy, mob/user)
 	if(policy.vaulted)
 		return "vault"
 	var/atom/holder = policy.parent
@@ -52,7 +66,8 @@
 		holder = holder.loc
 	return "elsewhere"
 
-/obj/structure/fake_machine/rune_insurance/ui_data(mob/user)
+/// Window data for the insurance machine and the guild banker.
+/proc/rune_insurance_ui_data(mob/user)
 	var/list/data = list()
 	var/datum/rune_insurance_record/record = user.mind?.rune_insurance
 	data["rate"] = GLOB.rune_insurance_rate
@@ -67,7 +82,7 @@
 	var/insure_all_cost = 0
 	if(ishuman(user))
 		for(var/obj/item/item as anything in rune_insurance_candidates(user))
-			var/status = get_item_status(item, record)
+			var/status = rune_insurance_item_status(item, record)
 			var/premium = rune_insurance_premium(item)
 			if(status == "insurable" || status == "insured_other")
 				insure_all_cost += premium
@@ -92,7 +107,7 @@
 			policies += list(list(
 				"name" = insured_item.name,
 				"value" = policy.insured_value,
-				"place" = get_policy_place(policy, user),
+				"place" = rune_insurance_policy_place(policy, user),
 			))
 	data["policies"] = policies
 	data["vault_count"] = vault_count
@@ -123,7 +138,7 @@
 	return data
 
 /// Insures one item for the customer and tells them why if it fails.
-/obj/structure/fake_machine/rune_insurance/proc/try_insure(obj/item/item, mob/living/carbon/human/customer, datum/rune_insurance_record/record)
+/proc/rune_insurance_try_insure(obj/item/item, mob/living/carbon/human/customer, datum/rune_insurance_record/record)
 	var/refusal = rune_insurance_refusal(item)
 	if(refusal)
 		to_chat(customer, span_warning(refusal))
@@ -144,65 +159,49 @@
 		return FALSE
 	return TRUE
 
-/obj/structure/fake_machine/rune_insurance/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
-	. = ..()
-	if(.)
-		return
-	var/mob/living/carbon/human/customer = get_customer(ui.user)
-	if(!customer)
+/// Carries out a window action for the customer at the machine or the banker. Returns TRUE if it worked.
+/proc/rune_insurance_act(action, list/params, mob/living/carbon/human/customer, atom/desk)
+	if(!customer.mind)
 		return FALSE
-
+	var/datum/rune_insurance_record/record = customer.mind.rune_insurance
 	switch(action)
 		if("insure")
 			var/obj/item/item = locate(params["ref"]) in rune_insurance_candidates(customer)
 			if(!item)
 				return FALSE
-			if(!try_insure(item, customer, get_rune_insurance_record(customer.mind)))
-				playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+			if(!rune_insurance_try_insure(item, customer, get_rune_insurance_record(customer.mind)))
+				playsound(desk, 'sound/misc/machineno.ogg', 100, FALSE, -1)
 				return FALSE
-			playsound(src, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
-			return TRUE
 
 		if("insure_all")
-			var/datum/rune_insurance_record/record = get_rune_insurance_record(customer.mind)
-			var/insured_count = 0
+			record = get_rune_insurance_record(customer.mind)
+			var/list/eligible = list()
 			for(var/obj/item/item as anything in rune_insurance_candidates(customer))
-				var/status = get_item_status(item, record)
-				if(status != "insurable" && status != "insured_other")
-					continue
-				if(!try_insure(item, customer, record))
+				var/status = rune_insurance_item_status(item, record)
+				if(status == "insurable" || status == "insured_other")
+					eligible += item
+			var/insured_count = 0
+			for(var/obj/item/item as anything in eligible)
+				if(!rune_insurance_try_insure(item, customer, record))
 					break
 				insured_count++
 			if(!insured_count)
-				playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+				playsound(desk, 'sound/misc/machineno.ogg', 100, FALSE, -1)
 				return FALSE
-			to_chat(customer, span_notice("The Guild insures [insured_count] of my belongings."))
-			playsound(src, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
-			return TRUE
+			to_chat(customer, span_notice("The Guild insures [insured_count] of my [length(eligible)] eligible belongings."))
 
 		if("claim")
-			var/tier = params["tier"]
-			if(!isnum(tier))
-				tier = text2num(tier)
-			if(tier != RUNE_INSURANCE_TIER_STANDARD && tier != RUNE_INSURANCE_TIER_EXPRESS && tier != RUNE_INSURANCE_TIER_INSTANT)
-				return FALSE
-			var/datum/rune_insurance_record/record = customer.mind.rune_insurance
-			if(!record)
+			var/tier = guild_ui_number(params["tier"])
+			if(!record || !(tier in list(RUNE_INSURANCE_TIER_STANDARD, RUNE_INSURANCE_TIER_EXPRESS, RUNE_INSURANCE_TIER_INSTANT)))
 				return FALSE
 			var/fee = record.get_claim_fee(tier)
 			if(!record.request_claim(tier, customer))
-				var/balance = rune_insurance_balance(customer)
-				if(fee && (isnull(balance) || balance < fee))
-					to_chat(customer, span_warning("My account cannot cover the claim fee."))
-				else
-					to_chat(customer, span_warning("The Guild does not accept the claim."))
-				playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+				var/covered = !fee || rune_insurance_balance(customer) >= fee
+				to_chat(customer, span_warning(covered ? "The Guild does not accept the claim." : "My account cannot cover the claim fee."))
+				playsound(desk, 'sound/misc/machineno.ogg', 100, FALSE, -1)
 				return FALSE
-			playsound(src, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
-			return TRUE
 
 		if("collect")
-			var/datum/rune_insurance_record/record = customer.mind.rune_insurance
 			var/collected = record?.collect_claim(customer)
 			if(!collected)
 				to_chat(customer, span_warning("There is nothing ready for me to collect."))
@@ -211,14 +210,14 @@
 			return TRUE
 
 		if("set_rate")
-			if(!is_banker_job(customer.mind.assigned_role))
+			var/rate = guild_ui_number(params["rate"])
+			if(!is_banker_job(customer.mind.assigned_role) || !isnum(rate))
 				return FALSE
-			var/rate = params["rate"]
-			if(!isnum(rate))
-				rate = text2num(rate)
-			if(!isnum(rate))
-				return FALSE
-			var/new_rate = set_rune_insurance_rate(rate)
-			say("The premium is now [new_rate]% of an item's value.")
+			set_rune_insurance_rate(rate)
 			return TRUE
-	return FALSE
+
+		else
+			return FALSE
+
+	playsound(desk, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
+	return TRUE

@@ -1,5 +1,6 @@
 /// Three stacked rows of the test room: ground, open air above it, and open sky above that.
 /datum/unit_test/flight
+	abstract_type = /datum/unit_test/flight
 	var/turf/ground
 	var/turf/air
 	var/turf/sky
@@ -565,6 +566,7 @@
 /// A steady wind that blows east.
 /datum/particle_weather/unit_test_wind
 	name = "unit test wind"
+	forecast_tag = "unit_test_wind"
 	weather_scroll_x = 512
 	weather_scroll_y = 0
 	wind_strength = 1

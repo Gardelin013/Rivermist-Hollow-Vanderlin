@@ -1,0 +1,79 @@
+{
+	"en": {
+		"name": "Dave",
+		"title": "Night-Shift Teller, Waterdeep Guild Bank",
+		"desc": "A scowling human man in a surprisingly neat suit, undermined by messy hair, rough stubble, and a heavy iron mug he refuses to put down. He looks like he hates every single customer."
+	},
+	"ru": {
+		"name": "Дейв",
+		"title": "Кассир банка Глубоководья",
+		"desc": "Хмурый мужчина в опрятном костюме, но со взъерошенными волосами, заметной щетиной и тяжёлой железной кружкой в руке. По его взгляду ясно, что он ненавидит этот мир и лично вас."
+	},
+	"lines": {
+		"greeting": {
+			"mood": "annoyed",
+			"en": ["Yeah? What do you need.", "*takes a slow sip from his mug* State it plain, I'm listening.", "Counter's open. Put the coin on the edge if you have business."],
+			"ru": ["Да? Чего надо.", "*неспешно отпивает из кружки* Говори проще, я слушаю.", "Стойка открыта. Если по делу - клади монеты на край."]
+		},
+		"open_account": {
+			"mood": "idle",
+			"en": ["Name's in the book. Account's open.", "Done. Try to keep the ledger clearer than my handwriting."],
+			"ru": ["Записал в книгу. Счёт открыт.", "Готово. Постарайся не забыть, что туда кладёшь."]
+		},
+		"coin_given": {
+			"mood": "drinking",
+			"en": ["Got it. Account or armory?", "Counted. Where should I mark it?"],
+			"ru": ["Вижу монеты. На счёт или на покупку?", "Пересчитал. Куда записать?"]
+		},
+		"deposit": {
+			"mood": "annoyed",
+			"en": ["Logged to your account.", "In the book. Safe enough."],
+			"ru": ["Внёс на счёт.", "Записал. Полежит спокойно."]
+		},
+		"withdraw": {
+			"mood": "annoyed",
+			"en": ["There's your coin. Count it.", "Laid out on the desk. We're square."],
+			"ru": ["Забирай со стойки. Пересчитай.", "Выложил. В расчёте."]
+		},
+		"buy": {
+			"mood": "drinking",
+			"en": ["Taken care of. It's on the desk.", "Coin's in the city box, item's on the counter."],
+			"ru": ["Всё. Вещь на стойке.", "Монеты в казне, предмет на столе."]
+		},
+		"buy_big": {
+			"mood": "drinking",
+			"en": ["Heavy sum. Treasury won't complain about that one. It's on the counter.", "That'll keep the Steward quiet for a day. Take your gear."],
+			"ru": ["Немало. Казна не пожалуется. Вещь на стойке.", "На день казначею хватит. Забирай."]
+		},
+		"no_cash": {
+			"mood": "annoyed",
+			"en": ["Short on coin. Can't hand it over for nothing.", "Not enough on the desk for that."],
+			"ru": ["Не хватает монет. В долг не отпускаю.", "На столе маловато."]
+		},
+		"out_of_stock": {
+			"mood": "annoyed",
+			"en": ["Empty shelf. Ask the Steward when the next crate arrives."],
+			"ru": ["Кончилось. Спроси у казначея, когда будет следующий ящик."]
+		},
+		"insure": {
+			"mood": "annoyed",
+			"en": ["Stamped. More paperwork for me if you lose it."],
+			"ru": ["Печать поставил. Только не теряй по глупости, мне потом всё это списывать."]
+		},
+		"custom_added": {
+			"mood": "annoyed",
+			"en": ["Alright, put it on the list."],
+			"ru": ["Ладно, внёс в список."]
+		},
+		"restock": {
+			"mood": "drinking",
+			"en": ["Heavy crate. Done - shelves are filled."],
+			"ru": ["Тяжёлый ящик. Готово, всё разложил."]
+		},
+		"outlaw": {
+			"mood": "annoyed",
+			"en": ["Can't deal with anyone on the Watch's list. Move along."],
+			"ru": ["С теми, кто в розыске, дел не имею. Отойди."]
+		}
+	}
+}
