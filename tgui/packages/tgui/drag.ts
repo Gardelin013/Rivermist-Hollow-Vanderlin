@@ -5,8 +5,8 @@
  */
 
 import { storage } from 'common/storage';
-import { vecAdd, vecMultiply, vecScale, vecSubtract } from 'tgui-core/vector';
 import type { BooleanLike } from 'tgui-core/react';
+import { vecAdd, vecMultiply, vecScale, vecSubtract } from 'tgui-core/vector';
 import { createLogger } from './logging';
 
 type Point = [number, number];
@@ -294,6 +294,7 @@ export function dragStartHandler(event): void {
   (event.target as HTMLElement)?.focus();
   document.addEventListener('mousemove', dragMoveHandler);
   document.addEventListener('mouseup', dragEndHandler);
+  window.addEventListener('blur', finishDrag);
   dragMoveHandler(event);
 }
 
@@ -301,6 +302,14 @@ export function dragStartHandler(event): void {
 function dragEndHandler(event): void {
   logger.log('drag end');
   dragMoveHandler(event);
+  finishDrag();
+}
+
+// A frame or another window may receive mouseup. Never apply the first
+// unpressed mouse position to the window when the pointer comes back.
+function finishDrag(): void {
+  if (!dragging) return;
+  window.removeEventListener('blur', finishDrag);
   flushWinsetNow();
   document.removeEventListener('mousemove', dragMoveHandler);
   document.removeEventListener('mouseup', dragEndHandler);
@@ -311,6 +320,10 @@ function dragEndHandler(event): void {
 // Move the window while dragging
 function dragMoveHandler(event: MouseEvent): void {
   if (!dragging) {
+    return;
+  }
+  if (event.type === 'mousemove' && !(event.buttons & 1)) {
+    finishDrag();
     return;
   }
   event.preventDefault();

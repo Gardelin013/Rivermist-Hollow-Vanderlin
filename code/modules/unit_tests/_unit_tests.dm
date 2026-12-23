@@ -90,6 +90,7 @@
 #include "chat_macros.dm"
 #include "chat_text_window_style.dm"
 #include "city_trade_stock.dm"
+#include "class_codex.dm"
 #include "clothing_tearing.dm"
 #include "compliance_mode.dm"
 #include "component_tests.dm"

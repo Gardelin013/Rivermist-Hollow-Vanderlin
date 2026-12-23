@@ -155,6 +155,7 @@
 #define INIT_ORDER_OW -55
 #define INIT_ORDER_PERSISTENCE -95
 #define INIT_ORDER_RECIPE_BOOKS -96 //RMH EDITED - recipe pages read gameplay subsystems such as SSfishing, so build them late
+#define INIT_ORDER_CLASS_CODEX -97 //RMH EDITED - runs class hooks and opens containers, so it needs every item system up
 #define INIT_ORDER_BAN_CACHE -98
 #define INIT_ORDER_STATPANEL -99
 #define INIT_ORDER_CHAT -100 // Should be last to ensure chat remains smooth during init.

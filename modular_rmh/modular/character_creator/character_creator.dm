@@ -93,7 +93,7 @@ GLOBAL_LIST_INIT(character_creator_view_links, list(
 ))
 /// Actions that read or open things without changing the character.
 GLOBAL_LIST_INIT(character_creator_view_actions, list(
-	"job_explain", "cc_subclass_explain", "cc_export", "cc_set_lang", "cc_open_toggles",
+	"cc_open_codex", "job_explain", "cc_subclass_explain", "cc_export", "cc_set_lang", "cc_open_toggles",
 ))
 
 /datum/preferences/proc/character_creator_mark_unsaved(action, list/params)
@@ -621,6 +621,9 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 				// The doll wears the preferred subclass kit, so redraw it.
 				update_menu_data(user)
 			return TRUE
+		if("cc_open_codex")
+			open_class_codex(user, SSjob?.GetJob(params["job"]))
+			return FALSE
 		if("cc_subclass_explain")
 			var/datum/job/advclass/subclass = SSjob?.GetJobType(text2path(params["id"]))
 			if(istype(subclass) && subclass.class_setup_examine)

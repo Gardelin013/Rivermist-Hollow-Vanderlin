@@ -51,7 +51,8 @@ SUBSYSTEM_DEF(job)
 			experience_jobs_map[t] += job
 	if(SSmapping.map_adjustment)
 		apply_map_adjustment(SSmapping.map_adjustment)
-
+	else
+		invalidate_class_codex()
 	return TRUE
 
 /// Applies a map's job changes; jobs the map closes leave the joinable list.
@@ -60,6 +61,7 @@ SUBSYSTEM_DEF(job)
 	for(var/datum/job/job as anything in joinable_occupations.Copy())
 		if(!(job.job_flags & JOB_NEW_PLAYER_JOINABLE))
 			joinable_occupations -= job
+	invalidate_class_codex()
 
 /datum/controller/subsystem/job/proc/GetJob(rank)
 	if(!length(all_occupations))
