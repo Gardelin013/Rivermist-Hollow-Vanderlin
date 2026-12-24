@@ -25,9 +25,7 @@
 	return ..()
 
 /datum/sex_action/sex/other/get_scene_user_slot()
-	if(hole_id in list(ORGAN_SLOT_VAGINA, ORGAN_SLOT_ANUS))
-		return hole_id
-	return ..()
+	return hole_id
 
 /datum/sex_action/sex/other/get_scene_target_role()
 	if(hole_id in list(ORGAN_SLOT_VAGINA, ORGAN_SLOT_ANUS))
@@ -35,9 +33,7 @@
 	return ..()
 
 /datum/sex_action/sex/other/get_scene_target_slot()
-	if(hole_id in list(ORGAN_SLOT_VAGINA, ORGAN_SLOT_ANUS))
-		return ORGAN_SLOT_PENIS
-	return ..()
+	return ORGAN_SLOT_PENIS
 
 /datum/sex_action/sex/other/lock_sex_object(mob/living/user, mob/living/target)
 	add_sex_lock(target, ORGAN_SLOT_PENIS)

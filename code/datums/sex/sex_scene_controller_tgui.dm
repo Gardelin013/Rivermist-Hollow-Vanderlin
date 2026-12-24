@@ -47,6 +47,9 @@
 		"hold_it_in" = user.is_holding_fluids_in(),
 		"reach_under_armor" = user.get_cached_erp_pref(/datum/erp_preference/boolean/allow_reach_under_armor) == TRUE,
 		"status_follows_examine" = status_follows_examine(),
+		"come_undone" = user.get_cached_come_undone(),
+		"harsh_speed" = UNDOING_SPEED_MIN,
+		"harsh_force" = UNDOING_FORCE_MIN,
 	)
 	var/datum/sex_remote_context/mage_hand/held_by = get_mage_hand_on_user()
 	data["controls"]["mage_hand_grip"] = held_by?.grip
@@ -150,11 +153,13 @@
 	SEND_SIGNAL(user, COMSIG_SEX_GET_AROUSAL, arousal_data)
 	var/current_arousal = arousal_data["arousal"] || 0
 	var/orgasm_progress = arousal_data["orgasm_progress"] || 0
+	var/datum/component/arousal/arousal_component = user.GetComponent(/datum/component/arousal)
 	return list(
 		"arousal_pct" = arousal_display_percent(current_arousal),
 		"highly_aroused" = is_highly_aroused(current_arousal),
 		"orgasm_pct" = min(100, (orgasm_progress / PASSIVE_EJAC_THRESHOLD) * 100),
 		"pain_pct" = 0,
+		"aftermath" = arousal_component?.get_aftermath_ui_data() || list(),
 	)
 
 /datum/sex_scene_controller/proc/get_zone_options_ui_data()
@@ -287,6 +292,15 @@
 	if(isnull(allowed))
 		return FALSE
 	var/message = allowed ? "Players may now reach under my armor." : "My armor keeps everyone out again."
+	to_chat(user, span_notice(message))
+	return TRUE
+
+/// Flips whether any climax can bring on the user's Undoing, and writes it to the character.
+/datum/sex_scene_controller/proc/toggle_come_undone()
+	var/enabled = flip_panel_pref(/datum/erp_preference/boolean/come_undone)
+	if(isnull(enabled))
+		return FALSE
+	var/message = enabled ? "I let my guard down. Any climax may leave me undone." : "I keep hold of myself. Only harsh handling can leave me undone."
 	to_chat(user, span_notice(message))
 	return TRUE
 
@@ -443,6 +457,8 @@
 			return TRUE
 		if("toggle_reach_under_armor")
 			return toggle_reach_under_armor()
+		if("toggle_come_undone")
+			return toggle_come_undone()
 		if("toggle_status_follows_examine")
 			return !isnull(flip_panel_pref(/datum/erp_preference/boolean/panel_status_follows_examine))
 		if("swap_side")

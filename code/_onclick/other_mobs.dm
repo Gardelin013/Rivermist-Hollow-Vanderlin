@@ -544,7 +544,7 @@
 		return
 
 	if(HAS_TRAIT(src, TRAIT_DEFEAT_NO_JUMP))
-		to_chat(src, span_warning("My injured leg won't let me jump."))
+		to_chat(src, span_warning("My legs won't let me jump."))
 		return
 
 	if(A == src || A == loc)
