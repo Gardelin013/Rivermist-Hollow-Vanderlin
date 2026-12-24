@@ -100,3 +100,136 @@
 	pixel_x = -16
 	decor_type = /obj/structure/flora/tree/fir/festive
 	winter_decor_type = /obj/structure/flora/tree/fir/festive_snowy
+
+// MAP Landmarks for spawning items
+// ? Maybe we should decompose this file?
+
+#define KEY_NAME "NAME"
+#define KEY_DESC "DESCRIPTION"
+#define KEY_ICON_STATES "ICON_STATES"
+
+#define QUICK_ITEM(name, desc, icon_states) \
+	list(KEY_NAME = name, KEY_DESC = desc, KEY_ICON_STATES = icon_states)
+
+// - - -
+
+/obj/effect/landmark/holiday_spawner
+	name = "holiday spawner"
+	VAR_PROTECTED/icon_file
+
+/obj/effect/landmark/holiday_spawner/proc/get_configuration()
+	PROTECTED_PROC(TRUE)
+	return list()
+
+/obj/effect/landmark/holiday_spawner/proc/extract_properties()
+	PROTECTED_PROC(TRUE)
+	return src.get_configuration()[SSseason.get_active_holiday().id]
+
+/obj/effect/landmark/holiday_spawner/proc/is_valid_turf()
+	PROTECTED_PROC(TRUE)
+	return TRUE
+
+/obj/effect/landmark/holiday_spawner/proc/spawn_with(list/properties)
+	PROTECTED_PROC(TRUE)
+	return
+
+/obj/effect/landmark/holiday_spawner/proc/try_to_execute_spawn()
+	PROTECTED_PROC(TRUE)
+	SHOULD_CALL_PARENT(TRUE)
+
+	if(!src.is_valid_turf())
+		return
+
+	var/list/properties = src.extract_properties()
+
+	if(!properties)
+		return
+
+	if(!properties.len)
+		return
+
+	src.spawn_with(pick(properties))
+
+/obj/effect/landmark/holiday_spawner/Initialize()
+	. = ..()
+	src.try_to_execute_spawn()
+
+// - - -
+
+/obj/effect/landmark/holiday_spawner/item
+	name = "holiday spawner: item"
+	icon_file = 'modular_rmh/modular/holiday_decor/icons/items.dmi'
+
+
+/obj/effect/landmark/holiday_spawner/item/spawn_with(list/properties)
+	var/obj/item/spawned_item = new /obj/item(src.loc)
+	spawned_item.name = properties[KEY_NAME]
+	spawned_item.desc = properties[KEY_DESC]
+	spawned_item.icon = src.icon_file
+	spawned_item.icon_state = pick(properties[KEY_ICON_STATES])
+
+/obj/effect/landmark/holiday_spawner/item/get_configuration()
+	return list(
+		DECOR_HOLIDAY_WINTER = list(
+			QUICK_ITEM("small winter tree", "Little and beautiful tree", list("winter-1", "winter-2")),
+		)
+	)
+
+// - - -
+
+/obj/effect/landmark/holiday_spawner/door_decor
+	name = "holiday spawner: door decor"
+	icon_file = 'modular_rmh/modular/holiday_decor/icons/doors.dmi'
+
+/obj/effect/landmark/holiday_spawner/door_decor/get_configuration()
+	return list(
+		DECOR_HOLIDAY_WINTER = list(
+			QUICK_ITEM("door decoration", "So jolly!", list("winter-1", "winter-2", "winter-3")),
+		)
+	)
+
+/obj/effect/landmark/holiday_spawner/door_decor/spawn_with(list/properties)
+	var/obj/item/spawned_item = new /obj/item(src.loc)
+	spawned_item.name = properties[KEY_NAME]
+	spawned_item.desc = properties[KEY_DESC]
+	spawned_item.density = FALSE
+	spawned_item.anchored = TRUE
+	spawned_item.layer = ABOVE_MOB_LAYER
+	spawned_item.plane = SEETHROUGH_PLANE
+	spawned_item.icon = src.icon_file
+	spawned_item.icon_state = pick(properties[KEY_ICON_STATES])
+	spawned_item.pixel_y = 1 // Prevents item pixel shifting. Look at code/game/objects/items.dm:650
+
+// - - -
+
+/obj/effect/landmark/holiday_spawner/window_decor
+	name = "holiday spawner: window decor"
+	icon_file = 'modular_rmh/modular/holiday_decor/icons/windows.dmi'
+
+
+/obj/effect/landmark/holiday_spawner/window_decor/get_configuration()
+	return list(
+		DECOR_HOLIDAY_WINTER = list(
+			QUICK_ITEM("window decoration", "So jolly!", list(
+				"winter-1", "winter-2", "winter-3", "winter-4", "winter-5", "winter-6", "winter-7"
+			)),
+		)
+	)
+
+/obj/effect/landmark/holiday_spawner/window_decor/spawn_with(list/properties)
+	var/obj/item/spawned_item = new /obj/item(src.loc)
+	spawned_item.name = properties[KEY_NAME]
+	spawned_item.desc = properties[KEY_DESC]
+	spawned_item.density = FALSE
+	spawned_item.anchored = TRUE
+	spawned_item.layer = ABOVE_MOB_LAYER
+	spawned_item.plane = SEETHROUGH_PLANE
+	spawned_item.icon = src.icon_file
+	spawned_item.icon_state = pick(properties[KEY_ICON_STATES])
+	spawned_item.pixel_y = 1 // Prevents item pixel shifting. Look at code/game/objects/items.dm:650
+
+#undef QUICK_ITEM
+
+#undef KEY_NAME
+#undef KEY_DESC
+#undef KEY_ICON_STATES
