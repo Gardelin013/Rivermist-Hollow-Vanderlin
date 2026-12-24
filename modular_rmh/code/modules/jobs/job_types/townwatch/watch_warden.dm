@@ -256,8 +256,8 @@
 	beltr = null
 	beltl = /obj/item/weapon/mace/stunmace
 	ring = /obj/item/clothing/ring/slave_control
-	l_hand = /datum/supply_pack/weapons/steel/knuckles
-	r_hand = /datum/supply_pack/weapons/steel/knuckles
+	l_hand = /obj/item/weapon/knuckles
+	r_hand = /obj/item/weapon/knuckles
 
 	backpack_contents = list(
 		/obj/item/clothing/neck/slave_collar,

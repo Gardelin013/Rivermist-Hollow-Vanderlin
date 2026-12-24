@@ -1,0 +1,68 @@
+{
+	"en": {
+		"name": "Dorgar Stonejug",
+		"title": "Quartermaster Clerk",
+		"desc": "A broad-shouldered dwarf with thinning hair, a thick braided dark beard, and calloused hands. His clothes look like he just hauled three cargo wagons by himself.",
+		"strengths": "Pays well for tools & beer (1.2x), respects townsfolk (1.1x).",
+		"weaknesses": "Fond of good ale and solid craft tools.",
+		"likes": "Tools, beer, honest workers, artisans.",
+		"dislikes": "Adventurers (lower buyback), poor quality goods, elves.",
+		"favored": "Dwarves, halflings, humans, half-orcs.",
+		"disliked": "Elves, drow, half-drow, tieberians, dragonborn.",
+		"gift_hint": "Beer or a sturdy tool boosts charm checks (+3)."
+	},
+	"ru": {
+		"name": "Доргар Стоунджаг",
+		"title": "Приказчик-ворчун",
+		"desc": "Широкоплечий дворф с залысинами, густой тёмной бородой в косах и мозолистыми руками. Выглядит так, будто только что разгрузил три телеги.",
+		"strengths": "Дорого берёт инструменты и пиво (1.2x), уважает горожан (1.1x).",
+		"weaknesses": "Слаб к доброму элю и крепкому инструменту.",
+		"likes": "Инструменты, пиво, ремесленники, работящие люди.",
+		"dislikes": "Приключенцы (ниже выкуп), плохое качество, эльфы.",
+		"favored": "Дварфы, полурослики, люди, полуорки.",
+		"disliked": "Эльфы, дроу, полудроу, тифлинги, драконорождённые.",
+		"gift_hint": "Пиво или инструмент повышают шанс лести (+3)."
+	},
+	"lines": {
+		"greeting": {
+			"mood": "idle",
+			"en": ["What do you need?", "Set it on the right side. The left leg of the table's loose.", "Morning. If it's heavy, let me know where to drop it."],
+			"ru": ["Чего надо?", "Клади с правой стороны, слева стол шатается.", "Доброго. Если заказ тяжёлый - сразу говори всё разом."]
+		},
+		"buyback_accept": {
+			"mood": "idle",
+			"en": ["I'll put this in the crate. Wait here."],
+			"ru": ["Уберу в ящик. Подожди здесь."]
+		},
+		"buyback_done": {
+			"mood": "idle",
+			"en": ["Stowed away. Here's your coin.", "Count it before you leave."],
+			"ru": ["Убрал. Вот твои монеты.", "Пересчитай, пока не ушёл."]
+		},
+		"haggle_win": {
+			"mood": "happy",
+			"en": ["Hmph. Fair enough, I'll drop it a bit.", "Alright, you know your prices. Fine."],
+			"ru": ["Хм. Ну ладно, сбавлю немного.", "Знаешь цену вещам. Хорошо, пусть так."]
+		},
+		"haggle_fail": {
+			"mood": "annoyed",
+			"en": ["No. Price stays up for a while if you're going to push like that.", "Not worth the talk. You'll pay a little more."],
+			"ru": ["Нет. Если будешь так давить, цена для тебя поднимется.", "Не сойдёмся. Теперь выйдет дороже."]
+		},
+		"ambient_counter": {
+			"mood": "idle",
+			"en": ["*knocks a knuckle on the counter edge*", "*checks a frayed knot in his beard*", "*shifts his weight off a bad knee*"],
+			"ru": ["*тихо постукивает костяшкой по краю стола*", "*поправляет косу на бороде*", "*переминается с ноги на ногу*", "М-да... хм-м-м...", "Пу-пу-пу..."]
+		},
+		"ambient_rest": {
+			"mood": "idle",
+			"en": ["*rolls a stiff shoulder*", "Could do with a dark ale after this shift.", "Hmm... slow day."],
+			"ru": ["*разминает затёкшее плечо*", "После смены бы кружку тёмного.", "М-да... скучно."]
+		},
+		"ambient_sleep": {
+			"mood": "idle",
+			"en": ["*snores quietly*", "...bad axle...", "*grunts in his sleep*"],
+			"ru": ["*негромко храпит*", "...ось скрипит...", "*ворчит во сне*"]
+		}
+	}
+}

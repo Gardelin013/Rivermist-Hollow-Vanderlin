@@ -267,6 +267,7 @@
 		/datum/supply_pack/rogue/wardrobe/suits/stockings_wg_white_silk,
 		/datum/supply_pack/rogue/bath_rogue/piercings,
 		/datum/supply_pack/apparel/thaumgloves,
+		/datum/supply_pack/tools/flying_broom,
 		/datum/supply_pack/apparel/skyrim_dress,
 		/datum/supply_pack/apparel/hw_dress,
 		/datum/supply_pack/apparel/toga_sandals,

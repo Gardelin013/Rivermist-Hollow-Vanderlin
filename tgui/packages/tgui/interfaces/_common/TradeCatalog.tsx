@@ -110,19 +110,25 @@ type TradeCatalogProps<Row extends TradeCatalogRow> = {
   rows: Row[];
   canRead: boolean;
   allLabel?: string;
+  /** Merchant lists render in batches. The button also allows keyboard navigation. */
+  moreLabel?: string;
   renderRow: (row: Row, searchCategory?: string) => ReactNode;
 };
+
+const batchSize = 24;
 
 export function TradeCatalog<Row extends TradeCatalogRow>({
   categories,
   rows,
   canRead,
   allLabel = allGoods.name,
+  moreLabel,
   renderRow,
 }: TradeCatalogProps<Row>) {
   const [selectedId, setSelectedId] = useState('');
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState('');
   const [search, setSearch] = useState('');
+  const [limit, setLimit] = useState(batchSize);
   const selected = categories.find((category) => category.id === selectedId);
   const query = canRead ? search.trim().toLowerCase() : '';
   const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
@@ -144,6 +150,9 @@ export function TradeCatalog<Row extends TradeCatalogRow>({
     }
     return !selected || (row.category_id === selected.id && (!selectedSubcategory || row.subcategory_id === selectedSubcategory.id));
   });
+  const hasMore = !!moreLabel && visibleRows.length > limit;
+  const renderedRows = hasMore ? visibleRows.slice(0, limit) : visibleRows;
+  const showMore = () => setLimit(limit + batchSize);
 
   return (
     <div style={panelStyle}>
@@ -155,7 +164,10 @@ export function TradeCatalog<Row extends TradeCatalogRow>({
               placeholder="Search goods…"
               type="text"
               value={search}
-              onChange={(event) => setSearch(event.currentTarget.value)}
+              onChange={(event) => {
+                setSearch(event.currentTarget.value);
+                setLimit(batchSize);
+              }}
               maxLength={100}
               style={{ ...tradeButtonStyle, minWidth: 0, flex: 1 }}
             />
@@ -163,7 +175,10 @@ export function TradeCatalog<Row extends TradeCatalogRow>({
               <button
                 type="button"
                 aria-label="Clear search"
-                onClick={() => setSearch('')}
+                onClick={() => {
+                  setSearch('');
+                  setLimit(batchSize);
+                }}
                 style={tradeButtonStyle}
               >
                 ×
@@ -184,6 +199,7 @@ export function TradeCatalog<Row extends TradeCatalogRow>({
                   onSelect={() => {
                     setSelectedId(category.id);
                     setSelectedSubcategoryId('');
+                    setLimit(batchSize);
                   }}
                 />
                 {activeParent && sortedSubcategories.map((subcategory) => (
@@ -192,7 +208,10 @@ export function TradeCatalog<Row extends TradeCatalogRow>({
                     name={subcategory.name}
                     active={!query && selectedSubcategory?.id === subcategory.id}
                     nested
-                    onSelect={() => setSelectedSubcategoryId(subcategory.id)}
+                    onSelect={() => {
+                      setSelectedSubcategoryId(subcategory.id);
+                      setLimit(batchSize);
+                    }}
                   />
                 ))}
               </div>
@@ -205,8 +224,17 @@ export function TradeCatalog<Row extends TradeCatalogRow>({
           {query ? 'Search results' : canRead ? selectedLabel : obscuredTradeText(selectedLabel)}
           <small style={{ color: 'var(--p-ink-soft)', marginLeft: '0.4rem' }}>({visibleRows.length})</small>
         </h2>
-        <div style={{ overflowY: 'auto', flex: '1 1 0', minHeight: 0 }}>
-          {visibleRows.length ? visibleRows.map((row) => {
+        <div
+          key={moreLabel ? JSON.stringify([selected?.id, selectedSubcategory?.id, query]) : undefined}
+          style={{ overflowY: 'auto', flex: '1 1 0', minHeight: 0 }}
+          onScroll={hasMore ? (event) => {
+            const list = event.currentTarget;
+            if (list.scrollHeight - list.scrollTop - list.clientHeight < 240) {
+              showMore();
+            }
+          } : undefined}
+        >
+          {renderedRows.length ? renderedRows.map((row) => {
             const breadcrumb = query
               ? [categoryNames.get(row.category_id), row.subcategory_name].filter(Boolean).join(' › ') || undefined
               : undefined;
@@ -215,6 +243,11 @@ export function TradeCatalog<Row extends TradeCatalogRow>({
             <p style={{ color: 'var(--p-ink-soft)' }}>
               {query ? 'No goods match your search.' : 'No goods in this category.'}
             </p>
+          )}
+          {hasMore && (
+            <button type="button" style={tradeButtonStyle} onClick={showMore}>
+              {moreLabel}
+            </button>
           )}
         </div>
       </section>

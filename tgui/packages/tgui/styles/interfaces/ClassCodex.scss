@@ -1,0 +1,44 @@
+.Window:has(.ClassCodex) {
+  .Window__rest {
+    top: 0;
+  }
+
+  // The theme paints the TitleBar box. Keep only its two interactive children.
+  .TitleBar {
+    display: contents;
+  }
+
+  .TitleBar__dragZone {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 22px;
+    z-index: 101;
+    cursor: move;
+  }
+
+  .TitleBar__title {
+    display: none;
+  }
+
+  .TitleBar__close {
+    position: fixed;
+    top: 25px;
+    right: 25px;
+    z-index: 102;
+    width: 26px;
+    min-width: 26px;
+    height: 26px;
+    opacity: 1;
+    color: #e9a497;
+    font-size: 12px;
+    background: linear-gradient(180deg, #2a2219, #1a150f);
+    border: 1px solid #6a2a20;
+    border-radius: 3px;
+    cursor: pointer;
+
+    &:hover {
+      color: white;
+      border-color: #e9a497;
+    }
+  }
+}

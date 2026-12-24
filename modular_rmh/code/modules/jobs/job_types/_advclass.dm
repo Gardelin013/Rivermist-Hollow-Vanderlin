@@ -42,6 +42,8 @@
 
 /datum/job/advclass/after_spawn(mob/living/carbon/human/spawned, client/player_client)
 	. = ..()
+	if(istype(spawned, /mob/living/carbon/human/dummy/class_codex))
+		return
 	// Remove the stun first, then grant us the torch.
 	for(var/datum/status_effect/incapacitating/stun/S in spawned.status_effects)
 		spawned.remove_status_effect(S)

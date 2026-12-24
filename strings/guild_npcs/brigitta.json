@@ -1,0 +1,79 @@
+{
+	"en": {
+		"name": "Brigitta",
+		"title": "Senior Clerk, Waterdeep Guild Bank",
+		"desc": "A strictly dressed, remarkably curvaceous half-elf woman with sharp spectacles and a wooden ledger clipboard. She greets every client with poised, professional courtesy."
+	},
+	"ru": {
+		"name": "Бригитта",
+		"title": "Старший клерк банка Глубоководья",
+		"desc": "Строго одетая, весьма пышная полуэльфийка в очках и с деревянным планшетом в руках. Она встречает каждого клиента с выверенной вежливостью и безупречными манерами."
+	},
+	"lines": {
+		"greeting": {
+			"mood": "idle",
+			"en": ["Good day. How may I help you?", "Welcome in. Ledger business, insurance, or the armory list?", "One moment - let me turn to a clean page. What do you need?"],
+			"ru": ["Добрый день. Чем могу помочь?", "Здравствуйте. По счёту, страховке или к списку сокровищницы?", "Секунду, переверну страницу. Что вас интересует?"]
+		},
+		"open_account": {
+			"mood": "happy",
+			"en": ["Done. Your name is entered and sealed.", "Your ledger is open. Everything is recorded cleanly."],
+			"ru": ["Готово. Имя внесено, запись заверена.", "Счёт открыт. Всё записано как положено."]
+		},
+		"coin_given": {
+			"mood": "idle",
+			"en": ["Counted. Should I credit your account or put it toward a purchase?", "All accounted for. Tell me how you'd like to direct it."],
+			"ru": ["Пересчитала. Записать на счёт или в оплату покупки?", "Всё сходится. Скажите, куда направить сумму."]
+		},
+		"deposit": {
+			"mood": "happy",
+			"en": ["Recorded in your ledger. Your coin is safe here.", "Thank you. The deposit is logged."],
+			"ru": ["Записала в вашу книгу. Монеты в сохранности.", "Спасибо. Вклад отмечен."]
+		},
+		"withdraw": {
+			"mood": "idle",
+			"en": ["Laid out on the counter. Please count it before you go.", "Withdrawal noted. Check the stack when you have a moment."],
+			"ru": ["Выложила на стойку. Пересчитайте перед уходом.", "Выдачу отметила. Сверьте сумму, пожалуйста."]
+		},
+		"buy": {
+			"mood": "happy",
+			"en": ["Thank you for your contribution to the city. Your item is on the counter.", "Recorded. May it serve you well.", "Done. The city appreciates the contribution."],
+			"ru": ["Благодарю за ваш вклад в казну города. Вещь уже на стойке.", "Записала. Пусть служит вам долго.", "Готово. Город ценит такой вклад."]
+		},
+		"buy_big": {
+			"mood": "happy",
+			"en": ["That is a substantial contribution to the city. I'll set the piece carefully on the counter.", "Noted in full. The treasury seldom sees sums like that - thank you.", "All sealed and logged. A generous contribution to Waterdeep's coffers."],
+			"ru": ["Это весомый вклад в казну города. Сейчас аккуратно выложу вещь на стойку.", "Записала полностью. Такие суммы в казне бывают нечасто - спасибо вам.", "Всё заверено. Достойный вклад в благополучие Глубоководья."]
+		},
+		"no_cash": {
+			"mood": "annoyed",
+			"en": ["I'm afraid that's short. Please place the full sum on the counter first.", "Not quite enough coin here. Come back once you have the rest."],
+			"ru": ["Боюсь, этого недостаточно. Выложите сначала полную сумму.", "Немного не хватает. Возвращайтесь, когда соберёте остальное."]
+		},
+		"out_of_stock": {
+			"mood": "annoyed",
+			"en": ["We're out of that one right now. It will have to wait for the next shipment."],
+			"ru": ["Этой позиции сейчас нет. Придётся дождаться следующей поставки."]
+		},
+		"insure": {
+			"mood": "happy",
+			"en": ["Sealed and logged. Your belongings are covered."],
+			"ru": ["Печать поставлена, запись внесена. Вещи застрахованы."]
+		},
+		"custom_added": {
+			"mood": "happy",
+			"en": ["Catalogued. It's now on the armory list."],
+			"ru": ["Внесла в опись. Позиция теперь в списке сокровищницы."]
+		},
+		"restock": {
+			"mood": "happy",
+			"en": ["Shipment logged. The shelves are restocked."],
+			"ru": ["Поставка принята по описи. Запасы пополнены."]
+		},
+		"outlaw": {
+			"mood": "annoyed",
+			"en": ["I can't serve anyone listed by the Watch. Please step away."],
+			"ru": ["Я не могу обслуживать тех, кто числится в списке стражи. Прошу отойти."]
+		}
+	}
+}

@@ -47,12 +47,13 @@ type VendingData = VendingCatalog & {
 
 function MerchantCatalog({ catalog, canRead, act }: { catalog: VendingCatalog; canRead: boolean; act: TradeAction }) {
   return (
-    <TradeCatalog categories={catalog.categories ?? []} rows={catalog.rows ?? []} canRead={canRead} renderRow={(row, category) => (
+    <TradeCatalog categories={catalog.categories ?? []} rows={catalog.rows ?? []} canRead={canRead} moreLabel="Show more" renderRow={(row, category) => (
       <div style={tradeRowStyle}>
         <div style={{ flex: 1, overflowWrap: 'anywhere' }}>
           <TradeItemName
             {...row}
             canRead={canRead}
+            importId={row.source_kind === 'merchant_import' ? row.id : undefined}
             unitPrice={row.source_kind === 'merchant_physical' || row.qty === 1 ? row.price : undefined}
           />
           <div style={{ color: 'var(--p-ink-soft)' }}>

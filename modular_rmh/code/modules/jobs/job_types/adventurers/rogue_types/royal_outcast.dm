@@ -51,6 +51,8 @@
 
 /datum/job/advclass/combat/adventurer_rogue/royal_outcast/after_spawn(mob/living/carbon/human/spawned, client/player_client)
 	. = ..()
+	if(istype(spawned, /mob/living/carbon/human/dummy/class_codex))
+		return
 	addtimer(CALLBACK(SSfamilytree, TYPE_PROC_REF(/datum/controller/subsystem/familytree, AddRoyal), spawned, FAMILY_PROGENY), 10 SECONDS)
 
 	if(alert("Do you wish to use your rejected royal title?", "", "Yes", "No") == "Yes")

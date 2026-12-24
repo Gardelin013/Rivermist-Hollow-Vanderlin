@@ -1,0 +1,68 @@
+{
+	"en": {
+		"name": "Albrecht Winter",
+		"title": "Guild Factor, Waterdeep",
+		"desc": "A sturdy middle-aged man with a graying beard, short brown hair, and a sturdy leather apron over plain, well-kept clothes. He values reputation and honest coin above quick profit.",
+		"strengths": "Fair appraisal, steady ledger, values regulars.",
+		"weaknesses": "Soft spot for good beer and a hearty meal.",
+		"likes": "Honest folk, beer, hearty food, quiet talk.",
+		"dislikes": "Thieves, outlaws, dirty hands, pushy beggars.",
+		"favored": "Humans, dwarves, halflings, aasimar.",
+		"disliked": "Drow, half-drow, tieberians, half-orcs, rakshari.",
+		"gift_hint": "Beer or hearty food boosts charm checks (+3)."
+	},
+	"ru": {
+		"name": "Альбрехт Винтер",
+		"title": "Приказчик Гильдии",
+		"desc": "Крепкий мужчина средних лет с седеющей бородой и короткими каштановыми волосами в кожаном фартуке поверх добротной одежды. Выше любой прибыли он ценит честную репутацию.",
+		"strengths": "Честная оценка, аккуратный учёт, ценит постоянных клиентов.",
+		"weaknesses": "Слаб к хорошему пиву и сытной домашней еде.",
+		"likes": "Честные люди, пиво, сытная еда, спокойный разговор.",
+		"dislikes": "Воры, преступники, грязь, навязчивые попрошайки.",
+		"favored": "Люди, дварфы, полурослики, аасимары.",
+		"disliked": "Дроу, полудроу, тифлинги, полуорки, ракшари.",
+		"gift_hint": "Пиво или еда повышают шанс лести (+3)."
+	},
+	"lines": {
+		"greeting": {
+			"mood": "idle",
+			"en": ["Good day. Looking for something in particular?", "Come on in. Take your time, I'm just sorting the morning ledger.", "Evening. Mind the ink by the edge of the desk."],
+			"ru": ["Добрый день. Ищете что-то конкретное?", "Заходите. Не спешите, я пока разбираю утренние записи.", "Добрый. Осторожнее с краем стола, чернила ещё сырые."]
+		},
+		"buyback_accept": {
+			"mood": "idle",
+			"en": ["Leave it on the counter. I'll put it away and bring your coin."],
+			"ru": ["Оставляйте на стойке. Сейчас уберу и принесу расчёт."]
+		},
+		"buyback_done": {
+			"mood": "happy",
+			"en": ["Stored in the crate. Here's your coin, you can count it if you like.", "All settled. Check the count before you head out."],
+			"ru": ["Убрал в ящик. Вот расчёт, можете пересчитать.", "Всё на месте. Проверьте счёт, прежде чем уйти."]
+		},
+		"haggle_win": {
+			"mood": "happy",
+			"en": ["Fair enough. I can knock a little off for you.", "You're not wrong about the going rate. Let's call it that."],
+			"ru": ["Что ж, резонно. Могу немного уступить.", "По рынку оно примерно так и идёт. Ладно, пусть будет так."]
+		},
+		"haggle_fail": {
+			"mood": "annoyed",
+			"en": ["No, I can't go lower than that. Keep pushing and I'll have to raise it.", "That's below what I paid to get it here. Let's stick to a higher figure."],
+			"ru": ["Нет, ниже я опустить не могу. Начнёте давить - придётся накинуть сверху.", "Мне самому это обходится дороже. Давайте без таких скидок, теперь цена выше."]
+		},
+		"ambient_counter": {
+			"mood": "idle",
+			"en": ["*checks a brass weight on the scales*", "*blots a line in the ledger*", "*flips back a page and frowns quietly*"],
+			"ru": ["*проверяет латунную гирьку на весах*", "*промокает строчку в книге*", "*отлистывает страницу назад и негромко хмыкает*", "М-да... хм-м-м...", "Пу-пу-пу..."]
+		},
+		"ambient_rest": {
+			"mood": "idle",
+			"en": ["*rubs an ink stain off his thumb*", "Roads must be muddy after that last rain.", "Hmm... well now..."],
+			"ru": ["*оттирает чернила с большого пальца*", "Дорогу после дождя, наверное, опять развезло.", "М-да... тихо сегодня."]
+		},
+		"ambient_sleep": {
+			"mood": "idle",
+			"en": ["*breathes heavily in his sleep*", "...carry the two...", "*turns over quietly*"],
+			"ru": ["*тихо посапывает во сне*", "...и два в уме...", "*переворачивается на другой бок*"]
+		}
+	}
+}
