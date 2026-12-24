@@ -3498,7 +3498,7 @@
 		playsound(target, strike.hitsound || "nodmg", 100, FALSE, -1)
 	log_combat(src, target, "attacked with the off hand", offhand.name, "(INTENT: [uppertext(strike.name)]) (DAMTYPE: [uppertext(offhand.damtype)])")
 
-/mob/proc/food_tempted(/obj/item/W, mob/user)
+/mob/proc/food_tempted(obj/item/W, mob/user)
 	return
 
 /mob/proc/taunted(mob/user)

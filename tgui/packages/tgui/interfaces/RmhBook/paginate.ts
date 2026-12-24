@@ -58,7 +58,7 @@ function makeMeasure(): Measure {
     text,
     fits: () =>
       text.scrollHeight <= body.clientHeight - PAGE_SAFETY + 0.5 &&
-      text.scrollWidth <= body.clientWidth + 0.5,
+      text.scrollWidth <= text.clientWidth + 0.5,
     dispose: () => page.remove(),
     hint: 0,
   };

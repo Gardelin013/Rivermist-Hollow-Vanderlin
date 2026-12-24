@@ -1,6 +1,7 @@
 // RMH: tgui writer for parchment sheets and scrolls.
 //
-// A sheet is one book page. The writer shows the server-built page HTML with
+// A sheet is one book page; its text may run on for a second page height,
+// which scrolls inside the page. The writer shows the server-built page HTML with
 // the draft added in a page of fixed size (RmhBook/BookPage.tsx); the client
 // measures it and offers Done only while the text fits. The server keeps hard
 // limits of its own, so a forged request can not make a page much larger.
@@ -15,7 +16,7 @@
 #define RMH_PAGE_SHEET "sheet"
 #define RMH_PAGE_SCROLL "scroll"
 /// Longest draft the writer accepts, in characters typed.
-#define RMH_WRITER_MAX_DRAFT 4000
+#define RMH_WRITER_MAX_DRAFT 8000
 /// Writer modes.
 #define RMH_WRITE_APPEND "append"
 #define RMH_WRITE_EDIT "edit"
@@ -27,7 +28,7 @@
 	/// Which page size this paper is written and read in.
 	var/page_kind = RMH_PAGE_SHEET
 	/// Hard cap of line-like breaks on one page; the visual check is stricter.
-	var/max_page_breaks = 40
+	var/max_page_breaks = 80
 	/// Open writer windows, by mob.
 	var/tmp/list/rmh_writers
 	/// Pen markup the page was written from, html-encoded, signatures as %s#N.

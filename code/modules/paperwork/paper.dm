@@ -73,7 +73,7 @@
 	var/contact_poison_volume = 0
 	dropshrink = 0.5
 	var/textper = 100
-	var/maxlen = 2000
+	var/maxlen = 4000 //RMH EDITED - a sheet holds two page heights of text
 	var/writable = TRUE
 
 	var/cached_mailer

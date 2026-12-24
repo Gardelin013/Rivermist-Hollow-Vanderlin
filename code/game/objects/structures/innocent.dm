@@ -14,7 +14,7 @@
 	new /mob/living/simple_animal/hostile/retaliate/troll/bog (get_turf(src))
 	qdel(src)
 
-/obj/structure/innocent_bush/attackby(obj/item, /mob/living/user, list/modifiers)
+/obj/structure/innocent_bush/attackby(obj/item, mob/living/user, list/modifiers)
 	playsound(src, pick('modular_rmh/sound/misc/suprised (1).ogg','modular_rmh/sound/misc/suprised (2).ogg','modular_rmh/sound/misc/suprised (3).ogg','modular_rmh/sound/misc/suprised (4).ogg', 'modular_rmh/sound/misc/suprised (5).ogg'), 100)
 	new /mob/living/simple_animal/hostile/retaliate/troll/bog (get_turf(src))
 	qdel(src)

@@ -91,7 +91,7 @@ function Single() {
   }
   return (
     <Box className="RmhBook RmhBook--single">
-      <BookPage html={page.html} kind={pageKind(page.kind)} scrollOnOverflow />
+      <BookPage html={page.html} kind={pageKind(page.kind)} />
       {!!page.writable && (
         <Box className="RmhBook__footer">
           <Button icon="feather" onClick={() => act('write', { page: 1 })}>
@@ -309,7 +309,6 @@ function Book() {
                 html={leaf.html}
                 kind="sheet"
                 className="RmhPage--onSpread"
-                scrollOnOverflow
               />
             </Box>
           );

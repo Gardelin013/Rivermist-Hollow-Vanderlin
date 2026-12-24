@@ -73,7 +73,7 @@ const ALIGNS: [string, string][] = [
 ];
 
 /** Longest draft when the window is not told otherwise. */
-const DEFAULT_MAX_DRAFT = 4000;
+const DEFAULT_MAX_DRAFT = 8000;
 
 /** Delay before a changed draft is sent for a new page preview. */
 const PREVIEW_DELAY = 400;
@@ -120,6 +120,7 @@ function Writer() {
   const [dirty, setDirty] = useState(false);
   const [measure, setMeasure] = useState<PageMeasure>({
     overflow: false,
+    scrolls: false,
     fill: 0,
     limit: 0,
   });
