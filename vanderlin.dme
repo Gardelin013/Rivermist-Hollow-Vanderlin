@@ -4930,6 +4930,7 @@
 #include "modular_rmh\code\modules\food\fan_the_flame.dm"
 #include "modular_rmh\code\modules\food\food_examine.dm"
 #include "modular_rmh\code\modules\food\gingerbread.dm"
+#include "modular_rmh\code\modules\food\maneater_nectar.dm"
 #include "modular_rmh\code\modules\food\overeating.dm"
 #include "modular_rmh\code\modules\food\tray_handling.dm"
 #include "modular_rmh\code\modules\homestead\grant.dm"

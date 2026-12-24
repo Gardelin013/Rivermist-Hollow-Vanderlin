@@ -20,6 +20,10 @@
 /obj/effect/maneater_vine_root,
 /turf/open/floor/maneater_stomach,
 /area/pocket_dimension)
+"g" = (
+/obj/item/reagent_containers/glass/bowl,
+/turf/open/floor/maneater_stomach,
+/area/pocket_dimension)
 
 (1,1,1) = {"
 a
@@ -48,7 +52,7 @@ a
 (4,1,1) = {"
 a
 a
-b
+g
 e
 b
 a

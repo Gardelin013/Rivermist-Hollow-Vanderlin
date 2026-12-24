@@ -214,3 +214,84 @@
 	SSpocket_dimensions.delete_instance(stomach)
 	for(var/mob/living/vine as anything in stomach_vines)
 		TEST_ASSERT(QDELETED(vine), "[vine.type] outlived its stomach at [vine.x],[vine.y],[vine.z].")
+
+/// An open bowl scoops nectar on its default intent; the pool can be licked, runs dry and seeps back full.
+/datum/unit_test/maneater_nectar_pool
+
+/datum/unit_test/maneater_nectar_pool/Run()
+	var/turf/tile = get_step(run_loc_floor_bottom_left, EAST)
+	var/original_type = tile.type
+	var/list/original_baseturfs = tile.baseturfs
+	var/turf/open/floor/maneater_stomach/puddle/pool = tile.ChangeTurf(/turf/open/floor/maneater_stomach/puddle)
+	var/mob/living/carbon/human/scooper = allocate(/mob/living/carbon/human, run_loc_floor_bottom_left)
+	var/obj/item/reagent_containers/glass/bowl/bowl = allocate(/obj/item/reagent_containers/glass/bowl)
+	scooper.put_in_active_hand(bowl)
+	scooper.used_intent = new /datum/intent/pour(scooper)
+
+	var/capacity = pool.reagents.maximum_volume
+	var/full_volume = pool.reagents.total_volume
+	var/interact_result = pool.item_interaction(scooper, bowl)
+	var/scooped = bowl.reagents.get_reagent_amount(/datum/reagent/consumable/maneater_nectar)
+	var/volume_left = pool.reagents.total_volume
+	var/lickable = pool.get_lickable_liquids() == pool.reagents
+	pool.reagents.remove_all(capacity)
+	var/dry_overlays = length(pool.update_overlays())
+	var/dry_lickable = pool.get_lickable_liquids()
+	pool.seep_nectar()
+	var/refilled = pool.reagents.total_volume
+	var/full_overlays = length(pool.update_overlays())
+	pool.ChangeTurf(original_type, original_baseturfs)
+
+	TEST_ASSERT_EQUAL(full_volume, capacity, "A new pool should start full.")
+	TEST_ASSERT_EQUAL(interact_result, ITEM_INTERACT_SUCCESS, "The bowl should scoop on its default intent.")
+	TEST_ASSERT_EQUAL(scooped, bowl.volume, "The bowl should fill to the brim.")
+	TEST_ASSERT_EQUAL(volume_left, capacity - scooped, "The pool should lose what was scooped.")
+	TEST_ASSERT(lickable, "A pool with nectar should be lickable.")
+	TEST_ASSERT_NULL(dry_lickable, "A dry pool should not be lickable.")
+	TEST_ASSERT_EQUAL(refilled, capacity, "The pool should seep back full.")
+	TEST_ASSERT_EQUAL(full_overlays, dry_overlays + 1, "Only a pool with nectar should show it.")
+
+/// Nectar warms its drinker, but stops well short of climax however much they drink.
+/datum/unit_test/maneater_nectar_has_a_limit
+
+/datum/unit_test/maneater_nectar_has_a_limit/Run()
+	var/mob/living/carbon/human/drinker = allocate(/mob/living/carbon/human)
+	var/datum/reagent/consumable/maneater_nectar/nectar = allocate(/datum/reagent/consumable/maneater_nectar)
+	for(var/i in 1 to 100)
+		nectar.stir_desire(drinker)
+	var/list/arousal_data = list()
+	SEND_SIGNAL(drinker, COMSIG_SEX_GET_AROUSAL, arousal_data)
+	TEST_ASSERT(arousal_data["arousal"] > 0, "Nectar did not warm the drinker at all.")
+	TEST_ASSERT(arousal_data["arousal"] <= 40, "Nectar pushed the drinker past its limit.")
+
+/// Only a slain plant can be tapped for nectar, and it no longer grabs whoever walks over it.
+/datum/unit_test/maneater_slain_is_tapped
+
+/datum/unit_test/maneater_slain_is_tapped/Run()
+	var/turf/start = run_loc_floor_bottom_left
+	var/turf/target = get_step(start, EAST)
+	var/obj/structure/flora/grass/maneater/real/maneater = allocate(/obj/structure/flora/grass/maneater/real, target)
+	var/mob/living/carbon/human/tapper = allocate(/mob/living/carbon/human, start)
+	tapper.mind_initialize()
+	tapper.m_intent = MOVE_INTENT_WALK
+	var/obj/item/reagent_containers/glass/bowl/bowl = allocate(/obj/item/reagent_containers/glass/bowl)
+	tapper.put_in_active_hand(bowl)
+	tapper.used_intent = new /datum/intent/pour(tapper)
+
+	TEST_ASSERT(!maneater.item_interaction(tapper, bowl), "A living maneater was tapped.")
+	TEST_ASSERT_EQUAL(bowl.reagents.total_volume, 0, "A living maneater gave nectar.")
+
+	maneater.atom_break()
+	TEST_ASSERT_EQUAL(maneater.reagents?.total_volume, maneater.nectar_yield, "A slain maneater should hold its full yield.")
+	TEST_ASSERT_EQUAL(maneater.item_interaction(tapper, bowl), ITEM_INTERACT_SUCCESS, "A slain maneater could not be tapped.")
+	TEST_ASSERT_EQUAL(bowl.reagents.get_reagent_amount(/datum/reagent/consumable/maneater_nectar), bowl.volume, "The bowl should fill to the brim.")
+	TEST_ASSERT_EQUAL(maneater.reagents.total_volume, maneater.nectar_yield - bowl.volume, "The plant should lose what was tapped.")
+	maneater.atom_break()
+	TEST_ASSERT_EQUAL(maneater.reagents.total_volume, maneater.nectar_yield - bowl.volume, "Hitting a slain plant refilled its nectar.")
+
+	tapper.Move(target, get_dir(tapper, target))
+	var/grabbed = tapper.buckled == maneater
+	if(tapper.buckled)
+		maneater.unbuckle_mob(tapper, TRUE)
+	TEST_ASSERT_EQUAL(tapper.loc, target, "Setup failed: the tapper must step onto the plant.")
+	TEST_ASSERT(!grabbed, "A slain maneater grabbed someone.")

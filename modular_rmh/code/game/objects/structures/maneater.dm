@@ -227,6 +227,8 @@
 	var/strip_tear_ratio = 0.15
 	/// This plant's stomach pocket, held weakly so a torn-down pocket is simply forgotten.
 	var/datum/weakref/stomach_ref
+	/// Units of nectar that can be tapped from the plant once it is slain.
+	var/nectar_yield = 60
 
 /obj/structure/flora/grass/maneater/real/process()
 	if(seednutrition >= max_seednutrition)
@@ -249,6 +251,19 @@
 			eaten.forceMove(target)
 			contents.Remove(eaten)
 	STOP_PROCESSING(SSobj, src)
+	// Every later hit on a broken plant breaks it again; the nectar comes only once.
+	if(!reagents)
+		create_reagents(nectar_yield, DRAINABLE | AMOUNT_VISIBLE)
+		reagents.add_reagent(/datum/reagent/consumable/maneater_nectar, nectar_yield)
+
+/obj/structure/flora/grass/maneater/real/on_reagent_change(changetype)
+	. = ..()
+	update_icon()
+
+// Only a slain plant has a reagent holder, so a living one is never tapped.
+/obj/structure/flora/grass/maneater/real/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	var/obj/item/reagent_containers/vessel = tool
+	return istype(vessel) ? vessel.try_scoop_nectar(user, src) : ..()
 
 /obj/structure/flora/grass/maneater/real/Destroy()
 	reset_horny_capture(TRUE)
@@ -264,6 +279,8 @@
 
 /obj/structure/flora/grass/maneater/real/Crossed(atom/movable/AM)
 	. = ..()
+	if(obj_broken)
+		return
 	if(world.time <= last_eat + 5 SECONDS)
 		return
 	if(has_buckled_mobs())
@@ -522,6 +539,8 @@
 	if(obj_broken)
 		name = "MANEATER"
 		desc = "This cunning creature is thankfully defeated."
+		if(reagents?.total_volume)
+			desc += " Golden nectar drips from its slack maw. An open cup or bowl could catch it."
 		icon_state = "maneater-dead"
 		return
 	if(is_full() && !has_buckled_mobs())
@@ -580,6 +599,7 @@
 	max_integrity = 50
 	seednutrition = 0
 	max_seednutrition = 50
+	nectar_yield = 15
 	var/growth_stage = 1
 	var/max_growth_stage = 3
 	var/growth_time = 20 MINUTES
