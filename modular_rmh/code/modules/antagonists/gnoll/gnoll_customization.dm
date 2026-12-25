@@ -8,7 +8,7 @@
 		"pronouns" = "Pronouns", "gender" = "Body type", "pelt" = "Pelt",
 		"height" = "Height", "build" = "Build", "fur" = "Coat", "voice" = "Voice",
 		"muzzle" = "Muzzle", "expression" = "Expression",
-		"penis" = "Penis", "vagina" = "Vagina", "breasts" = "Breasts",
+		"penis" = "Penis", "penis_scale" = "Penis size", "vagina" = "Vagina", "breasts" = "Breasts",
 	)
 	// Native field datums supply validation and application, including existing image-host rules.
 	var/static/list/profile_fields = list(
@@ -37,6 +37,41 @@
 /proc/random_gnoll_champion_name()
 	return "[pick("Ash", "Briar", "Bracken", "Cinder", "Dusk", "Flint", "Moss", "Storm")] [pick("Fang", "Mane", "Prowler", "Hunter", "Runner", "Watcher")]"
 
+/// Penis organ type for a profile penis choice.
+/proc/get_profile_penis_type(choice)
+	var/static/list/penis_types = list(
+		"knotted" = /obj/item/organ/genitals/penis/knotted,
+		"barbed" = /obj/item/organ/genitals/penis/barbed_knotted,
+	)
+	return penis_types[choice]
+
+/mob/living/carbon/human/proc/apply_profile_penis(choice, scale)
+	var/obj/item/organ/genitals/penis/penis = getorganslot(ORGAN_SLOT_PENIS)
+	if(choice == "inherit")
+		apply_profile_penis_scale(penis, scale)
+		return
+	if(!choice)
+		if(penis)
+			penis.Remove(src)
+			qdel(penis)
+		return
+
+	var/penis_type = get_profile_penis_type(choice)
+	if(penis && penis.type != penis_type)
+		penis.Remove(src)
+		qdel(penis)
+		penis = new penis_type()
+		penis.Insert(src, TRUE, FALSE)
+	apply_profile_penis_scale(penis, scale)
+
+/mob/living/carbon/human/proc/apply_profile_penis_scale(obj/item/organ/genitals/penis/penis, scale)
+	if(!penis)
+		return
+	var/base_length = WW_BEAST_MIN_PENIS_LENGTH
+	var/length = max(base_length, min(round(base_length * scale / 100, 1), PENIS_LENGTH_MAX))
+	penis.length_cm = length
+	penis.organ_size = get_penis_visual_size(length)
+
 /datum/preference/list_type/gnoll_customization/create_default_value(datum/preferences/prefs)
 	var/list/profile = list(
 		"name" = random_gnoll_champion_name(), "pronouns" = HE_HIM, "gender" = MALE,
@@ -47,7 +82,10 @@
 		"voice" = /datum/mob_descriptor/voice/growly,
 		"muzzle" = /datum/mob_descriptor/face/gnoll/long_muzzle,
 		"expression" = /datum/mob_descriptor/face_exp/gnoll/alert,
-		"penis" = "inherit", "vagina" = "inherit", "breasts" = "inherit",
+		"penis" = "inherit",
+		"penis_scale" = WW_PENIS_SCALE_BASE,
+		"vagina" = "inherit",
+		"breasts" = "inherit",
 	)
 	for(var/field in profile_fields)
 		var/datum/preference/entry = GLOB.preference_entries[profile_fields[field]]
@@ -63,7 +101,11 @@
 			return list("Male" = MALE, "Female" = FEMALE)
 		if("pelt")
 			return list("Firepelt" = "firepelt", "Rotpelt" = "rotpelt", "Whitepelt" = "whitepelt", "Bloodpelt" = "bloodpelt", "Nightpelt" = "nightpelt", "Darkpelt" = "darkpelt")
-		if("penis", "vagina", "breasts")
+		if("penis")
+			return list("Use character anatomy" = "inherit", "Present" = TRUE, "Absent" = FALSE, "Knotted" = "knotted", "Barbed, knotted" = "barbed")
+		if("penis_scale")
+			return list("Base" = WW_PENIS_SCALE_BASE, "+25%" = WW_PENIS_SCALE_LARGER, "+50%" = WW_PENIS_SCALE_HUGE)
+		if("vagina", "breasts")
 			return list("Use character anatomy" = "inherit", "Present" = TRUE, "Absent" = FALSE)
 		if("height")
 			descriptor_root = /datum/mob_descriptor/height
@@ -212,12 +254,21 @@
 	add_mob_descriptor(/datum/mob_descriptor/stature/gnoll_champion)
 	for(var/field in list("height", "build", "fur", "voice", "muzzle", "expression"))
 		add_mob_descriptor(profile[field])
+
+	apply_profile_penis(profile["penis"], profile["penis_scale"])
+	var/obj/item/organ/testicles = getorganslot(ORGAN_SLOT_TESTICLES)
+	if(profile["penis"] && !testicles)
+		testicles = new /obj/item/organ/genitals/filling_organ/testicles()
+		testicles.Insert(src, TRUE, FALSE)
+	else if(!profile["penis"] && testicles)
+		testicles.Remove(src)
+		qdel(testicles)
+
 	var/list/anatomy_types = list(
-		"penis" = /obj/item/organ/genitals/penis,
 		"vagina" = /obj/item/organ/genitals/filling_organ/vagina,
 		"breasts" = /obj/item/organ/genitals/filling_organ/breasts,
 	)
-	var/list/anatomy_slots = list("penis" = ORGAN_SLOT_PENIS, "vagina" = ORGAN_SLOT_VAGINA, "breasts" = ORGAN_SLOT_BREASTS)
+	var/list/anatomy_slots = list("vagina" = ORGAN_SLOT_VAGINA, "breasts" = ORGAN_SLOT_BREASTS)
 	for(var/field in anatomy_types)
 		if(profile[field] == "inherit")
 			continue
@@ -239,14 +290,6 @@
 					qdel(womb)
 			organ.Remove(src)
 			qdel(organ)
-	if(profile["penis"] != "inherit")
-		var/obj/item/organ/testicles = getorganslot(ORGAN_SLOT_TESTICLES)
-		if(profile["penis"] && !testicles)
-			testicles = new /obj/item/organ/genitals/filling_organ/testicles()
-			testicles.Insert(src, TRUE, FALSE)
-		else if(!profile["penis"] && testicles)
-			testicles.Remove(src)
-			qdel(testicles)
 	for(var/field in customization.profile_fields)
 		var/datum/preference/entry = GLOB.preference_entries[customization.profile_fields[field]]
 		entry.apply_to_human(src, profile[field], client?.prefs)
