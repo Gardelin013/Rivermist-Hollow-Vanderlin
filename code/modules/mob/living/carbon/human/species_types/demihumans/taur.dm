@@ -4,6 +4,7 @@
 /datum/species/taur_kin
 	name = "Taur-Kin"
 	id = SPEC_ID_TAUR_KIN
+	desc_scent = list("wet hide", "hay", "forest musk")
 
 	desc = "Taur-Kins are a highly diverse and varied group of people, the majority of which are descendants of the \
 	first followers of Silvanus who rejected civilization in favour of the deep forests. However, some came from \

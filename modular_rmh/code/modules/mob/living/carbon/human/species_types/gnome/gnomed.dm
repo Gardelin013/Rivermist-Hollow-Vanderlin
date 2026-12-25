@@ -12,6 +12,8 @@
 	n\n\
 	(Darkvision, Sunlight Sensitivity)."
 
+	desc_scent = list("earth", "rocky", "stone")
+
 	species_traits = list(EYECOLOR, HAIR, FACEHAIR, LIPS, STUBBLE, OLDGREY)
 	inherent_traits = list(TRAIT_TINY, TRAIT_NOMOBSWAP, TRAIT_LIGHT_STEP, TRAIT_COIN_ILLITERATE, TRAIT_LUCKY_COOK)
 	inherent_sheet = /datum/attribute_holder/sheet/job/species/gnomed/inherent

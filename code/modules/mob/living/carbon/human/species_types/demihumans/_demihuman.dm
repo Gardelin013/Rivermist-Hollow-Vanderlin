@@ -22,6 +22,7 @@
 /datum/species/demihuman
 	name = "Half-Beastkin"
 	id = SPEC_ID_HOLLOWKIN
+	desc_scent = list("mixed fur", "damp earth")
 	desc = "Half-Beastkin are short lived, widely diverse, and have an insatiable hatred for dark elves. \
 	This hate stems from their long standing political neighbor and rival, \
 	the dark-elven kingdoms of Underdark. \

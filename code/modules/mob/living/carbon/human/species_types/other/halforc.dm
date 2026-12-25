@@ -22,6 +22,7 @@
 /datum/species/halforc
 	name = "Half-Orc"
 	id = SPEC_ID_HALF_ORC
+	desc_scent = list("old sweat", "wood smoke", "iron")
 	native_language = "Orcish"
 	desc = "The bastards of Gruumsh. \
 	\n\n\

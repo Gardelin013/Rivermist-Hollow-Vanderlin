@@ -4,6 +4,7 @@
 /datum/species/elf
 	name = "Elfb"
 	id = SPEC_ID_ELF
+	desc_scent = list("wildflowers", "old parchment", "forest air")
 	changesource_flags = WABBAJACK
 	native_language = "Elfish"
 	exotic_bloodtype = /datum/blood_type/human/elf

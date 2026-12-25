@@ -10,6 +10,7 @@
 /datum/species/dullahan
 	name = "Dullahan"
 	id = SPEC_ID_DULLAHAN
+	desc_scent = list("grave soil", "cold wax", "old iron")
 	desc = "Dullahans are the cursed dead who did not stay down. Something in them refused the grave, \
 	and the price was a body that no longer needs its head to keep walking. \
 	\n\n\

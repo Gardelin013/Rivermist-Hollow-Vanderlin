@@ -23,6 +23,7 @@
 /datum/species/automaton
 	name = "Automaton"
 	id = SPEC_ID_AUTOMATON
+	desc_scent = list("machine oil", "metal", "brass")
 	desc = "The Brass Men of Baldur's Gate, engineered servants of the Artificers Guild. \
 	These mechanical beings house souls bound to brass and steel, compelled to serve through ancient artifice. \
 	\n\n\

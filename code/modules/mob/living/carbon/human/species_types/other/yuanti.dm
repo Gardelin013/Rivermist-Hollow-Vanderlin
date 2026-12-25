@@ -4,6 +4,7 @@
 /datum/species/yuanti
 	name = "Yuan-ti"
 	id = SPEC_ID_YUANTI
+	desc_scent = list("cold scales", "swamp water", "snake musk")
 	desc = "<b>Yuan-ti</b><br>\
 	Yuan-ti are a communal race of serpentfolk, also known as the snake people of Malatra.\
 	They are often viewed with distrust by other races, seen as corrupt and degenerate monsters."

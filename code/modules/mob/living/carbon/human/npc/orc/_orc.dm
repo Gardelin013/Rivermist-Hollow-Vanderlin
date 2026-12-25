@@ -185,6 +185,7 @@
 /datum/species/orc
 	name = "orc"
 	id = SPEC_ID_ORC
+	desc_scent = list("sweat", "blood", "smoke")
 	species_traits = list(NO_UNDERWEAR)
 	inherent_traits = list(TRAIT_RESISTCOLD,TRAIT_RESISTHIGHPRESSURE,TRAIT_RESISTLOWPRESSURE,TRAIT_RADIMMUNE,TRAIT_CRITICAL_WEAKNESS, TRAIT_NASTY_EATER, TRAIT_LEECHIMMUNE, TRAIT_INHUMENCAMP)
 	nojumpsuit = 1

@@ -6,6 +6,7 @@
 	name = "Ooze"
 	id = SPEC_ID_OOZE
 	desc = "Oozes arise where the land consumes the dead and remembers them. Some take a humanoid form and carry fragments of a former life. Their mutable bodies have no blood or bones, and lost limbs can grow back while they sleep."
+	desc_scent = list("something acidic", "something acrid")
 	default_color = "79F299"
 	species_traits = list(EYECOLOR, HAIR, FACEHAIR, LIPS, STUBBLE, OLDGREY, MUTCOLORS, NOBLOOD)
 	use_skintones = FALSE

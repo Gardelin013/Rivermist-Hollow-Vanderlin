@@ -23,6 +23,7 @@
 /datum/species/human/northern
 	name = "Human"
 	id = SPEC_ID_HUMEN
+	desc_scent = list("sweat", "wool", "hearth smoke")
 	desc = "Humans are the most numerous and diverse people of Faerûn. \
 	n\n\
 	Found in every land from the Sword Coast to Kara-Tur, human cultures vary wildly in language, customs, and beliefs. \

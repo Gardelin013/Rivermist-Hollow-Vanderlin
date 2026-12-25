@@ -31,6 +31,7 @@
 /datum/species/dwarf/mountain
 	name = "Dwarf"
 	id = SPEC_ID_DWARF
+	desc_scent = list("stone dust", "ale", "iron")
 	desc = "Dwarves are a stout and enduring people, known throughout Faerûn for their craftsmanship, resilience, and unyielding traditions.\
 	\n\n\
 	Most dwarves trace their ancestry to ancient mountain halls carved deep into stone, where clan, honor, and history are held sacred. \

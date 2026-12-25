@@ -16,6 +16,7 @@
 
 /datum/species/elf/snow
 	name = "High Elf"
+	desc_scent = list("sun-warmed linen", "wildflowers", "parchment")
 	id = SPEC_ID_ELF
 	desc = "High Elves, also called Sun Elves or Moon Elves depending on lineage, are deeply tied to Faerûn’s arcane traditions. \
 	n\n\

@@ -6,6 +6,8 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 	var/name
 	/// Fluff description given when selecting this species
 	var/desc
+	/// Scent cues used by keen-nosed species
+	var/list/desc_scent
 	/// Internal ID of this species used for job checks, etc.
 	var/id
 	// Since an unique ID is required, but subspecies probably should have the same restrictions

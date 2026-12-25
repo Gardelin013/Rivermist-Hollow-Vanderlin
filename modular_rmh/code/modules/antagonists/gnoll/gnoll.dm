@@ -74,6 +74,8 @@
 	champion.add_spell(/datum/action/cooldown/spell/undirected/gnoll_stalk, source = src)
 	champion.add_spell(/datum/action/cooldown/spell/gnoll_abduct, source = src)
 	champion.add_spell(/datum/action/cooldown/spell/undirected/temporary_futanari/gnoll, source = src)
+	champion.add_spell(/datum/action/cooldown/keen_nose, source = src)
+
 	if(calling_type)
 		apply_calling(champion, calling_type)
 

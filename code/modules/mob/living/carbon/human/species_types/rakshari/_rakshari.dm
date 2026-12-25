@@ -12,6 +12,7 @@
 /datum/species/rakshari
 	name = "Rakshari"
 	id = SPEC_ID_RAKSHARI
+	desc_scent = list("desert dust", "exotic spice", "warm leather")
 	changesource_flags = WABBAJACK
 	native_language = "Zakhara"
 
@@ -277,33 +278,11 @@
 			return "You smell someone unfamiliar"
 		if(istype(target_species, /datum/species/rakshari) && istype(sniffer_species, /datum/species/rakshari))
 			return "You smell [target_human.name], a fellow rakshari"
+		if(istype(target_species, /datum/species/gnoll_champion) && istype(sniffer_species, /datum/species/gnoll_champion))
+			return "You smell [target_human.name], a fellow gnoll"
 
-		var/static/list/animal_scent_species = list(
-			SPEC_ID_BEASTKIN,
-			SPEC_ID_BEASTKINSMALL,
-			SPEC_ID_DRAGONBORN,
-			SPEC_ID_FLUVIAN,
-			SPEC_ID_GNOLL,
-			SPEC_ID_GOBLIN,
-			SPEC_ID_HALF_BEASTKINSMALL,
-			SPEC_ID_HOLLOWKIN,
-			SPEC_ID_HUMAN_SPACE,
-			SPEC_ID_KOBOLD,
-			SPEC_ID_KOBOLD_FORMIKRAG,
-			SPEC_ID_LIZARDFOLK,
-			SPEC_ID_ORC,
-			SPEC_ID_RAKSHARI,
-			SPEC_ID_ROUSMAN,
-			SPEC_ID_TABAXI,
-			SPEC_ID_TAUR_KIN,
-			SPEC_ID_YUANTI,
-		)
-		if(target_species.id in animal_scent_species)
-			return "You smell an animal"
-		if(target_species.id in RACES_PLAYER_NONDISCRIMINATED)
-			return "You smell someone humanlike"
-		if(target_species.id in RACES_PLAYER_HERETICAL_RACE)
-			return "Ugh! You smell something tainted"
+		if(length(target_species.desc_scent))
+			return "You smell [english_list(target_species.desc_scent)]"
 		return "You smell someone unfamiliar"
 
 	if(istype(target, /mob/living/simple_animal))

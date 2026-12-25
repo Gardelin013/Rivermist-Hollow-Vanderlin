@@ -15,6 +15,7 @@
 /datum/species/human/halfelf
 	name = "Half-Elf"
 	id = SPEC_ID_HALF_ELF
+	desc_scent = list("lavender", "parchment", "wool")
 	multiple_accents = list(
 		"Human Accent" = "Imperial",
 		"Elf Accent" = "Elfish"

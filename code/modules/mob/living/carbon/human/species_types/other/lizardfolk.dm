@@ -4,6 +4,7 @@
 /datum/species/lizardfolk
 	name = "Lizardfolk"
 	id = SPEC_ID_LIZARDFOLK
+	desc_scent = list("damp scales", "river mud", "cold reptile musk")
 	desc = "<b>Lizardfolk</b><br>\
 	Lizardfolk are hardy, reptilian people that share a unique bond among their kind due to being the target of oppression \
 	and enslavement by other races, particularly by Humans and Drakians. They take pride in their resilience and adaptability,\

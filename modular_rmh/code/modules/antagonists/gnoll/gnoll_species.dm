@@ -28,6 +28,7 @@
 	name = "Gnoll Champion"
 	id = "gnoll_champion"
 	desc = "A fully mature, supernatural champion of Gorellik's living pack."
+	desc_scent = list("musk", "old blood", "damp dog")
 	changesource_flags = WABBAJACK
 	possible_ages = list(AGE_ADULT, AGE_MIDDLEAGED, AGE_OLD)
 	species_traits = list(NO_UNDERWEAR, NO_ORGAN_FEATURES, NO_BODYPART_FEATURES, NOEYESPRITES)

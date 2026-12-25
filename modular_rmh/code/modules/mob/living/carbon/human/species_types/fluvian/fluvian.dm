@@ -11,6 +11,8 @@
 	\n\n\
 	THIS IS A DISCRIMINATED SPECIES. PLAY AT YOUR OWN RISK."
 
+	desc_scent = list("dry weeds", "pollen", "old wood")
+
 	default_color = "EDCF7E"
 	species_traits = list(EYECOLOR, HAIR, FACEHAIR, LIPS, STUBBLE, OLDGREY, MUTCOLORS)
 	inherent_traits = list(TRAIT_BLACKLEG)

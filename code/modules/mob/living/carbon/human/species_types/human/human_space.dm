@@ -23,6 +23,7 @@
 /datum/species/human/space
 	name = "Human"
 	id = SPEC_ID_HUMAN_SPACE
+	desc_scent = list("clean metal", "recycled air", "synthetic detergent")
 	desc = "A space-faring species. \
 	\n\n\
 	Humans have long since departed from the restraints of their homeworld, 'Earth.' \
