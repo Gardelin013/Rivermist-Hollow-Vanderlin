@@ -87,7 +87,7 @@
 		. += "red and [sore]"
 
 /// Menu hint for pushing [girth] in right now.
-/datum/orifice/proc/get_fit_hint(girth)
+/datum/orifice/proc/get_fit_hint(girth, instant_stretch = FALSE)
 	if(get_soreness_state() >= ORIFICE_STATE_OVERUSED)
 		return "too sore"
 	if(girth > get_max_girth())
@@ -97,7 +97,9 @@
 		hint = "gaping"
 	else
 		var/fit = get_fit(girth)
-		if(girth > get_comfort_girth())
+		if(instant_stretch && girth > get_current_girth())
+			hint = "stretches immediately"
+		else if(girth > get_comfort_girth())
 			hint = (get_lube_level() >= LUBE_FORCE_SUBSTITUTE_LEVEL || get_current_girth() >= girth * ORIFICE_OPEN_ENOUGH_RATIO) ? "tight, will stretch" : "needs lube or force"
 		else if(fit < 0.6)
 			hint = "loose"

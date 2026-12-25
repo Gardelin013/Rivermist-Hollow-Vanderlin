@@ -5449,6 +5449,7 @@
 #include "modular_rmh\modular\orifice\orifice_modifiers.dm"
 #include "modular_rmh\modular\orifice\orifice_npc_warmup.dm"
 #include "modular_rmh\modular\orifice\orifice_penis_length.dm"
+#include "modular_rmh\modular\orifice\orifice_pintle_sizes.dm"
 #include "modular_rmh\modular\orifice\orifice_potions.dm"
 #include "modular_rmh\modular\orifice\orifice_prefs.dm"
 #include "modular_rmh\modular\orifice\orifice_recipes.dm"

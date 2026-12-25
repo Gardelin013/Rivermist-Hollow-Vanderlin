@@ -49,7 +49,7 @@
 	if(istype(replacement, /obj/item/organ/genitals/penis) && istype(original, /obj/item/organ/genitals/penis))
 		var/obj/item/organ/genitals/penis/new_penis = replacement
 		var/obj/item/organ/genitals/penis/old_penis = original
-		new_penis.organ_size = old_penis.organ_size
+		new_penis.organ_size = old_penis.get_base_pintle_size()
 		new_penis.length_cm = old_penis.length_cm
 
 /datum/action/cooldown/spell/undirected/partial_transformation/moonkissed

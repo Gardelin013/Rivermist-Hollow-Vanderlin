@@ -320,10 +320,10 @@
 	var/penis_choice = beast_profile["penis"]
 	var/penis_type = penis_choice == "inherit" ? baseline["penis_type"] : get_profile_penis_type(penis_choice)
 	if(penis_type)
-		var/base_length = baseline["penis_type"] ? baseline["penis_length"] : WW_BEAST_MIN_PENIS_LENGTH
+		var/base_length = clamp(baseline["penis_length"], WW_BEAST_MIN_PENIS_LENGTH, PENIS_LENGTH_MAX)
 		// Scaling never shrinks the base and never passes the orifice length cap.
 		var/length = max(base_length, min(round(base_length * beast_profile["penis_scale"] / 100, 1), PENIS_LENGTH_MAX))
-		shape_beast_penis(beast, penis_type, length, max(nulltozero(baseline["penis_size"]), get_penis_visual_size(length)))
+		shape_beast_penis(beast, penis_type, length)
 	else
 		shape_beast_penis(beast, null)
 
@@ -349,14 +349,13 @@
 	return list(
 		"penis_type" = penis?.type,
 		"penis_length" = penis?.get_length_cm(),
-		"penis_size" = penis?.organ_size,
 		"testicles" = testicles?.organ_size,
 		"breasts" = breasts?.organ_size,
 		"vagina" = vagina?.organ_size,
 	)
 
-/// Gives the beast a [penis_type] penis at [length] and [size]; a null type removes it.
-/datum/antagonist/werewolf/proc/shape_beast_penis(mob/living/carbon/human/beast, penis_type, length, size)
+/// Gives the beast a [penis_type] penis at [length]; a null type removes it.
+/datum/antagonist/werewolf/proc/shape_beast_penis(mob/living/carbon/human/beast, penis_type, length)
 	var/obj/item/organ/genitals/penis/penis = get_real_organ(beast, ORGAN_SLOT_PENIS)
 	if(penis && penis.type != penis_type)
 		remove_beast_organ(beast, penis)
@@ -367,7 +366,7 @@
 	if(fresh)
 		penis = new penis_type
 	penis.length_cm = length
-	penis.organ_size = size
+	penis.organ_size = get_penis_visual_size(length)
 	if(fresh)
 		penis.Insert(beast, TRUE, FALSE)
 

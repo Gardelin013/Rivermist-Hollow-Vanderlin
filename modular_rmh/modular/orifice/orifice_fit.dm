@@ -35,8 +35,8 @@ GLOBAL_LIST_INIT(orifice_size_queen_fit_curve, list(0.65, 0.3, 0.85, 0.6, 1.1, 1
 		if(ORIFICE_STATE_OVERUSED)
 			. *= 0.3
 
-/datum/orifice/proc/get_penetrator_fit_multiplier(fit)
-	if(gaped)
+/datum/orifice/proc/get_penetrator_fit_multiplier(fit, massive_fit = FALSE)
+	if(gaped && !massive_fit)
 		return 0.5
 	return interpolate_pairs(fit, GLOB.orifice_penetrator_fit_curve)
 
@@ -65,14 +65,20 @@ GLOBAL_LIST_INIT(orifice_size_queen_fit_curve, list(0.65, 0.3, 0.85, 0.6, 1.1, 1
 	if(!orifice || QDELETED(orifice) || !context)
 		return
 	var/fit = orifice.get_fit(girth)
+	var/massive_fit = hole_owner && context.action.get_massive_pintle_receiver() == hole_owner
 	if(context.receiver == hole_owner)
 		var/mult = orifice.get_receiver_fit_multiplier(fit)
 		context.arousal_amt *= mult
 		context.orgasm_prog_amt *= mult
-		context.pain_amt += orifice.get_capped_cycle_pain(girth, context.pain_amt, context.force, context.speed)
+		// Massive caps the scaled total and applies relief after the minimum, in receive_sex_action.
+		if(massive_fit)
+			context.pain_amt += orifice.get_cycle_pain(girth, apply_relief = FALSE)
+		else
+			context.pain_amt += orifice.get_capped_cycle_pain(girth, context.pain_amt, context.force, context.speed)
 		return
 	if(penetrator && context.receiver == penetrator)
-		var/mult = orifice.get_penetrator_fit_multiplier(fit)
+		// Immediate stretching must not penalize the action that caused it.
+		var/mult = orifice.get_penetrator_fit_multiplier(fit, massive_fit)
 		if(istype(orifice, /datum/orifice/anus) && orifice.get_lube_level() < LUBE_DRY_LEVEL && !orifice.gaped)
 			mult *= 0.9
 			context.pain_amt += 4 * penetrator.get_strapon_pain_share()
@@ -140,6 +146,9 @@ GLOBAL_LIST_INIT(orifice_size_queen_fit_curve, list(0.65, 0.3, 0.85, 0.6, 1.1, 1
 /datum/sex_action/proc/begin_orifice_penetration(mob/living/user, mob/living/target)
 	if(orifice_pressing)
 		return
+	var/mob/living/receiver = get_massive_pintle_receiver(user, target)
+	if(receiver?.blocks_massive_pintle_from(receiver == user ? target : user))
+		return
 	var/girth = get_penetration_girth(user, target)
 	if(!girth)
 		return
@@ -151,6 +160,7 @@ GLOBAL_LIST_INIT(orifice_size_queen_fit_curve, list(0.65, 0.3, 0.85, 0.6, 1.1, 1
 
 /datum/sex_action/proc/on_orifice_cycle()
 	var/datum/orifice/hole = orifice_ref?.resolve()
+	on_massive_pintle_cycle()
 	if(!hole)
 		return
 	hole.on_penetration_cycle(src)
@@ -271,6 +281,9 @@ GLOBAL_LIST_INIT(orifice_size_queen_fit_curve, list(0.65, 0.3, 0.85, 0.6, 1.1, 1
 
 /// Menu hint for a penetration: how the target hole will take this action right now.
 /datum/sex_action/proc/get_orifice_fit_hint(mob/living/user, mob/living/target)
+	var/mob/living/massive_receiver = get_massive_pintle_receiver(user, target)
+	if(massive_receiver?.blocks_massive_pintle_from(massive_receiver == user ? target : user))
+		return "won't fit"
 	var/girth = get_penetration_girth(user, target)
 	if(!girth)
 		return null
@@ -281,4 +294,4 @@ GLOBAL_LIST_INIT(orifice_size_queen_fit_curve, list(0.65, 0.3, 0.85, 0.6, 1.1, 1
 		if(!istype(organ) || !organ.orifice_type)
 			return null
 		hole = organ.get_orifice()
-	return hole.get_fit_hint(girth)
+	return hole.get_fit_hint(girth, !!massive_receiver)

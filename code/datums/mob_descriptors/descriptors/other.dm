@@ -57,8 +57,16 @@
 			adjective = "a small"
 		if(2)
 			adjective = "an average"
-		if(3)
+		if(MAX_PENIS_SIZE)
 			adjective = "a large"
+		if(MASSIVE_PENIS_SIZE)
+			adjective = "a massive"
+		if(GIANT_PENIS_SIZE)
+			adjective = "a giant"
+	if(penis.is_tiny_pintle())
+		adjective = "a tiny"
+	else if(penis.is_massive_pintle())
+		adjective = "a massive"
 	var/list/arousal_data = list()
 	SEND_SIGNAL(H, COMSIG_SEX_GET_AROUSAL, arousal_data)
 	switch(arousal_data["arousal"])
@@ -74,7 +82,11 @@
 	if(penis.erect_state != ERECT_STATE_HARD && penis.sheath_type != SHEATH_TYPE_NONE)
 		switch(penis.sheath_type)
 			if(SHEATH_TYPE_NORMAL)
-				if(penis.get_shown_organ_size() == 3)
+				if(penis.is_tiny_pintle())
+					used_name = "a tiny sheath"
+				else if(penis.is_massive_pintle())
+					used_name = "a massive sheath"
+				else if(penis.get_shown_organ_size() >= MAX_PENIS_SIZE)
 					used_name = "a fat sheath"
 				else
 					used_name = "a sheath"
