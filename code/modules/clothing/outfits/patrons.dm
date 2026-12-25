@@ -106,7 +106,10 @@
 	desc = "A cloak meant to keep one's body warm in the cold of the mountains as well as the dampness of Azuria."
 	icon_state = "snowcloak"
 
-/obj/item/clothing/cloak/templar/MiddleClick(mob/user)
+/obj/item/clothing/cloak/templar/MiddleClick(mob/user, list/modifiers)
+	var/mob/living/carbon/human/wearer = user
+	if(istype(wearer) && !wearer.cmode && wearer.cloak == src && wearer.get_taur_tail())
+		return ..()
 	overarmor = !overarmor
 	to_chat(user, span_info("I [overarmor ? "wear the tabard over my armor" : "wear the tabard under my armor"]."))
 	if(overarmor)

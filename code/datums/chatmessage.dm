@@ -96,6 +96,9 @@
 			LAZYREMOVEASSOC(owned_by.seen_messages, message_loc, src)
 		owned_by.images.Remove(message)
 	owned_by = null
+	if(ismob(message_loc))
+		var/mob/speaker = message_loc
+		LAZYREMOVE(speaker.active_runechat_messages, src)
 	message_loc = null
 	message = null
 	return ..()
@@ -230,7 +233,12 @@
 			qdel(m)
 
 	// Build message image
-	message = image(loc = message_loc, layer = CHAT_LAYER)
+	var/atom/anchor = message_loc
+	if(ismob(message_loc))
+		var/mob/speaker = message_loc
+		LAZYADD(speaker.active_runechat_messages, src)
+		anchor = speaker.overhead_indicator_anchor || speaker
+	message = image(loc = anchor, layer = CHAT_LAYER)
 	message.plane = RUNECHAT_PLANE
 	message.appearance_flags = APPEARANCE_UI_IGNORE_ALPHA | KEEP_APART
 	message.alpha = 0

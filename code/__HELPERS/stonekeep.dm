@@ -14,7 +14,7 @@
 				body_markings[zone][set_name] = BM.get_default_color(features, pref_species)
 	return body_markings
 
-/proc/marking_list_of_zone_for_species(zone, datum/species/species)
+/proc/marking_list_of_zone_for_species(zone, datum/species/species, taur_body)
 	var/list/compiled_list = list()
 	var/list/zone_list_cache = GLOB.body_markings_per_limb[zone]
 	var/list/global_lookup_cache = GLOB.body_markings_by_type
@@ -23,6 +23,10 @@
 		if(!(body_marking.name in zone_list_cache))
 			continue
 		compiled_list[body_marking.name] = body_marking
+	if(zone == BODY_ZONE_L_LEG && taur_body == /obj/item/bodypart/taur/equine && (taur_body in species.allowed_taur_types))
+		for(var/path in list(/datum/body_marking/horse/socks, /datum/body_marking/horse/hooves))
+			var/datum/body_marking/horse/mark = global_lookup_cache[path]
+			compiled_list[mark.name] = mark
 	return compiled_list
 
 /proc/marking_sets_for_species(datum/species/species)
@@ -35,7 +39,7 @@
 
 /proc/apply_markings_to_body_parts(list/list/markings, mob/living/carbon/human/human)
 	for(var/obj/item/bodypart/bp as anything in human.bodyparts)
-		var/zone = bp.body_zone
+		var/zone = istype(bp, /obj/item/bodypart/taur/equine) ? BODY_ZONE_L_LEG : bp.body_zone
 		var/aux_zone = bp.aux_zone
 		if(markings[zone])
 			bp.markings = markings[zone].Copy()

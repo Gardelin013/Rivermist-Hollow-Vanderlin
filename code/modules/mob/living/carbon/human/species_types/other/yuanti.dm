@@ -132,6 +132,8 @@
 		/obj/item/bodypart/taur/lamia,
 		/obj/item/bodypart/taur/lamiastriped,
 		/obj/item/bodypart/taur/fatlamia,
+		/obj/item/bodypart/taur/altnagatailmaw,
+		/obj/item/bodypart/taur/fatnaga,
 	)
 /datum/species/yuanti/check_roundstart_eligible()
 	return TRUE

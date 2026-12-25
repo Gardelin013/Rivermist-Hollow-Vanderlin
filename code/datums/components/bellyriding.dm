@@ -12,9 +12,8 @@
 	/// Action used to toggle automatic bellyriding interactions.
 	var/datum/action/innate/toggle_bellyriding_interactions/stored_action = new
 
-	// Stored visuals for the current victim so we can restore them.
-	var/old_victim_layer
-	var/matrix/old_victim_transform
+	/// Upright transform without the temporary harness pose.
+	var/matrix/victim_base_transform
 
 	// Stored state so we can restore the wearer after we finish buckling.
 	var/old_can_buckle
@@ -78,7 +77,7 @@
 	var/mob/living/carbon/human/wearer = parent
 	if(!istype(wearer) || !istype(victim) || DOING_INTERACTION_WITH_TARGET(user, wearer))
 		return
-	if(current_victim)
+	if(current_victim || wearer.lower_passenger)
 		to_chat(user, span_warning("There's already someone strapped to the harness."))
 		return
 	if(!victim.handcuffed || !victim.legcuffed)
@@ -88,9 +87,7 @@
 		to_chat(user, span_warning("[victim] is too large for you to strap down like this!"))
 		return
 
-	store_old_state(victim)
 	if(!can_buckle(victim, user))
-		restore_old_state(victim)
 		return
 
 	var/torturer_message = span_warning("You start fastening [victim] to your harness...")
@@ -100,16 +97,19 @@
 	user.visible_message(observer_message, torturer_message, ignored_mobs = list(victim))
 	to_chat(victim, victim_message)
 
-	if(!do_after(user, 3 SECONDS, victim) || !can_buckle(victim, user))
-		restore_old_state(victim)
+	if(!do_after(user, 3 SECONDS, victim) || QDELETED(src) || !can_buckle(victim, user))
 		return
 
 	strap_victim(victim)
 
-/// Buckles a restrained victim to the harness at once. Call store_old_state() first.
+/// Reserve the same lower slot as a tether.
 /datum/component/bellyriding/proc/strap_victim(mob/living/carbon/human/victim)
 	var/mob/living/carbon/human/wearer = parent
 	// The harness owns this passenger's pose and movement, not the riding component.
+	if(wearer.lower_passenger || victim.buckled)
+		return FALSE
+	store_old_state()
+	wearer.lower_passenger = victim
 	ADD_TRAIT(victim, TRAIT_CANT_RIDE, REF(src))
 	if(!wearer.buckle_mob(victim, force = TRUE, check_loc = FALSE))
 		restore_old_state(victim)
@@ -123,6 +123,7 @@
 	if(!wearer.get_taur_tail())
 		wearer.add_movespeed_modifier(MOVESPEED_ID_BELLYRIDE, multiplicative_slowdown = 0.8)
 	current_victim = victim
+	victim_base_transform = victim.lower_passenger_base_transform()
 	RegisterSignal(current_victim, COMSIG_PARENT_QDELETING, PROC_REF(on_victim_deleted))
 	update_visuals()
 	return TRUE
@@ -192,49 +193,38 @@
 	stored_action.Remove(wearer)
 
 	if(victim && !QDELETED(victim))
-		victim.reset_offsets("bellyride")
 		UnregisterSignal(victim, COMSIG_PARENT_QDELETING)
-		victim.Knockdown(0.1 SECONDS, TRUE)
 
-/datum/component/bellyriding/proc/store_old_state(mob/living/carbon/human/victim)
+/datum/component/bellyriding/proc/store_old_state()
 	var/mob/living/carbon/human/wearer = parent
 	old_can_buckle = wearer.can_buckle
 	old_buckle_requires_restraints = wearer.buckle_requires_restraints
 	old_max_buckled_mobs = wearer.max_buckled_mobs
 	wearer.can_buckle = TRUE
-	wearer.buckle_requires_restraints = TRUE
-	wearer.max_buckled_mobs = max(wearer.max_buckled_mobs + 1, 1)
-	if(victim)
-		old_victim_layer = victim.layer
-		old_victim_transform = victim.transform ? matrix(victim.transform) : null
+	if(!wearer.supports_mount_seats())
+		wearer.buckle_requires_restraints = TRUE
+		wearer.max_buckled_mobs = max(wearer.max_buckled_mobs + 1, 1)
 
 /datum/component/bellyriding/proc/restore_old_state(mob/living/carbon/human/victim)
 	if(victim)
 		REMOVE_TRAIT(victim, TRAIT_CANT_RIDE, REF(src))
 	var/mob/living/carbon/human/wearer = parent
+	if(wearer.lower_passenger == victim)
+		wearer.lower_passenger = null
 	wearer.can_buckle = old_can_buckle
 	wearer.buckle_requires_restraints = old_buckle_requires_restraints
 	if(!isnull(old_max_buckled_mobs))
 		wearer.max_buckled_mobs = old_max_buckled_mobs
 	old_max_buckled_mobs = null
-	if(victim && !isnull(old_victim_layer))
-		victim.layer = old_victim_layer
-	if(victim)
-		restore_victim_transform(victim)
-	old_victim_layer = null
-	old_victim_transform = null
-
-/datum/component/bellyriding/proc/restore_victim_transform(mob/living/carbon/human/victim)
-	if(!victim)
-		return
-	victim.transform = old_victim_transform ? matrix(old_victim_transform) : null
+	victim?.restore_lower_passenger_pose(victim_base_transform)
+	victim_base_transform = null
 
 /datum/component/bellyriding/proc/can_buckle(mob/living/carbon/human/victim, mob/user)
 	var/mob/living/carbon/human/wearer = parent
 	if(!istype(victim) || DOING_INTERACTION_WITH_TARGET(user, wearer))
 		return FALSE
 
-	if(current_victim)
+	if(current_victim || wearer.lower_passenger)
 		to_chat(user, span_warning("There's already someone strapped to the harness."))
 		return FALSE
 	if(!victim.handcuffed || !victim.legcuffed)
@@ -293,7 +283,7 @@
 		to_chat(user, span_notice("You let the harness choose bellyriding actions automatically."))
 	return TRUE
 
-/datum/component/bellyriding/proc/update_visuals()
+/datum/component/bellyriding/proc/update_visuals(datum/source, old_dir, new_dir)
 	if(!current_victim)
 		return
 
@@ -303,49 +293,28 @@
 		return
 
 	var/obj/item/bodypart/taur/taur_body = wearer.get_taur_tail()
-	var/taur_mount = taur_body?.bellyride_quadruped
-
-	current_victim.setDir(taur_mount ? REVERSE_DIR(wearer.dir) : wearer.dir)
-	restore_victim_transform(current_victim)
-
+	if(taur_body)
+		wearer.place_lower_passenger(current_victim, victim_base_transform, new_dir || wearer.dir)
+		return
+	current_victim.transform = current_victim.lower_passenger_transform(victim_base_transform)
+	current_victim.setDir(new_dir || wearer.dir)
 	var/x_offset = 0
 	var/y_offset = 0
-	if(taur_mount)
-		var/taur_x_offset = 4
-		var/taur_y_offset = 12
-		y_offset = taur_body.bellyride_victim_y_offset
+	switch(current_victim.dir)
+		if(EAST)
+			x_offset = 10
+			y_offset = -2
+		if(WEST)
+			x_offset = -10
+			y_offset = -2
+		if(NORTH)
+			y_offset = 10
+		if(SOUTH)
+			y_offset = -10
 
-		var/matrix/taur_transform = current_victim.transform ? matrix(current_victim.transform) : matrix()
-		taur_transform.Scale(0.8)
-
-		switch(wearer.dir)
-			if(EAST)
-				x_offset = -taur_x_offset
-				y_offset -= taur_y_offset
-				taur_transform.Turn(80)
-			if(WEST)
-				x_offset = taur_x_offset
-				y_offset -= taur_y_offset
-				taur_transform.Turn(-80)
-
-		current_victim.transform = taur_transform
-		current_victim.layer = wearer.layer - 0.01
-	else
-		switch(wearer.dir)
-			if(EAST)
-				x_offset = 10
-				y_offset = -2
-			if(WEST)
-				x_offset = -10
-				y_offset = -2
-			if(NORTH)
-				y_offset = 10
-			if(SOUTH)
-				y_offset = -10
-
-		var/base_layer = max(wearer.layer, ABOVE_MOB_LAYER)
-		var/layer_offset = (wearer.dir == SOUTH) ? 0.1 : 0.05
-		current_victim.layer = base_layer + layer_offset
+	var/base_layer = max(wearer.layer, ABOVE_MOB_LAYER)
+	var/layer_offset = (current_victim.dir == SOUTH) ? 0.1 : 0.05
+	current_victim.layer = base_layer + layer_offset
 
 	current_victim.set_mob_offsets("bellyride", _x = x_offset, _y = y_offset)
 
@@ -422,7 +391,7 @@
 
 /datum/component/bellyriding/proc/on_any_unbuckle(datum/source, atom/movable/M, force)
 	if(M == current_victim)
-		addtimer(CALLBACK(src, PROC_REF(unbuckle_victim), TRUE), 0)
+		unbuckle_victim(TRUE)
 
 /datum/component/bellyriding/proc/on_victim_deleted(datum/_source)
 	SIGNAL_HANDLER
@@ -470,7 +439,7 @@
 /// Returns the mount this mob rides; a victim strapped into the mount's harness rides nothing.
 /mob/living/carbon/human/proc/get_pony_mount()
 	var/mob/living/carbon/human/mount = buckled
-	if(!istype(mount) || !HAS_TRAIT(mount, TRAIT_PONYGIRL_RIDEABLE))
+	if(!istype(mount) || mount.lower_passenger == src || !HAS_TRAIT(mount, TRAIT_PONYGIRL_RIDEABLE))
 		return null
 	var/datum/component/bellyriding/belly_comp = mount.GetComponent(/datum/component/bellyriding)
 	if(belly_comp?.current_victim == src)

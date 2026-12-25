@@ -730,6 +730,8 @@
 		cmode_timer = addtimer(TRAIT_CALLBACK_REMOVE(src, TRAIT_BLOCKED_DIAGONAL, "combat"), 10 SECONDS, TIMER_STOPPABLE | TIMER_OVERRIDE | TIMER_UNIQUE)
 	else
 		cmode = TRUE
+		if(L.active_partner_dance)
+			qdel(L.active_partner_dance)
 		playsound_local(src, 'sound/misc/combon.ogg', 100)
 		L.reset_defense_cooldowns()
 		ADD_TRAIT(src, TRAIT_BLOCKED_DIAGONAL, "combat")

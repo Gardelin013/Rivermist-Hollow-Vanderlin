@@ -1,12 +1,15 @@
 /mob/living/Moved()
 	. = ..()
-	stop_looking()
+	if(!active_partner_dance?.swapping)
+		stop_looking()
 	update_turf_movespeed(loc)
 
 	if(m_intent == MOVE_INTENT_RUN)
 		consider_ambush()
 
 /mob/living/CanAllowThrough(atom/movable/mover, turf/target)
+	if(active_partner_dance?.swapping && (mover == active_partner_dance.leader || mover == active_partner_dance.partner))
+		return TRUE
 	. = ..()
 	if(.)
 		return
@@ -19,6 +22,9 @@
 			return TRUE
 		if(isliving(mover))
 			var/mob/living/M = mover
+			// Both passengers follow the same mount onto its new turf, one at a time.
+			if(buckled && M.buckled == buckled && isliving(buckled) && loc == buckled.loc)
+				return TRUE
 			if(M.wallpressed)
 				return !wallpressed
 			if(pixelshift_lets_pass(M))
@@ -162,6 +168,12 @@
 	if(buckled)
 		if(buckled.currently_z_moving)
 			return FALSE
+		if(isliving(buckled))
+			var/mob/living/mount = buckled
+			if(mount.supports_mount_seats())
+				var/datum/component/riding/creature/ride = mount.GetComponent(/datum/component/riding/creature)
+				if(!ride?.is_current_driver(src))
+					return FALSE
 		if(!(z_move_flags & ZMOVE_ALLOW_BUCKLED))
 			buckled.unbuckle_mob(src, force = TRUE)
 		else

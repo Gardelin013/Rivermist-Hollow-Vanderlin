@@ -573,9 +573,6 @@ GLOBAL_PROTECT(no_child_icons)
 	remove_overlay(SHOESLEEVE_LAYER)
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
-	var/obj/item/bodypart/taur/T = get_bodypart(BODY_ZONE_TAUR)
-	if(taur && !T?.body_offset_y)
-		return // taurs don't render shoes if they manage to even equip them, except jdeer
 
 	if(client && hud_used)
 		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[TOBITSHIFT(ITEM_SLOT_SHOES) + 1]
@@ -587,6 +584,15 @@ GLOBAL_PROTECT(no_child_icons)
 			if(hud_used.inventory_shown)
 				client.screen += shoes
 		update_observer_view(shoes,1)
+
+		// RMH: footwear remains accessible in the HUD even on a wide taur body.
+		if(istype(shoes, /obj/item/clothing/shoes/horseshoes))
+			var/obj/item/clothing/shoes/horseshoes/hoofwear = shoes
+			overlays_standing[SHOES_LAYER] = hoofwear.hoof_overlay(taur)
+			apply_overlay(SHOES_LAYER)
+			return
+		if(taur && !taur.body_offset_y && !taur.clip_mask_legs)
+			return
 
 		var/datum/species/species = dna?.species
 		var/list/talon_overlays = species?.get_talon_overlays(src, shoes)
@@ -607,13 +613,13 @@ GLOBAL_PROTECT(no_child_icons)
 			else
 				racecustom = species.id
 
-		var/mutable_appearance/shoes_overlay = shoes.build_worn_icon(age, SHOES_LAYER, 'icons/mob/clothing/feet.dmi', coom = use_female_sprites, customi = racecustom, sleeveindex = footindex)
+		var/mutable_appearance/shoes_overlay = shoes.build_worn_icon(age, SHOES_LAYER, 'icons/mob/clothing/feet.dmi', coom = use_female_sprites, customi = racecustom, sleeveindex = footindex, clip_mask = taur?.clip_mask_legs)
 		if(LAZYACCESS(offsets, OFFSET_SHOES))
 			shoes_overlay.pixel_x += offsets[OFFSET_SHOES][1]
 			shoes_overlay.pixel_y += offsets[OFFSET_SHOES][2]
 		// Apply taur body offset to adjust rendering height for taurs like jdeer
-		if(T && T.body_offset_y)
-			shoes_overlay.pixel_y += T.body_offset_y
+		if(taur?.body_offset_y)
+			shoes_overlay.pixel_y += taur.body_offset_y
 		overlays_standing[SHOES_LAYER] = shoes_overlay
 
 		//add sleeve overlays, then offset
@@ -626,8 +632,8 @@ GLOBAL_PROTECT(no_child_icons)
 					S.pixel_x += offsets[OFFSET_SHOES][1]
 					S.pixel_y += offsets[OFFSET_SHOES][2]
 				// Apply taur body offset to adjust rendering height for taurs like jdeer
-				if(T && T.body_offset_y)
-					S.pixel_y += T.body_offset_y
+				if(taur?.body_offset_y)
+					S.pixel_y += taur.body_offset_y
 
 			overlays_standing[SHOESLEEVE_LAYER] = sleeves
 
@@ -957,6 +963,8 @@ GLOBAL_PROTECT(no_child_icons)
 				else
 					LAZYADD(overcloaks, back_overlay)
 
+	if(T)
+		LAZYADD(overcloaks, T.back_fittings(src))
 	if(LAZYLEN(overcloaks))
 		overlays_standing[BACK_LAYER] = overcloaks
 	if(LAZYLEN(backbehind))
@@ -975,7 +983,6 @@ GLOBAL_PROTECT(no_child_icons)
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
 	var/icon/c_mask = taur?.clip_mask
-	var/obj/item/bodypart/taur/T = get_bodypart(BODY_ZONE_TAUR)
 
 	if(client && hud_used)
 		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[TOBITSHIFT(ITEM_SLOT_CLOAK) + 1]
@@ -1002,19 +1009,30 @@ GLOBAL_PROTECT(no_child_icons)
 				client.screen += cloak
 		update_observer_view(cloak, 1)
 
-		var/mutable_appearance/cloak_overlay = cloak.build_worn_icon(age, CLOAK_LAYER, coom = use_female_sprites, customi = racecustom, clip_mask = c_mask)
+		var/obj/item/clothing/cloak/outer = cloak
+		var/position = taur && istype(outer) ? outer.taur_cloak_position : 0
+		var/mutable_appearance/cloak_overlay = cloak.build_worn_icon(age, CLOAK_LAYER, coom = use_female_sprites, customi = racecustom, clip_mask = position == 2 ? null : c_mask)
 
 		if(LAZYACCESS(offsets, OFFSET_CLOAK))
 			cloak_overlay.pixel_x += offsets[OFFSET_CLOAK][1]
 			cloak_overlay.pixel_y += offsets[OFFSET_CLOAK][2]
 		// Apply taur body offset to adjust rendering height for taurs like jdeer
-		if(T && T.body_offset_y)
-			cloak_overlay.pixel_y += T.body_offset_y
-		if(cloak.alternate_worn_layer == TABARD_LAYER)
-			overlays_standing[TABARD_LAYER] = cloak_overlay
-		if(cloak.alternate_worn_layer == CLOAK_BEHIND_LAYER)
+		if(taur?.body_offset_y)
+			cloak_overlay.pixel_y += taur.body_offset_y
+		var/list/panels = list(cloak_overlay)
+		if(position == 1 || (!position && cloak.alternate_worn_layer == UNDER_ARMOR_LAYER))
+			cloak_overlay.layer = -UNDER_ARMOR_LAYER
+		if(taur && position != 2)
+			taur.mask_human_layers(panels)
+		if(taur && (position || cloak.alternate_worn_layer == TABARD_LAYER))
+			var/mutable_appearance/fitted = taur.get_barding_overlay(cloak, position == 1 ? SHIRT_LAYER + 0.1 : TABARD_LAYER)
+			if(fitted)
+				panels += fitted
+		if(position || cloak.alternate_worn_layer == TABARD_LAYER || cloak.alternate_worn_layer == UNDER_ARMOR_LAYER)
+			overlays_standing[TABARD_LAYER] = panels
+		else if(cloak.alternate_worn_layer == CLOAK_BEHIND_LAYER)
 			overlays_standing[CLOAK_BEHIND_LAYER] = cloak_overlay
-		if(!cloak.alternate_worn_layer)
+		else
 			LAZYADD(cloaklays, cloak_overlay)
 
 		//add sleeve overlays, then offset
@@ -1023,13 +1041,15 @@ GLOBAL_PROTECT(no_child_icons)
 			cloaksleeves = get_sleeves_layer(cloak,0,CLOAK_LAYER)
 
 		if(LAZYLEN(cloaksleeves))
+			if(taur && position != 2)
+				taur.mask_human_layers(cloaksleeves)
 			for(var/mutable_appearance/S as anything in cloaksleeves)
 				if(LAZYACCESS(offsets, OFFSET_CLOAK))
 					S.pixel_x += offsets[OFFSET_CLOAK][1]
 					S.pixel_y += offsets[OFFSET_CLOAK][2]
 				// Apply taur body offset to adjust rendering height for taurs like jdeer
-				if(T && T.body_offset_y)
-					S.pixel_y += T.body_offset_y
+				if(taur?.body_offset_y)
+					S.pixel_y += taur.body_offset_y
 				LAZYADD(cloaklays, S)
 
 	if(backr && backr.alternate_worn_layer == CLOAK_BEHIND_LAYER)
@@ -1040,8 +1060,8 @@ GLOBAL_PROTECT(no_child_icons)
 			cloak_overlay.pixel_x += offsets[OFFSET_CLOAK][1]
 			cloak_overlay.pixel_y += offsets[OFFSET_CLOAK][2]
 		// Apply taur body offset to adjust rendering height for taurs like jdeer
-		if(T && T.body_offset_y)
-			cloak_overlay.pixel_y += T.body_offset_y
+		if(taur?.body_offset_y)
+			cloak_overlay.pixel_y += taur.body_offset_y
 		if(backr.alternate_worn_layer == TABARD_LAYER)
 			overlays_standing[TABARD_LAYER] = cloak_overlay
 		if(backr.alternate_worn_layer == CLOAK_BEHIND_LAYER)
@@ -1060,8 +1080,8 @@ GLOBAL_PROTECT(no_child_icons)
 					S.pixel_x += offsets[OFFSET_CLOAK][1]
 					S.pixel_y += offsets[OFFSET_CLOAK][2]
 				// Apply taur body offset to adjust rendering height for taurs like jdeer
-				if(T && T.body_offset_y)
-					S.pixel_y += T.body_offset_y
+				if(taur?.body_offset_y)
+					S.pixel_y += taur.body_offset_y
 				LAZYADD(cloaklays, S)
 
 	overlays_standing[CLOAK_LAYER] = cloaklays
@@ -1075,8 +1095,7 @@ GLOBAL_PROTECT(no_child_icons)
 	remove_overlay(SHIRTSLEEVE_LAYER)
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
-	var/icon/c_mask = taur?.clip_mask
-	var/obj/item/bodypart/taur/T = get_bodypart(BODY_ZONE_TAUR)
+	var/icon/c_mask = taur?.garment_mask(wear_shirt)
 
 	if(client && hud_used)
 		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[TOBITSHIFT(ITEM_SLOT_SHIRT) + 1]
@@ -1111,9 +1130,9 @@ GLOBAL_PROTECT(no_child_icons)
 			shirt_overlay.pixel_x += offsets[OFFSET_SHIRT][1]
 			shirt_overlay.pixel_y += offsets[OFFSET_SHIRT][2]
 		// Apply taur body offset to adjust rendering height for taurs like jdeer
-		if(T && T.body_offset_y)
-			shirt_overlay.pixel_y += T.body_offset_y
-		overlays_standing[SHIRT_LAYER] = shirt_overlay
+		if(taur?.body_offset_y)
+			shirt_overlay.pixel_y += taur.body_offset_y
+		overlays_standing[SHIRT_LAYER] = taur ? taur.clothing_layers(wear_shirt, shirt_overlay, SHIRT_LAYER) : shirt_overlay
 
 		//add sleeve overlays, then offset
 		var/list/sleeves = list()
@@ -1126,13 +1145,16 @@ GLOBAL_PROTECT(no_child_icons)
 					S.pixel_x += offsets[OFFSET_SHIRT][1]
 					S.pixel_y += offsets[OFFSET_SHIRT][2]
 				// Apply taur body offset to adjust rendering height for taurs like jdeer
-				if(T && T.body_offset_y)
-					S.pixel_y += T.body_offset_y
+				if(taur?.body_offset_y)
+					S.pixel_y += taur.body_offset_y
+			if(taur && !wear_shirt.taur_garment_draped)
+				taur.mask_human_layers(sleeves)
 			overlays_standing[SHIRTSLEEVE_LAYER] = sleeves
 
 	update_body_parts(redraw = TRUE)
 	dna.species.handle_body(src)
-	update_body()
+	if(!taur)
+		update_body()
 
 	apply_overlay(SHIRT_LAYER)
 	apply_overlay(SHIRTSLEEVE_LAYER)
@@ -1142,8 +1164,7 @@ GLOBAL_PROTECT(no_child_icons)
 	remove_overlay(ARMORSLEEVE_LAYER)
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
-	var/icon/c_mask = taur?.clip_mask
-	var/obj/item/bodypart/taur/T = get_bodypart(BODY_ZONE_TAUR)
+	var/icon/c_mask = taur?.garment_mask(wear_armor)
 
 	if(client && hud_used)
 		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[TOBITSHIFT(ITEM_SLOT_ARMOR) + 1]
@@ -1175,9 +1196,9 @@ GLOBAL_PROTECT(no_child_icons)
 			armor_overlay.pixel_x += offsets[OFFSET_ARMOR][1]
 			armor_overlay.pixel_y += offsets[OFFSET_ARMOR][2]
 		// Apply taur body offset to adjust rendering height for taurs like jdeer
-		if(T && T.body_offset_y)
-			armor_overlay.pixel_y += T.body_offset_y
-		overlays_standing[ARMOR_LAYER] = armor_overlay
+		if(taur?.body_offset_y)
+			armor_overlay.pixel_y += taur.body_offset_y
+		overlays_standing[ARMOR_LAYER] = taur ? taur.clothing_layers(wear_armor, armor_overlay, ARMOR_LAYER) : armor_overlay
 
 		//add sleeve overlays, then offset
 		var/list/sleeves = list()
@@ -1191,14 +1212,18 @@ GLOBAL_PROTECT(no_child_icons)
 					S.pixel_x += offsets[OFFSET_ARMOR][1]
 					S.pixel_y += offsets[OFFSET_ARMOR][2]
 				// Apply taur body offset to adjust rendering height for taurs like jdeer
-				if(T && T.body_offset_y)
-					S.pixel_y += T.body_offset_y
+				if(taur?.body_offset_y)
+					S.pixel_y += taur.body_offset_y
+			if(taur && !wear_armor.taur_garment_draped)
+				taur.mask_human_layers(sleeves)
 			overlays_standing[ARMORSLEEVE_LAYER] = sleeves
 
-	update_body_parts(redraw = TRUE)
-	dna.species.handle_body(src)
-	update_body()
-	update_inv_shirt() // fix boob
+	// The shirt refresh below redraws the taur and its visible accessories once for both layers.
+	if(!taur)
+		update_body_parts(redraw = TRUE)
+		dna.species.handle_body(src)
+		update_body()
+	update_inv_shirt()
 
 	apply_overlay(ARMOR_LAYER)
 	apply_overlay(ARMORSLEEVE_LAYER)
@@ -1209,8 +1234,7 @@ GLOBAL_PROTECT(no_child_icons)
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
 	var/icon/trouser_mask = dna?.species?.get_trouser_mask()
-	var/icon/c_mask = taur?.clip_mask || trouser_mask
-	var/obj/item/bodypart/taur/T = get_bodypart(BODY_ZONE_TAUR)
+	var/icon/c_mask = taur ? (taur.clip_mask_legs || taur.garment_mask(wear_pants)) : trouser_mask
 
 	if(client && hud_used)
 		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[TOBITSHIFT(ITEM_SLOT_PANTS) + 1]
@@ -1238,9 +1262,9 @@ GLOBAL_PROTECT(no_child_icons)
 			pants_overlay.pixel_x += offsets[OFFSET_PANTS][1]
 			pants_overlay.pixel_y += offsets[OFFSET_PANTS][2]
 		// Apply taur body offset to adjust rendering height for taurs like jdeer
-		if(T && T.body_offset_y)
-			pants_overlay.pixel_y += T.body_offset_y
-		overlays_standing[PANTS_LAYER] = pants_overlay
+		if(taur?.body_offset_y)
+			pants_overlay.pixel_y += taur.body_offset_y
+		overlays_standing[PANTS_LAYER] = taur ? taur.clothing_layers(wear_pants, pants_overlay, PANTS_LAYER) : pants_overlay
 
 		//add sleeve overlays, then offset
 		var/list/sleeves = list()
@@ -1258,8 +1282,10 @@ GLOBAL_PROTECT(no_child_icons)
 					S.pixel_x += offsets[OFFSET_PANTS][1]
 					S.pixel_y += offsets[OFFSET_PANTS][2]
 				// Apply taur body offset to adjust rendering height for taurs like jdeer
-				if(T && T.body_offset_y)
-					S.pixel_y += T.body_offset_y
+				if(taur?.body_offset_y)
+					S.pixel_y += taur.body_offset_y
+			if(taur && !wear_pants.taur_garment_draped)
+				taur.mask_human_layers(sleeves)
 			overlays_standing[LEGSLEEVE_LAYER] = sleeves
 
 	update_body()
@@ -2010,8 +2036,10 @@ generate/load female uniform sprites matching all previously decided variables
 		// its head/arms render 17px low, hidden inside the taur body (and vice versa).
 		if(BP.body_zone == BODY_ZONE_TAUR)
 			var/obj/item/bodypart/taur/taur_part = BP
-			. += "taur[taur_part.taur_icon_state]"
+			. += "taur[taur_part.type]-[taur_part.taur_icon_state]-[taur_part.taur_color]-[taur_part.taur_markings]-[taur_part.taur_tertiary]"
 			. += "tauroffset[taur_part.body_offset_y]"
+			if(istype(taur_part, /obj/item/bodypart/taur/equine))
+				. += json_encode(taur_part.markings)
 		if(BP.status == BODYPART_ORGANIC)
 			. += "organic"
 		else

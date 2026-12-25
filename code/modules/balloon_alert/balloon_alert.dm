@@ -20,10 +20,10 @@
  * * mob/viewer: The mob the text will be shown to. Nullable (But only in the form of it won't runtime).
  * * text: The text to be shown to viewer. Must not be null.
  */
-/atom/proc/balloon_alert(mob/viewer, text, balloon_flag, x_offset = 0, y_offset = 0)
+/atom/proc/balloon_alert(mob/viewer, text, balloon_flag, x_offset = 0, y_offset = 0, follow_dance = FALSE)
 	SHOULD_NOT_SLEEP(TRUE)
 
-	INVOKE_ASYNC(src, PROC_REF(balloon_alert_perform), viewer, text, balloon_flag, x_offset, y_offset)
+	INVOKE_ASYNC(src, PROC_REF(balloon_alert_perform), viewer, text, balloon_flag, x_offset, y_offset, follow_dance)
 
 /// Create balloon alerts (text that floats up) to everything within range.
 /// Will only display to people who can see.
@@ -43,7 +43,7 @@
 // MeasureText blocks. I have no idea for how long.
 // I would've made the maptext_height update on its own, but I don't know
 // if this would look bad on laggy clients.
-/atom/proc/balloon_alert_perform(mob/viewer, text, balloon_flag, x_offset = 0, y_offset = 0)
+/atom/proc/balloon_alert_perform(mob/viewer, text, balloon_flag, x_offset = 0, y_offset = 0, follow_dance = FALSE)
 	var/client/viewer_client = viewer?.client
 	if(isnull(viewer_client))
 		return
@@ -79,6 +79,11 @@
 	WXH_TO_HEIGHT(viewer_client?.MeasureText(text, null, BALLOON_TEXT_WIDTH), balloon_alert.maptext_height)
 	balloon_alert.maptext_width = BALLOON_TEXT_WIDTH
 
+	var/mob/living/dancer
+	if(follow_dance && isliving(src) && !QDELETED(src))
+		dancer = src
+		LAZYADD(dancer.dance_balloons, balloon_alert)
+		balloon_alert.loc = dancer.overhead_indicator_anchor || dancer
 	viewer_client?.images += balloon_alert
 
 	var/length_mult = 1 + max(0, length(strip_html_full(text)) - BALLOON_TEXT_CHAR_LIFETIME_INCREASE_MIN) * BALLOON_TEXT_CHAR_LIFETIME_INCREASE_MULT
@@ -105,10 +110,12 @@
 		easing = CUBIC_EASING | EASE_IN,
 	)
 
-	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(remove_balloon_from_client), balloon_alert, viewer_client, stack_slot), BALLOON_TEXT_TOTAL_LIFETIME(length_mult))
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(remove_balloon_from_client), balloon_alert, viewer_client, stack_slot, dancer), BALLOON_TEXT_TOTAL_LIFETIME(length_mult))
 
 /// Removes a balloon alert from the viewer and frees a stack slot.
-/proc/remove_balloon_from_client(image/image, client/remove_from, stack_slot)
+/proc/remove_balloon_from_client(image/image, client/remove_from, stack_slot, mob/living/dancer)
+	if(dancer)
+		LAZYREMOVE(dancer.dance_balloons, image)
 	remove_image_from_client(image, remove_from)
 	if(remove_from && stack_slot)
 		LAZYREMOVE(remove_from.active_balloon_slots, stack_slot)

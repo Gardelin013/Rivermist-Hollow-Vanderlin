@@ -230,6 +230,9 @@
 	// make sure we apply our clipmasks; whoever set BUILDING_ORGANS redraws once when done
 	if(!(status_flags & BUILDING_ORGANS))
 		regenerate_icons()
+	// Regeneration can run while an ooze is asleep.
+	if(stat != CONSCIOUS || IsSleeping() || HAS_TRAIT(src, TRAIT_FLOORED))
+		return
 	resting = FALSE
 	update_resting()
 	set_body_position(STANDING_UP)

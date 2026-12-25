@@ -17,6 +17,10 @@
 /datum/component/riding/creature/human/handle_buckle(mob/living/rider)
 	. = ..()
 	var/mob/living/carbon/human/human_parent = parent
+	if(ride_check_flags & RIDER_NEEDS_ARMS)
+		ADD_TRAIT(rider, TRAIT_UNDENSE, REF(src))
+	if(HAS_TRAIT(human_parent, TRAIT_TAUR_CARRIER))
+		return
 	var/carry_slowdown = HUMAN_CARRY_SLOWDOWN
 	var/required_strength = 10
 	if(human_parent.r_grab?.grabbed == rider)
@@ -26,8 +30,6 @@
 	if(GET_MOB_ATTRIBUTE_VALUE(human_parent, STAT_STRENGTH) < required_strength)
 		carry_slowdown += 2
 	human_parent.add_movespeed_modifier(MOVESPEED_ID_HUMAN_CARRYING, multiplicative_slowdown = carry_slowdown)
-	if(ride_check_flags & RIDER_NEEDS_ARMS)
-		ADD_TRAIT(rider, TRAIT_UNDENSE, REF(src))
 
 /datum/component/riding/creature/human/handle_unbuckle(mob/living/rider)
 	REMOVE_TRAIT(rider, TRAIT_UNDENSE, REF(src))
@@ -91,20 +93,31 @@
 
 /datum/component/riding/creature/human/get_rider_offsets_and_layers(pass_index, mob/offsetter)
 	var/mob/living/carbon/human/seat = parent
+	var/obj/item/bodypart/taur/body = seat.supports_mount_seats() ? seat.get_taur_tail() : null
+	var/lift = body?.carry_lift || 0
+	if(carry_in_front)
+		return list(
+			TEXT_NORTH = list(0, 6 + lift, OBJ_LAYER),
+			TEXT_SOUTH = list(0, 3 + lift, ABOVE_MOB_LAYER),
+			TEXT_EAST = list(8, 4 + lift, ABOVE_MOB_LAYER),
+			TEXT_WEST = list(-8, 4 + lift, ABOVE_MOB_LAYER),
+		)
+	// A shoulder carry follows the torso even when the carrier can be ridden.
+	if(seat.buckle_lying)
+		return list(
+			TEXT_NORTH = list(0, 6 + lift, ABOVE_MOB_LAYER),
+			TEXT_SOUTH = list(0, 6 + lift, OBJ_LAYER),
+			TEXT_EAST = list(0, 6 + lift, OBJ_LAYER),
+			TEXT_WEST = list(0, 6 + lift, OBJ_LAYER),
+		)
+	if(body)
+		return body.seat_offsets()
 	if(can_be_driven && HAS_TRAIT(seat, TRAIT_PONYGIRL_RIDEABLE))
 		return list(
 			TEXT_NORTH = list(0, 6, ABOVE_MOB_LAYER),
 			TEXT_SOUTH = list(0, 6, OBJ_LAYER),
 			TEXT_EAST = list(-6, 4, ABOVE_MOB_LAYER),
 			TEXT_WEST = list(6, 4, ABOVE_MOB_LAYER),
-		)
-	// fireman carry
-	if(seat.buckle_lying)
-		return list(
-			TEXT_NORTH = list(0, 6, ABOVE_MOB_LAYER),
-			TEXT_SOUTH = list(0, 6, OBJ_LAYER),
-			TEXT_EAST =  list(0, 6, OBJ_LAYER),
-			TEXT_WEST =  list(0, 6, OBJ_LAYER),
 		)
 	// piggyback
 	return list(

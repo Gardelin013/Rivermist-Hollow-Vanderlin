@@ -180,9 +180,7 @@
 	var/used_limb = BODY_ZONE_CHEST
 	var/missing_nose = HAS_TRAIT(src, TRAIT_MISSING_NOSE)
 	var/obj/item/bodypart/affecting
-	if(src.get_bodypart(BODY_ZONE_TAUR)) // respect taur bodies
-		if(user.zone_selected == BODY_ZONE_L_LEG || user.zone_selected == BODY_ZONE_R_LEG || user.zone_selected == BODY_ZONE_PRECISE_L_FOOT || user.zone_selected == BODY_ZONE_PRECISE_R_FOOT)
-			user.zone_selected = BODY_ZONE_TAUR
+	// Both legs share a taur limb. Preserve the aimed subzone for grip and armor feedback.
 	var/selzone = user.zone_selected
 	if(cmode && !accurate)
 		selzone = accuracy_check(user.zone_selected, user, src, /datum/attribute/skill/combat/wrestling, user.used_intent)

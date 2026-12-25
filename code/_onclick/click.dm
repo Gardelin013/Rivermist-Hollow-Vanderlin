@@ -497,6 +497,10 @@
 	if(. & COMSIG_MOB_CANCEL_CLICKON)
 		return
 
+	if(isliving(src) && isliving(clicked_atom))
+		var/mob/living/target = clicked_atom
+		if(target.try_untie_mount(src))
+			return
 	clicked_atom.AltClick(src, modifiers)
 
 /atom/proc/AltClick(mob/user, list/modifiers)

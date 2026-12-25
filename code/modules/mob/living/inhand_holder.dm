@@ -27,6 +27,14 @@
 	/// organ (organs live in nullspace), so loc can't be used to answer "am I stored?".
 	var/obj/item/organ/hole_storage_organ
 
+/// Small people carried directly count as passengers. Bags and their contents remain cargo.
+/obj/item/mob_holder/get_carry_weight(atom/carrier)
+	if(ishuman(held_mob) && ishuman(carrier) && HAS_TRAIT(carrier, TRAIT_TAUR_CARRIER))
+		var/mob/living/carbon/human/taur = carrier
+		if(taur.is_holding(src) || taur.head == src)
+			return 0
+	return ..()
+
 /obj/item/mob_holder/dropped(mob/user)
 	. = ..()
 	if(isturf(loc) || isnull(loc))

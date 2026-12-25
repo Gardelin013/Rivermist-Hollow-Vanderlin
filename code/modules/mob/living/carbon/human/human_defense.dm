@@ -386,7 +386,7 @@
 
 	return ..()
 
-/mob/living/carbon/human/grippedby(mob/living/user, instant = FALSE)
+/mob/living/carbon/human/grippedby(mob/living/user, instant = FALSE, show_balloon = TRUE)
 	if(wear_pants)
 		wear_pants.add_fingerprint(user)
 	. = ..()
@@ -801,8 +801,14 @@
 		BODY_ZONE_R_LEG,
 	)
 	var/list/all_untreated = list()
+	var/obj/item/bodypart/taur/shared_limb
 	for(var/body_zone in body_zones)
 		var/obj/item/bodypart/bodypart = get_bodypart(body_zone)
+		if(istype(bodypart, /obj/item/bodypart/taur))
+			if(bodypart == shared_limb)
+				continue
+			shared_limb = bodypart
+			examination += span_info("Both legs and feet share this limb's health.")
 		if(!bodypart)
 			examination += "<span class='info'>☼ [capitalize(parse_zone(body_zone))]: <span class='deadsay'><b>MISSING</b></span></span>"
 			continue
@@ -954,6 +960,8 @@
 
 	var/obj/item/bodypart/examined_part = get_bodypart(choice)
 	if(examined_part)
+		if(istype(examined_part, /obj/item/bodypart/taur))
+			examination += span_info("Both legs and feet share this limb's health.")
 		examination += examined_part.check_for_injuries(user, deep_examination, TRUE)
 	else
 		examination += "<span class='info'>☼ [capitalize(parse_zone(choice))]: <span class='deadsay'><B>MISSING</B></span></span>"

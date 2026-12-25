@@ -2,7 +2,7 @@
 /obj/item/bodypart/taur
 	name = "taur"
 	desc = ""
-	icon = 'modular_rmh/icons/mob/taurs.dmi'
+	icon = 'modular_rmh/icons/mob/taur/taurs.dmi'
 	icon_state = ""
 	attack_verb = list("hit")
 	max_damage = 200
@@ -24,8 +24,8 @@
 	var/offset_y = 0
 	// body_offset_y shifts the main body parts up/down when this taur is equipped
 	var/body_offset_y = 0
-	// bellyride_victim_y_offset shifts a strapped bellyrider without affecting the wearer's body/equipment offset.
-	var/bellyride_victim_y_offset = 0
+	/// Lift for passengers carried against the torso. Riding seats have their own offsets.
+	var/carry_lift = 0
 	// Hoof/paw-style taur bodies use a lower-body bellyriding mount instead of the biped harness position.
 	var/bellyride_quadruped = FALSE
 	// taur_icon_state sets which icon to use from icons/mob/taurs.dmi to render
@@ -43,57 +43,39 @@
 
 	// Clip Masks allow you to apply a clipping filter to some other parts of human rendering to avoid anything overlapping the tail.
 	// Specifically: update_inv_cloak, update_inv_shirt, update_inv_armor, and update_inv_pants.
-	var/icon/clip_mask_icon = 'modular_rmh/icons/mob/taurs.dmi'
+	var/icon/clip_mask_icon = 'modular_rmh/icons/mob/taur/taurs.dmi'
 	var/clip_mask_state = "taur_clip_mask_def"
 	// Instantiated at runtime for speed
 	var/tmp/icon/clip_mask
+	/// Some digitigrade forms clip just legwear, leaving the torso intact.
+	var/clip_mask_legs_state
+	var/tmp/icon/clip_mask_legs
 
 /obj/item/bodypart/taur/New()
 	. = ..()
 
 	if(clip_mask_state)
 		clip_mask = icon(icon = (clip_mask_icon || icon), icon_state = clip_mask_state)
+	if(clip_mask_legs_state)
+		clip_mask_legs = icon(icon = (clip_mask_icon || icon), icon_state = clip_mask_legs_state)
 
 /obj/item/bodypart/taur/get_limb_icon(dropped, hideaux = FALSE)
-	// List of overlays
-	. = list()
+	var/image_dir = dropped ? SOUTH : 0
+	. = list(make_taur_limb_layer(taur_icon_state, taur_color, -BODYPARTS_LAYER, image_dir))
+	if(taur_markings_state)
+		. += make_taur_limb_layer(taur_markings_state, taur_markings, -BODY_ADJ_LAYER, image_dir)
+	if(taur_tertiary_state)
+		. += make_taur_limb_layer(taur_tertiary_state, taur_tertiary, -BODY_ADJ_LAYER, image_dir)
 
-	var/image_dir = 0
-	if(dropped)
-		image_dir = SOUTH
-
-	// This section is based on Virgo's human rendering, there may be better ways to do this now
-	var/icon/tail_s = new/icon("icon" = icon, "icon_state" = taur_icon_state, "dir" = image_dir)
+/obj/item/bodypart/taur/proc/make_taur_limb_layer(state, tint, layer, direction)
+	var/icon/layer_icon = new/icon("icon" = icon, "icon_state" = state, "dir" = direction)
 	if(has_taur_color)
-		tail_s.Blend(taur_color, color_blend_mode)
-
-	var/icon/taur_m = new/icon("icon" = icon, "icon_state" = taur_markings_state, "dir" = image_dir)
-	if(has_taur_color)
-		taur_m.Blend(taur_markings, color_blend_mode)
-
-	var/icon/taur_t = new/icon("icon" = icon, "icon_state" = taur_tertiary_state, "dir" = image_dir)
-	if(has_taur_color)
-		taur_t.Blend(taur_tertiary, color_blend_mode)
-
-	var/image/working = image(tail_s)
-	// because these can overlap other organs, we need to layer slightly higher
-	working.layer = -BODYPARTS_LAYER // -FRONT_MUTATIONS_LAYER = tail renders over tits, -BODYPARTS_LAYER = tail renders underneath the tits, as it should
-	working.pixel_x = offset_x
-	working.pixel_y = offset_y
-
-	var/image/markings = image(taur_m)
-	markings.layer = -BODY_ADJ_LAYER
-	markings.pixel_x = offset_x
-	markings.pixel_y = offset_y
-
-	var/image/tertiary = image(taur_t)
-	tertiary.layer = -BODY_ADJ_LAYER
-	tertiary.pixel_x = offset_x
-	tertiary.pixel_y = offset_y
-
-	. += working
-	. += markings
-	. += tertiary
+		layer_icon.Blend(tint, color_blend_mode)
+	var/image/layer_appearance = image(layer_icon)
+	layer_appearance.layer = layer
+	layer_appearance.pixel_x = offset_x
+	layer_appearance.pixel_y = offset_y
+	return layer_appearance
 
 /*********************************/
 /* TAUR TYPES                    */
@@ -326,6 +308,8 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	has_taur_color = TRUE
 
 /obj/item/bodypart/taur/arachne
+	icon = 'modular_rmh/icons/mob/taurs.dmi'
+	clip_mask_icon = 'modular_rmh/icons/mob/taurs.dmi'
 	name = "Arachne Body"
 
 	offset_x = -16
@@ -385,6 +369,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	has_taur_color = TRUE
 
 /obj/item/bodypart/taur/jdeer
+	clip_mask_icon = 'modular_rmh/icons/mob/taurs.dmi'
 	icon = 'modular_rmh/icons/mob/taur2.dmi'
 	name = "Large Deer Body"
 	bellyride_quadruped = TRUE
@@ -393,7 +378,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	offset_y = 0
 	// Special offset for jdeer taur to render the body and all equipment 16 pixels higher on Y-axis, without affecting other taur types.
 	body_offset_y = 17
-	bellyride_victim_y_offset = 3
+	carry_lift = 16
 	taur_icon_state = "jdeer_s"
 	taur_markings_state = "jdeer_markings"
 
@@ -404,6 +389,8 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 
 	offset_x = -16
 	taur_icon_state = "goat_s"
-	clip_mask_state = "clip_mask_goat"
+	taur_markings_state = "goat_markings"
+	clip_mask_state = null
+	clip_mask_legs_state = "clip_mask_goat"
 
 	has_taur_color = TRUE

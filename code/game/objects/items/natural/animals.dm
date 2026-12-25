@@ -301,6 +301,10 @@
 	AddComponent(/datum/component/two_handed, require_twohands=TRUE)
 
 /obj/item/natural/saddle/attack(mob/living/target, mob/living/carbon/human/user, list/modifiers)
+	if(ishuman(target))
+		var/obj/item/bodypart/taur/body = target.get_taur_tail()
+		if(body)
+			return body.fit_gear(src, user)
 	if(istype(target, /mob/living/simple_animal))
 		var/mob/living/simple_animal/S = target
 		if(S.can_saddle && !S.ssaddle)

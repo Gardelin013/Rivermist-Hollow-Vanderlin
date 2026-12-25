@@ -61,7 +61,7 @@
 			var/zone = href_list["key"]
 			if(!GLOB.body_markings_per_limb[zone])
 				return
-			var/list/possible_candidates = marking_list_of_zone_for_species(zone, pref_species)
+			var/list/possible_candidates = marking_list_of_zone_for_species(zone, pref_species, selected_taur_body())
 			if(body_markings[zone])
 				//To prevent exploiting hrefs to bypass the marking limit
 				if(body_markings[zone].len >= MAXIMUM_MARKINGS_PER_LIMB)
@@ -88,7 +88,7 @@
 		if("change_marking")
 			var/zone = href_list["key"]
 			var/changing_name = href_list["name"]
-			var/list/possible_candidates = marking_list_of_zone_for_species(zone, pref_species)
+			var/list/possible_candidates = marking_list_of_zone_for_species(zone, pref_species, selected_taur_body())
 			if(body_markings[zone])
 				//Remove already used markings from the candidates
 				for(var/keyed_name in body_markings[zone])

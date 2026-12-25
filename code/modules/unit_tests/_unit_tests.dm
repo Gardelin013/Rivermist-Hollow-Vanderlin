@@ -183,6 +183,7 @@
 #include "structure_ui_act.dm"
 #include "subsystem_init.dm"
 #include "surgeries.dm"
+#include "taur_seating.dm"
 #include "temperature.dm"
 #include "timer_sanity.dm"
 #include "toggles_menu.dm"

@@ -444,7 +444,7 @@
 	character_setup_bg_front?.fill_rect(1, 1, character_setup_view_canvas_w, character_setup_view_canvas_h)
 	character_setup_bg_side?.fill_rect(1, 1, character_setup_view_canvas_w, character_setup_view_canvas_h)
 	if(GLOB.character_setup_debug)
-		character_setup_log("VIEW", "measure dir=[dir] art=[character_setup_view_bbox_w]x[character_setup_view_bbox_h] origin=[character_setup_view_off_x],[character_setup_view_off_y] extent=[character_setup_view_extent_w]x[character_setup_view_extent_h] zoom_dims=[character_setup_view_zoom_w]x[character_setup_view_zoom_h] species=[pref_species?.id] taur=[pref_species?.forced_taur ? 1 : 0]")
+		character_setup_log("VIEW", "measure dir=[dir] art=[character_setup_view_bbox_w]x[character_setup_view_bbox_h] origin=[character_setup_view_off_x],[character_setup_view_off_y] extent=[character_setup_view_extent_w]x[character_setup_view_extent_h] zoom_dims=[character_setup_view_zoom_w]x[character_setup_view_zoom_h] species=[pref_species?.id] taur=[selected_taur_body() ? 1 : 0]")
 
 /// Pixel bounds (x1, y1, x2, y2) of what this appearance draws, in its own icon's coordinates, or null.
 /// Follows the layer rules a flat icon of it would, but unions cached per-sprite bounds instead of
@@ -544,7 +544,7 @@
 	character_setup_view_last_flat = "appearance dir=[view_dir] bbox=[character_setup_view_bbox_w]x[character_setup_view_bbox_h] extent=[character_setup_view_extent_w]x[character_setup_view_extent_h] overlays=[length(view.overlays)] view_dir=[view.dir]"
 
 /datum/preferences/proc/character_setup_current_view_scale()
-	if(pref_species?.forced_taur && LAZYLEN(pref_species.allowed_taur_types))
+	if(selected_taur_body())
 		return max(1, round(character_setup_view_scale * 0.55))
 	return character_setup_view_scale
 

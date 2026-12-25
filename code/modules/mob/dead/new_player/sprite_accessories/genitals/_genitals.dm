@@ -4,7 +4,8 @@
 	abstract_type = /datum/sprite_accessory/genitals
 
 /datum/sprite_accessory/genitals/proc/is_taur_owner(mob/living/carbon/owner)
-	return iscarbon(owner) && owner.get_taur_tail()
+	var/obj/item/bodypart/taur/body = owner?.get_taur_tail()
+	return body?.uses_taur_genital_sprites
 
 /// Largest size with a sprite for this accessory, so a swollen organ never asks for a missing state.
 /datum/sprite_accessory/genitals/proc/get_max_size_state(obj/item/organ/organ, mob/living/carbon/owner)

@@ -152,11 +152,11 @@
 			return
 		if(HAS_TRAIT(user, TRAIT_RESTRAINED))
 			return
-		if(livinguser.mobility_flags & (MOBILITY_MOVE|MOBILITY_STAND) != (MOBILITY_MOVE|MOBILITY_STAND))
+		if((livinguser.mobility_flags & (MOBILITY_MOVE|MOBILITY_STAND)) != (MOBILITY_MOVE|MOBILITY_STAND))
 			return
 		if(!can_buckle)
 			return
-		if(buckled_mobs?.len)
+		if(upper_rider())
 			return
 		if(!buckle_mob(user, TRUE, FALSE))
 			return
@@ -1000,7 +1000,14 @@
 		return FALSE
 	if(!can_piggyback(target) || pulling != target || cmode || !Adjacent(target) || target.incapacitated(IGNORE_GRAB) || incapacitated(IGNORE_GRAB))
 		return FALSE
-	return buckle_mob(target, force = TRUE, check_loc = FALSE, buckle_mob_flags = RIDER_NEEDS_ARMS)
+	if(supports_mount_seats())
+		return buckle_mob(target, force = TRUE, check_loc = FALSE)
+	. = buckle_mob(target, force = TRUE, check_loc = FALSE, buckle_mob_flags = RIDER_NEEDS_ARMS)
+	if(. && target.buckled == src)
+		var/datum/component/riding/ride = GetComponent(/datum/component/riding)
+		if(ride && (target in ride.riders) && !HAS_TRAIT(src, TRAIT_PONYGIRL_RIDEABLE))
+			ride.voluntary_carry = TRUE
+			add_verb(target, /mob/living/proc/switch_carry_position)
 
 /mob/living/carbon/human/buckle_mob(mob/living/target, force = FALSE, check_loc = TRUE, buckle_mob_flags = NONE)
 	// Human carrying remains opt-in through piggyback, lifting, and RMH's special mounts.

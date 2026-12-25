@@ -99,6 +99,9 @@
 		..()
 		return
 
+	if(isliving(C) && C.supports_mount_seats() && !istype(src, /obj/item/rope/net) && ishuman(user.pulling) && user.pulling != C)
+		tie_to_mount(C, user)
+		return
 	if(!istype(C))
 		return
 
