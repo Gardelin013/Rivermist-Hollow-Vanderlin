@@ -415,49 +415,17 @@
 	},
 /turf/open/floor/metal,
 /area/indoors/town/rmh/town_hall)
-"abf" = (
-/obj/structure/window/openclose/reinforced{
-	dir = 1
-	},
-/obj/structure/curtain/greencurtain/dir{
-	dir = 1
-	},
-/turf/open/floor/ruinedwood,
-/area/indoors/town/rmh/living)
-"abg" = (
-/obj/structure/door/weak/bolt{
-	dir = 1
-	},
-/turf/open/floor/woodturned,
-/area/indoors/town/rmh/living)
 "abh" = (
 /turf/open/floor/church/rust,
 /area/indoors/town/rmh/craft/artificer)
-"abi" = (
-/obj/effect/decal/alizeria/decals/wooddecal1,
-/obj/effect/decal/alizeria/decals/wooddecal7,
-/turf/open/floor/ruinedwood/spiral,
-/area/indoors/town/rmh/living)
 "abj" = (
 /obj/structure/rmh_decree_board,
 /turf/open/floor/cobble,
 /area/outdoors/town/rmh)
-"abk" = (
-/obj/structure/closet/crate/drawer{
-	lockid = "groom1"
-	},
-/obj/effect/decal/alizeria/decals/wooddecal2,
-/turf/open/floor/ruinedwood/spiral,
-/area/indoors/town/rmh/living)
 "abl" = (
 /obj/structure/wild_plant/nospread/mushroom/waddle,
 /turf/open/floor/cobblerock,
 /area/indoors/cave/rmh_cave/northern)
-"abm" = (
-/obj/effect/decal/alizeria/decals/wooddecal2,
-/obj/structure/fluff/walldeco/bigpainting/rainuponthevalley,
-/turf/open/floor/ruinedwood/spiral,
-/area/indoors/town/rmh/living)
 "abn" = (
 /obj/effect/decal/alizeria/decals/wooddecal3,
 /obj/effect/decal/alizeria/decals/wooddecal2,
@@ -474,50 +442,6 @@
 	},
 /turf/open/openspace,
 /area/indoors/town/rmh/living)
-"abp" = (
-/obj/effect/decal/edge_corner{
-	dir = 2;
-	color = "#575757"
-	},
-/turf/open/floor/cobblerock,
-/area/indoors/town/rmh/living)
-"abq" = (
-/obj/structure/table/wood/reinf_long{
-	dir = 1
-	},
-/turf/open/floor/wood,
-/area/indoors/town/rmh/living)
-"abr" = (
-/obj/effect/decal/edge_corner{
-	dir = 8;
-	color = "#575757"
-	},
-/turf/open/floor/cobblerock,
-/area/indoors/town/rmh/living)
-"abs" = (
-/obj/machinery/light/fueled/oven/west,
-/obj/machinery/light/fueled/hearth,
-/obj/effect/decal/edge_corner{
-	dir = 1;
-	color = "#575757"
-	},
-/turf/open/floor/cobblerock,
-/area/indoors/town/rmh/living)
-"abt" = (
-/obj/structure/fake_machine/stockpile_withdraw,
-/obj/structure/closet/crate/chest/wickertrunk,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/living)
-"abu" = (
-/obj/structure/mirror{
-	pixel_y = 64
-	},
-/turf/open/floor/wood,
-/area/indoors/town/rmh/living)
-"abv" = (
-/obj/structure/closet/crate/drawer/random,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/living)
 "abw" = (
 /turf/closed/mineral/bedrock{
 	name = "solid rock"
@@ -531,11 +455,6 @@
 /obj/effect/mapping_helpers/access/locker,
 /turf/open/floor/wood,
 /area/indoors/town/rmh/tavern)
-"aby" = (
-/obj/structure/bed/inn/double,
-/obj/item/bedsheet/double_pelt,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/living)
 "abz" = (
 /turf/open/openspace,
 /area/under/rmh_eilistraeelake)
@@ -961,16 +880,14 @@
 /turf/open/floor/tile/brick,
 /area/indoors/town/rmh/loudmouth)
 "acE" = (
-/obj/structure/fluff/walldeco/church/line{
-	dir = 4
+/mob/living/simple_animal/guild_npc,
+/obj/structure/carpet/purple,
+/obj/effect/decal/edge{
+	dir = 4;
+	color = "#522f26"
 	},
-/obj/structure/fake_machine/merchantvend{
-	pixel_x = 32;
-	density = 0
-	},
-/obj/structure/rack/shelf/biggest,
-/obj/item/paper/scroll,
-/turf/open/floor/church,
+/obj/machinery/light/fueled/wallfire/candle/blue/r,
+/turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/merchant)
 "acF" = (
 /obj/structure/mannequin/male{
@@ -2078,6 +1995,14 @@
 /obj/structure/vine,
 /turf/open/floor/grass/cold/winter,
 /area/outdoors/rmh_field/east)
+"agE" = (
+/obj/structure/winch{
+	gid = "infdung";
+	redstone_id = "infdung";
+	dir = 8
+	},
+/turf/open/floor/cobble,
+/area/under/rmh_dungeon/catacombs_town)
 "agF" = (
 /obj/structure/flora/newtree/snow,
 /obj/structure/flora/newtree/snow,
@@ -3351,23 +3276,9 @@
 /turf/open/floor/ruinedwood/alizeria/tiles/wood24,
 /area/indoors/town/rmh/farm/house)
 "alh" = (
-/obj/effect/decal/edge_corner{
-	color = "#7a684b"
-	},
-/obj/structure/closet/crate/chest/neu_fancy,
-/obj/effect/mapping_helpers/access/locker,
-/obj/effect/mapping_helpers/access/keyset/town/gaffer,
-/obj/item/rmh_waystone_chunk/empty,
-/obj/item/rmh_waystone_chunk/empty,
-/obj/item/storage/keyring/adventurers_guild,
-/obj/item/storage/keyring/adventurers_guild,
-/obj/item/storage/keyring/innkeep,
-/obj/item/key/guildroomi,
-/obj/item/key/guildroomii,
-/obj/item/key/guildroomiii,
-/obj/item/key/guildroomiii,
-/turf/open/floor/sandstone,
-/area/indoors/town/rmh/tavern)
+/obj/structure/fake_machine/vendor/merchant,
+/turf/closed/wall/mineral/wooddark,
+/area/indoors/town/rmh/merchant)
 "ali" = (
 /obj/item/candle/eora,
 /turf/open/floor/cobble,
@@ -4399,7 +4310,7 @@
 /area/outdoors/town/rmh/livingquart)
 "aoy" = (
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "aoz" = (
 /obj/structure/fluff/railing/corner/south_west,
 /turf/open/floor/cobble/mossy,
@@ -5357,6 +5268,15 @@
 /obj/item/natural/stoneblock,
 /turf/open/floor/dirt/road,
 /area/under/town/rmh/sewer)
+"arH" = (
+/obj/structure/rack/shelf/biggest,
+/obj/effect/decal/alizeria/decals/wooddecal4,
+/obj/effect/decal/alizeria/decals/wooddecal3,
+/obj/machinery/light/fueled/wallfire/candle/r,
+/turf/open/floor/ruinedwood/alizeria/tiles/wood29{
+	color = "#b3afaf"
+	},
+/area/indoors/town/rmh/merchant)
 "arI" = (
 /obj/structure/table/wood/plain_alt,
 /turf/open/floor/cobble/mossy,
@@ -5454,16 +5374,6 @@
 	},
 /turf/open/floor/ruinedwood/spiral,
 /area/indoors/town/rmh/farm/house)
-"arY" = (
-/obj/structure/table/wood/reinf_long{
-	pixel_y = 1
-	},
-/obj/structure/fluff/millstone{
-	pixel_y = 10;
-	pixel_x = -2
-	},
-/turf/open/floor/wood,
-/area/indoors/town/rmh/living)
 "arZ" = (
 /obj/structure/window/openclose/reinforced{
 	dir = 8
@@ -5614,7 +5524,7 @@
 	pixel_x = 8
 	},
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "asz" = (
 /obj/structure/minecart_rail{
 	dir = 9
@@ -6179,12 +6089,14 @@
 /turf/open/floor/ruinedwood/spiral,
 /area/indoors/town/rmh/farm/house)
 "atT" = (
-/obj/effect/decal/edge{
-	dir = 1;
-	color = "#522f26"
+/obj/structure/closet/crate/chest/wickertrunk,
+/obj/effect/decal/alizeria/decals/wooddecal4,
+/obj/effect/decal/alizeria/decals/wooddecal2,
+/obj/machinery/light/fueled/wallfire/candle/l,
+/turf/open/floor/ruinedwood/alizeria/tiles/wood29{
+	color = "#b3afaf"
 	},
-/turf/open/floor/cobble,
-/area/outdoors/town/rmh)
+/area/indoors/town/rmh/merchant)
 "atU" = (
 /obj/structure/window/harem3{
 	name = "tall window"
@@ -6783,6 +6695,12 @@
 	color = "#b3afaf"
 	},
 /area/indoors/town/rmh/living)
+"avK" = (
+/obj/structure/chair/bench/church/smallbench{
+	dir = 4
+	},
+/turf/open/floor/cobblerock,
+/area/outdoors/town/rmh/livingquart)
 "avL" = (
 /obj/structure/flora/grass/bush/tundra,
 /obj/structure/flora/grass/both,
@@ -7277,7 +7195,12 @@
 /turf/open/floor/cobble,
 /area/under/town/rmh/basement/farm)
 "axi" = (
-/turf/closed/wall/mineral/decostone/cand,
+/obj/effect/decal/edge_corner{
+	dir = 2;
+	color = "#522f26";
+	pixel_y = 0
+	},
+/turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/tavern)
 "axj" = (
 /obj/item/natural/wood/plank,
@@ -8152,7 +8075,7 @@
 	pixel_x = -2
 	},
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "azY" = (
 /obj/structure/fake_machine/scomm{
 	scom_tag = "West Gate - Inland"
@@ -8485,7 +8408,7 @@
 	},
 /obj/structure/bars/wood,
 /turf/open/floor/ruinedwood/darker,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "aAZ" = (
 /obj/structure/window/openclose/reinforced{
 	dir = 8;
@@ -8493,7 +8416,7 @@
 	},
 /obj/structure/bars/wood,
 /turf/open/floor/ruinedwood/darker,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "aBa" = (
 /obj/effect/decal/borderfall{
 	dir = 4;
@@ -8535,7 +8458,7 @@
 /obj/structure/curtain/redcurtain/dir,
 /obj/structure/bars/wood,
 /turf/open/floor/ruinedwood/darker,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "aBe" = (
 /obj/structure/window/openclose/reinforced{
 	dir = 2
@@ -8543,15 +8466,7 @@
 /obj/structure/curtain/redcurtain/dir,
 /obj/structure/bars/wood,
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
-"aBf" = (
-/obj/structure/bed/inn/double,
-/obj/effect/decal/alizeria/decals/wooddecal4,
-/obj/effect/decal/alizeria/decals/wooddecal2,
-/obj/item/bedsheet/double_pelt,
-/obj/machinery/light/fueled/wallfire/candle,
-/turf/open/floor/ruinedwood/spiral,
-/area/indoors/town/rmh/living)
+/area/indoors/town/rmh/town_hall/chamber1)
 "aBg" = (
 /obj/effect/decal/edge{
 	color = "#575757";
@@ -8565,14 +8480,10 @@
 /turf/open/floor/cobble,
 /area/outdoors/town/rmh)
 "aBh" = (
-/obj/effect/decal/edge_corner{
-	color = "#7a684b";
-	dir = 4
-	},
-/obj/structure/bed/inn/double,
-/obj/item/bedsheet/fabric_double,
-/turf/open/floor/sandstone,
-/area/indoors/town/rmh/tavern)
+/obj/effect/decal/cleanable/debris/stone,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/cobblerock,
+/area/outdoors/town/rmh)
 "aBi" = (
 /obj/structure/rmh_decree_board,
 /turf/open/floor/cobblerock,
@@ -8613,7 +8524,7 @@
 	pixel_x = -32
 	},
 /turf/open/floor/woodturned,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "aBo" = (
 /obj/structure/table/stone_small,
 /turf/open/floor/cobblerock,
@@ -8654,18 +8565,18 @@
 	},
 /obj/structure/rmh_scribe_stand,
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "aBw" = (
 /obj/effect/decal/alizeria/decals/wooddecal2,
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/structure/chair/wood/alt/chair_noble,
 /turf/open/floor/woodturned,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "aBx" = (
 /obj/effect/decal/alizeria/decals/wooddecal2,
 /obj/structure/chair/wood/alt/chair_noble,
 /turf/open/floor/woodturned,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "aBy" = (
 /obj/structure/closet/crate/crafted_closet/lord,
 /obj/item/storage/backpack/satchel/otavan{
@@ -8675,7 +8586,7 @@
 /obj/effect/decal/alizeria/decals/wooddecal1,
 /obj/effect/decal/alizeria/decals/wooddecal4,
 /turf/open/floor/ruinedwood/alizeria/tiles/wood21,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "aBz" = (
 /obj/effect/decal/cobbleedge{
 	dir = 4;
@@ -8747,7 +8658,7 @@
 /obj/item/storage/keyring/rmh_servant,
 /obj/item/storage/keyring/rmh_servant,
 /turf/open/floor/tile/harem1,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "aBE" = (
 /obj/structure/table/wood/fancy/red,
 /obj/effect/decal/cleanable/dirt/dust,
@@ -8781,45 +8692,6 @@
 /obj/item/storage/jewelry_box/rich/handpin,
 /turf/open/floor/carpet/purple,
 /area/indoors/town/rmh/town_hall)
-"aBH" = (
-/obj/effect/decal/edge_corner{
-	dir = 4;
-	color = "#575757"
-	},
-/obj/structure/rack/rogue/shelf/alizeria/shelf2{
-	pixel_y = 0;
-	pixel_x = 32
-	},
-/turf/open/floor/cobblerock,
-/area/indoors/town/rmh/living)
-"aBI" = (
-/obj/machinery/light/fueled/oven/south,
-/obj/machinery/light/fueled/hearth,
-/obj/effect/decal/edge_corner{
-	dir = 8;
-	color = "#575757"
-	},
-/obj/item/cooking/pan,
-/turf/open/floor/cobblerock,
-/area/indoors/town/rmh/living)
-"aBJ" = (
-/obj/effect/decal/edge_corner{
-	dir = 1;
-	color = "#575757"
-	},
-/obj/structure/rack/rogue/shelf/alizeria/shelf2,
-/obj/structure/fluff/millstone{
-	pixel_x = 6;
-	pixel_y = 15
-	},
-/obj/structure/table/wood/smooth,
-/turf/open/floor/cobblerock,
-/area/indoors/town/rmh/living)
-"aBK" = (
-/obj/structure/table/wood/smooth,
-/obj/structure/rack/rogue/shelf/alizeria/shelf2,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/living)
 "aBL" = (
 /obj/structure/fluff/walldeco/bigpainting/rainuponthevalley{
 	pixel_x = 0;
@@ -9824,12 +9696,6 @@
 	dir = 1
 	},
 /area/under/rmh_dungeon/jergal)
-"aEv" = (
-/obj/structure/stairs/ccwdown{
-	dir = 4
-	},
-/turf/open/floor/ruinedwood,
-/area/outdoors/town/rmh)
 "aEw" = (
 /turf/closed/mineral,
 /area/under/rmh_dungeon/jergal)
@@ -11327,6 +11193,10 @@
 /obj/effect/decal/cleanable/debris/stone,
 /turf/open/floor/cobble,
 /area/under/rmh_dungeon/jergal)
+"aIC" = (
+/obj/structure/table/wood/smooth,
+/turf/open/floor/cobblerock,
+/area/outdoors/town/rmh/livingquart)
 "aID" = (
 /obj/structure/fluff/walldeco/church/line{
 	dir = 8
@@ -11429,6 +11299,22 @@
 "aIS" = (
 /turf/closed/wall/mineral/stone/moss,
 /area/under/rmh_dungeon/jergal)
+"aIT" = (
+/obj/structure/chair/stool/bar,
+/turf/open/floor/cobblerock,
+/area/outdoors/town/rmh/livingquart)
+"aIU" = (
+/obj/structure/chair/bench/church/smallbench{
+	dir = 8
+	},
+/turf/open/floor/cobblerock,
+/area/outdoors/town/rmh/livingquart)
+"aIV" = (
+/obj/structure/chair/bench/church/smallbench{
+	pixel_y = 4
+	},
+/turf/open/floor/cobble/mossy,
+/area/outdoors/town/rmh/livingquart)
 "aJk" = (
 /obj/effect/decal/edge_corner{
 	dir = 8;
@@ -11911,12 +11797,14 @@
 /turf/open/floor/concrete,
 /area/under/town/rmh/sewer)
 "aQY" = (
-/obj/structure/fluff/walldeco/church/line{
-	dir = 4
+/obj/effect/decal/edge{
+	dir = 8;
+	color = "#522f26"
 	},
-/obj/structure/carpet/blue,
-/turf/open/floor/church,
-/area/indoors/town/rmh/merchant)
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/structure/fluff/railing/wood/west,
+/turf/open/floor/blocks/stonered/tiny,
+/area/indoors/town/rmh/tavern)
 "aRh" = (
 /obj/structure/carpet/navy,
 /turf/open/floor/woodturned,
@@ -12104,7 +11992,7 @@
 	},
 /obj/structure/bookcase/fancy/random,
 /turf/open/floor/woodturned,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "aVe" = (
 /obj/structure/door/stone{
 	name = "Laundress"
@@ -12117,10 +12005,6 @@
 /obj/effect/decal/remains/mole,
 /turf/open/floor/naturalstone,
 /area/indoors/cave/rmh_cave/minotaur)
-"aVA" = (
-/obj/effect/decal/cleanable/debris/stone,
-/turf/open/floor/hexstone,
-/area/indoors/town/rmh/merchant)
 "aVB" = (
 /obj/structure/fluff/walldeco/bath/wallpipes/outie{
 	dir = 1
@@ -12416,11 +12300,9 @@
 /turf/open/floor/tile/bfloorz,
 /area/indoors/town/rmh/craft/apothecary)
 "aZW" = (
-/obj/structure/window/openclose/reinforced{
-	dir = 8
-	},
-/turf/open/floor/ruinedwood/turned,
-/area/indoors/town/rmh/merchant)
+/obj/effect/decal/cleanable/debris/wood,
+/turf/open/floor/cobblerock,
+/area/outdoors/town/rmh)
 "aZZ" = (
 /obj/structure/flora/grass/brown,
 /turf/open/floor/dirt/snowy,
@@ -12469,15 +12351,6 @@
 	},
 /turf/open/floor/herringbone,
 /area/outdoors/town/rmh)
-"baT" = (
-/obj/effect/decal/edge{
-	dir = 2;
-	color = "#522f26"
-	},
-/obj/structure/carpet/red,
-/obj/structure/table/wood/plain/alto,
-/turf/open/floor/blocks/stonered,
-/area/indoors/town/rmh/merchant)
 "baV" = (
 /obj/structure/easel,
 /obj/item/paint_palette/filled,
@@ -12490,8 +12363,11 @@
 /turf/open/floor/churchmarble,
 /area/indoors/town/rmh/library)
 "baY" = (
-/obj/structure/carpet/cyan,
-/turf/open/floor/church,
+/obj/structure/fluff/railing/corner/south_east,
+/obj/structure/fluff/railing/corner/south_west{
+	pixel_x = 16
+	},
+/turf/open/floor/blocks/stonered,
 /area/indoors/town/rmh/merchant)
 "bbh" = (
 /obj/machinery/light/fueled/oven/east,
@@ -12543,13 +12419,6 @@
 	},
 /turf/open/floor/ruinedwood/spiral,
 /area/indoors/town/rmh/craft/apothecary)
-"bcl" = (
-/obj/structure/chair/alizeriadecor/stool1,
-/obj/effect/decal/alizeria/decals/wooddecal4,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood29{
-	color = "#b3afaf"
-	},
-/area/indoors/town/rmh/tavern)
 "bcz" = (
 /obj/structure/hotspring/border,
 /turf/open/floor/naturalstone,
@@ -12701,13 +12570,6 @@
 /obj/structure/fluff/moonrug,
 /turf/open/floor/ruinedwood/herringbone,
 /area/indoors/town/rmh/library)
-"bgc" = (
-/obj/structure/rack/shelf/biggest,
-/obj/item/storage/hip/headhook,
-/obj/item/storage/hip/headhook/royal,
-/obj/item/storage/hip/headhook/bronze,
-/turf/open/floor/tile/tilerg,
-/area/indoors/town/rmh/tavern)
 "bgr" = (
 /obj/structure/fluff/railing/stonewall{
 	dir = 8
@@ -12733,14 +12595,6 @@
 "bhF" = (
 /turf/closed/wall/mineral/decostone/moss/red/end,
 /area/indoors/town/rmh/bank)
-"bhG" = (
-/obj/effect/decal/edge{
-	dir = 1;
-	color = "#522f26"
-	},
-/obj/structure/carpet/purple,
-/turf/open/floor/blocks/stonered/tiny,
-/area/indoors/town/rmh/merchant)
 "bhI" = (
 /obj/effect/decal/edge{
 	dir = 1;
@@ -12972,13 +12826,6 @@
 /obj/structure/door/iron/bars,
 /turf/open/floor/cobble/mossy,
 /area/outdoors/exposed/rmh/chapel)
-"bmB" = (
-/obj/structure/closet/crate/chest/shippingcrate,
-/turf/open/floor/cobble,
-/area/indoors/town/rmh/merchant)
-"bmJ" = (
-/turf/open/floor/ruinedwood/alizeria/tiles/wood4,
-/area/indoors/town/rmh/tavern)
 "bmN" = (
 /obj/structure/chair/bench/ancientlog,
 /turf/open/floor/grass/cold/winter,
@@ -13160,7 +13007,7 @@
 	plane = -4
 	},
 /turf/open/floor/carpet/lord/center,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "bpM" = (
 /obj/structure/rack/shelf/biggest,
 /turf/open/floor/naturalstone,
@@ -13431,12 +13278,6 @@
 "bwR" = (
 /obj/effect/decal/alizeria/decals/wooddecal2,
 /obj/effect/decal/alizeria/decals/wooddecal4,
-/obj/structure/table/wood/counter/alt,
-/obj/structure/fluff/clutter/books{
-	pixel_y = 6;
-	icon = 'modular_rmh/icons/obj/items/decoration.dmi';
-	icon_state = "clutter_books_alt"
-	},
 /turf/open/floor/wood,
 /area/indoors/town/rmh/tavern)
 "bwS" = (
@@ -13565,7 +13406,7 @@
 "bzD" = (
 /obj/effect/decal/alizeria/decals/wooddecal3,
 /turf/open/floor/ruinedwood/alizeria/tiles/wood21,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "bzG" = (
 /obj/structure/fluff/railing/border,
 /turf/open/floor/church/purple,
@@ -13586,16 +13427,6 @@
 	},
 /turf/open/water/clean,
 /area/indoors/cave/rmh_cave/cave_druid)
-"bAa" = (
-/obj/effect/decal/edge{
-	dir = 4;
-	color = "#3b3b3b"
-	},
-/obj/structure/fake_machine/scomm/r{
-	scom_tag = "Blacksmith"
-	},
-/turf/open/floor/hexstone,
-/area/indoors/town/rmh/craft/blacksmith)
 "bAm" = (
 /obj/structure/fluff/walldeco/bath/wallpipes/innie{
 	dir = 8
@@ -13670,11 +13501,22 @@
 /turf/open/floor/tile/brownbrick,
 /area/indoors/town/rmh/loudmouth)
 "bBC" = (
-/obj/effect/mapping_helpers/secret_door_creator/keep{
-	redstone_id = "library"
+/obj/structure/rack/rogue/shelf/alizeria/shelf2,
+/obj/structure/fluff/walldeco/bath/wallpipes/innie,
+/obj/structure/fluff/walldeco/bath/wallpipes/outie,
+/obj/item/smokebomb/aphrodisiac{
+	pixel_y = 28;
+	pixel_x = 6
 	},
-/turf/closed/wall/mineral/decorstone,
-/area/indoors/town/rmh/library)
+/obj/item/smokebomb/destroy_clothes{
+	pixel_x = -8;
+	pixel_y = 40
+	},
+/obj/item/smokebomb/destroy_clothes{
+	pixel_y = 40
+	},
+/turf/open/floor/metal/alt,
+/area/under/town/rmh/basement/townhall/erp)
 "bBD" = (
 /obj/structure/flora/grass/crawlvines,
 /obj/structure/wild_plant/nospread/mushroom/caveweep{
@@ -14026,6 +13868,7 @@
 /obj/item/reagent_containers/food/snacks/fat,
 /obj/item/reagent_containers/food/snacks/fat,
 /obj/effect/decal/alizeria/decals/wooddecal2,
+/obj/machinery/light/fueled/torchholder/r,
 /turf/open/floor/ruinedwood,
 /area/indoors/town/rmh/tavern)
 "bJn" = (
@@ -14107,11 +13950,11 @@
 /turf/closed/wall/mineral/wooddark,
 /area/indoors/town/rmh/windmill)
 "bLe" = (
-/obj/structure/window/harem3{
-	name = "tall window"
+/obj/effect/decal/cobbleedge/alt{
+	dir = 5
 	},
-/turf/open/floor/ruinedwood,
-/area/indoors/town/rmh/merchant)
+/turf/open/floor/cobblerock,
+/area/outdoors/town/rmh)
 "bLi" = (
 /obj/structure/mannequin{
 	pixel_y = 25;
@@ -14246,7 +14089,7 @@
 	},
 /obj/effect/landmark/start/burgmeister,
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "bNh" = (
 /obj/structure/roguetent,
 /turf/open/floor/concrete,
@@ -14680,12 +14523,6 @@
 /obj/effect/decal/alizeria/decals/wooddecal4,
 /turf/open/floor/tile/diamond,
 /area/indoors/town/rmh/bath)
-"bTx" = (
-/obj/effect/decal/alizeria/decals/wooddecal3,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood29{
-	color = "#b3afaf"
-	},
-/area/indoors/town/rmh/tavern)
 "bTI" = (
 /obj/structure/table/wood/plain_alt,
 /obj/item/candle/tin/lit{
@@ -14759,10 +14596,6 @@
 	},
 /turf/open/floor/grass/cold/winter,
 /area/outdoors/rmh_field/druid)
-"bUE" = (
-/obj/structure/fluff/railing/corner/north_east,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood4,
-/area/indoors/town/rmh/tavern)
 "bUK" = (
 /obj/effect/decal/edge{
 	color = "#575757";
@@ -15015,8 +14848,8 @@
 /obj/machinery/light/fueledstreet/orange/wall{
 	dir = 1
 	},
-/turf/open/floor/wood,
-/area/under/town/rmh/basement/townhall)
+/turf/open/floor/blocks,
+/area/under/town/rmh/basement/townhall/erp)
 "bXB" = (
 /turf/open/floor/concrete,
 /area/under/town/rmh/sewer)
@@ -15127,6 +14960,12 @@
 /obj/effect/decal/cleanable/blood/gibs/torso,
 /turf/open/floor/ruinedwood/spiral,
 /area/under/town/rmh/sewer)
+"bZE" = (
+/obj/effect/mapping_helpers/secret_door_creator/keep{
+	redstone_id = "erp_podval"
+	},
+/turf/closed/wall/mineral/craftstone,
+/area/under/town/rmh/basement/townhall/erp)
 "bZI" = (
 /obj/effect/decal/alizeria/decals/wooddecal3,
 /obj/effect/decal/alizeria/decals/wooddecal1,
@@ -15226,11 +15065,6 @@
 /area/indoors/cave/rmh_cave/northern)
 "caY" = (
 /obj/structure/stairs/stone/cw,
-/obj/structure/lever/wall{
-	dir = 2;
-	redstone_id = "innshutter";
-	pixel_x = 32
-	},
 /turf/open/floor/blocks/stonered,
 /area/indoors/town/rmh/tavern)
 "cbc" = (
@@ -15323,10 +15157,6 @@
 "ccV" = (
 /turf/closed/wall/mineral/decostone/cand,
 /area/indoors/town/rmh/bath)
-"cdg" = (
-/obj/structure/rack/rogue/shelf/alizeria/shelf2,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood28,
-/area/indoors/town/rmh/tavern)
 "cdu" = (
 /obj/structure/minecart_rail{
 	dir = 10
@@ -15381,13 +15211,21 @@
 /turf/open/floor/dirt/snowy,
 /area/under/town/rmh/sewer)
 "cej" = (
-/obj/structure/table/wood/reinf_long{
+/obj/effect/decal/edge{
 	dir = 1;
-	pixel_y = -2
+	color = "#522f26"
 	},
-/obj/structure/fake_machine/atm,
-/obj/machinery/light/fueled/wallfire/floorcandle,
-/turf/open/floor/woodturned,
+/obj/structure/rack/shelf/biggest,
+/obj/item/paper/scroll,
+/obj/item/paper/scroll,
+/obj/item/paper/scroll,
+/obj/item/paper/scroll,
+/obj/item/paper,
+/obj/item/paper,
+/obj/item/paper,
+/obj/item/paper,
+/obj/machinery/light/fueled/wallfire/candle,
+/turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/merchant)
 "ceq" = (
 /turf/open/floor/sand/sandstone,
@@ -15693,7 +15531,7 @@
 /turf/open/floor/ruinedwood/alizeria/tiles/wood28{
 	color = "#b3afaf"
 	},
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "cik" = (
 /obj/effect/decal/edge{
 	dir = 1;
@@ -15911,7 +15749,7 @@
 	pixel_x = -8
 	},
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "cmr" = (
 /obj/item/natural/rock/coal,
 /turf/open/floor/hexstone,
@@ -15924,20 +15762,6 @@
 /obj/effect/decal/alizeria/decals/wooddecal4,
 /turf/open/floor/ruinedwood/spiral,
 /area/under/town/rmh/sewer)
-"cmS" = (
-/obj/structure/fake_machine/contractledger{
-	plane = -9;
-	pixel_y = -1
-	},
-/turf/closed/wall/mineral/wooddark/window,
-/area/indoors/town/rmh/tavern)
-"cmW" = (
-/obj/structure/fluff/walldeco/church/line{
-	dir = 4
-	},
-/obj/structure/mannequin,
-/turf/open/floor/church,
-/area/indoors/town/rmh/merchant)
 "cnb" = (
 /obj/effect/decal/alizeria/decals/wooddecal1,
 /obj/structure/bath/barrel,
@@ -16062,11 +15886,6 @@
 /obj/machinery/light/fueled/firebowl/stump,
 /turf/open/floor/grass/cold/winter,
 /area/outdoors/rmh_field/east)
-"cob" = (
-/obj/structure/fake_machine/stockpile_withdraw,
-/obj/machinery/light/fueled/wallfire/candle/r,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/living)
 "coe" = (
 /obj/structure/fluff/walldeco/vinez{
 	dir = 1
@@ -16473,6 +16292,13 @@
 /obj/structure/chair/stool,
 /turf/open/floor/cobble,
 /area/indoors/town/rmh/cell)
+"cxf" = (
+/obj/effect/decal/edge_corner{
+	color = "#544C56";
+	dir = 4
+	},
+/turf/open/floor/concrete,
+/area/under/town/rmh/basement/townhall/erp)
 "cxx" = (
 /obj/effect/decal/cleanable/dirt/paper,
 /turf/open/floor/carpet/royalblack,
@@ -16637,7 +16463,7 @@
 	mailtag = "Burgomaster's Chamber"
 	},
 /turf/open/floor/tile/harem1,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "cAH" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/blocks/stonered,
@@ -16672,16 +16498,11 @@
 /turf/open/floor/church/gold,
 /area/under/town/rmh/sewer)
 "cBJ" = (
-/obj/structure/fluff/walldeco/church/line{
-	dir = 8
+/obj/structure/table/wood/fancy/purple,
+/obj/machinery/light/fueled/wallfire/candle/l{
+	pixel_y = 32
 	},
-/obj/structure/fluff/walldeco/church/line{
-	dir = 1
-	},
-/obj/structure/rack,
-/obj/structure/rack/shelf/big,
-/obj/item/paper/scroll,
-/turf/open/floor/church,
+/turf/open/floor/concrete,
 /area/indoors/town/rmh/merchant)
 "cBT" = (
 /turf/closed/wall/mineral/stone/moss/red,
@@ -16781,7 +16602,7 @@
 	dir = 1
 	},
 /turf/open/floor/woodturned,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "cDR" = (
 /obj/structure/fluff/railing/border/east,
 /obj/machinery/light/fueled/wallfire/candle/l,
@@ -16791,13 +16612,6 @@
 "cDS" = (
 /turf/closed/wall/mineral/decostone/cand,
 /area/under/town/rmh/basement/bdsm)
-"cDX" = (
-/obj/structure/door/window{
-	name = "Trading Beacon"
-	},
-/obj/effect/mapping_helpers/access/keyset/town/merchant,
-/turf/open/floor/woodturned,
-/area/indoors/town/rmh/merchant)
 "cEe" = (
 /obj/structure/flora/grass/both,
 /obj/structure/flora/grass/both,
@@ -16880,14 +16694,10 @@
 /turf/open/floor/grass/cold/winter,
 /area/outdoors/rmh_field/west)
 "cFP" = (
-/obj/structure/window/openclose/reinforced{
-	dir = 8
-	},
-/obj/structure/curtain/redcurtain/dir{
-	dir = 8
-	},
-/turf/open/floor/woodturned,
-/area/indoors/town/rmh/tavern)
+/obj/effect/decal/cleanable/debris/stone,
+/obj/machinery/light/fueled/wallfire/candle,
+/turf/open/floor/cobble,
+/area/indoors/town/rmh/merchant)
 "cFR" = (
 /obj/structure/fluff/walldeco/vinez{
 	opacity = 1
@@ -16910,8 +16720,18 @@
 /turf/open/floor/ruinedwood,
 /area/indoors/town/rmh/town_hall)
 "cGm" = (
-/turf/closed/wall/mineral/decostone/end,
-/area/indoors/town/rmh/merchant)
+/obj/effect/decal/edge_corner{
+	dir = 8;
+	color = "#522f26";
+	pixel_y = 0
+	},
+/obj/item/storage/sack{
+	pixel_y = 16;
+	populate_contents = list(/obj/item/reagent_containers/food/snacks/produce/grain/wheat,/obj/item/reagent_containers/food/snacks/produce/grain/wheat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/wheat,/obj/item/reagent_containers/food/snacks/produce/grain/wheat,/obj/item/reagent_containers/food/snacks/produce/grain/wheat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/wheat,/obj/item/reagent_containers/food/snacks/produce/grain/wheat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/wheat,/obj/item/reagent_containers/food/snacks/produce/grain/oat);
+	pixel_x = -7
+	},
+/turf/open/floor/blocks/stonered/tiny,
+/area/indoors/town/rmh/tavern)
 "cGp" = (
 /obj/structure/fluff/railing/border/east,
 /obj/structure/fluff/railing/corner/south_east,
@@ -17037,10 +16857,6 @@
 /obj/structure/essence_node/fire,
 /turf/open/floor/greenstone/runed,
 /area/outdoors/rmh_field/rmh_mageporch)
-"cIy" = (
-/obj/structure/stairs/ccw,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood4,
-/area/indoors/town/rmh/tavern)
 "cII" = (
 /turf/open/floor/mushroom,
 /area/indoors/cave/rmh_cave/mine)
@@ -17062,7 +16878,7 @@
 /turf/open/floor/ruinedwood/alizeria/tiles/wood28{
 	color = "#b3afaf"
 	},
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "cKk" = (
 /obj/effect/decal/edge{
 	color = "#575757";
@@ -17308,13 +17124,13 @@
 /obj/effect/decal/alizeria/decals/wooddecal2,
 /obj/effect/decal/cleanable/dirt/paper,
 /turf/open/floor/woodturned,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "cPm" = (
 /obj/structure/fluff/walldeco/customflag{
 	name = "rivermist hollow flag"
 	},
 /turf/closed/wall/mineral/wooddark/horizontal,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "cPq" = (
 /obj/structure/roguerock,
 /turf/open/floor/hexstone,
@@ -17404,19 +17220,16 @@
 /turf/open/floor/ruinedwood/spiral,
 /area/indoors/town/rmh/tavern)
 "cRC" = (
-/obj/structure/fluff/railing/wood/east{
-	pixel_x = 6
-	},
-/obj/effect/decal/edge_corner{
-	dir = 1;
-	color = "#522f26";
-	pixel_y = 0
-	},
 /obj/effect/decal/edge{
 	dir = 10;
 	color = "#522f26"
 	},
 /obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/edge{
+	dir = 4;
+	color = "#522f26"
+	},
+/obj/structure/fluff/railing/wood/east,
 /turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/tavern)
 "cRR" = (
@@ -17732,7 +17545,7 @@
 	},
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/tile/harem1,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "cWY" = (
 /obj/structure/door/iron/bars,
 /turf/open/floor/cobble,
@@ -17836,13 +17649,6 @@
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/closed/wall/mineral/stone/moss/red,
 /area/outdoors/rmh_field/basinruin)
-"cZl" = (
-/obj/structure/table/wood/plain/alto,
-/obj/item/candle/tin/lit{
-	pixel_y = 4
-	},
-/turf/open/floor/ruinedwood/alizeria/tiles/wood29,
-/area/indoors/town/rmh/tavern)
 "cZu" = (
 /obj/effect/decal/remains/human,
 /turf/open/floor/naturalstone,
@@ -17942,6 +17748,13 @@
 "dbR" = (
 /turf/closed/wall/mineral/desert_soapstone,
 /area/under/town/rmh/basement/mages)
+"dbT" = (
+/obj/effect/decal/edge{
+	color = "#544C56";
+	dir = 6
+	},
+/turf/open/floor/concrete,
+/area/under/town/rmh/basement/townhall/erp)
 "dbW" = (
 /obj/item/natural/stone,
 /turf/open/floor/hexstone,
@@ -17958,13 +17771,6 @@
 /obj/structure/hay_stack,
 /turf/open/floor/hay,
 /area/outdoors/town/rmh/livingquart)
-"dcq" = (
-/obj/item/fake_machine/merchant,
-/obj/effect/decal/cobblerockedge{
-	dir = 5
-	},
-/turf/open/floor/hexstone,
-/area/indoors/town/rmh/merchant)
 "dcr" = (
 /obj/structure/fluff/walldeco/bath/wallpipes/outie{
 	dir = 8
@@ -17994,6 +17800,9 @@
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/carpet/lord/left,
 /area/indoors/town/rmh/town_hall)
+"ddw" = (
+/turf/closed/wall/mineral/wooddark,
+/area/indoors/town/rmh/town_hall/chamber1)
 "ddH" = (
 /obj/structure/bed/inn,
 /obj/item/bedsheet/wool,
@@ -18061,6 +17870,13 @@
 /obj/structure/fluff/railing/corner/south_east,
 /turf/open/floor/cobble/mossy,
 /area/outdoors/town/rmh)
+"deR" = (
+/obj/effect/decal/edge_corner{
+	color = "#544C56";
+	dir = 8
+	},
+/turf/open/floor/concrete,
+/area/under/town/rmh/basement/townhall/erp)
 "deS" = (
 /obj/structure/fermentation_keg,
 /obj/machinery/light/fueled/torchholder/l,
@@ -18111,13 +17927,6 @@
 	},
 /turf/open/openspace,
 /area/outdoors/town/rmh/roofs)
-"dgm" = (
-/obj/effect/decal/carpet/kover_darkred{
-	dir = 4;
-	pixel_x = 16
-	},
-/turf/open/floor/ruinedwood/alizeria/tiles/wood4,
-/area/indoors/town/rmh/tavern)
 "dgH" = (
 /obj/effect/mapping_helpers/access/keyset/town/apothecary,
 /obj/structure/door{
@@ -18222,10 +18031,9 @@
 /turf/open/floor/church,
 /area/under/rmh_dungeon/underdarkmaze)
 "dhX" = (
-/obj/structure/closet/crate/drawer,
-/obj/machinery/light/fueled/wallfire/candle,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
+/obj/machinery/light/fueled/torchholder/r,
+/turf/open/floor/cobble/alt,
+/area/outdoors/town/rmh)
 "dib" = (
 /obj/structure/door/iron/bars,
 /turf/open/floor/concrete,
@@ -18504,7 +18312,7 @@
 /turf/open/floor/ruinedwood/alizeria/tiles/wood28{
 	color = "#b3afaf"
 	},
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "dno" = (
 /obj/structure/flora/grass/crawlvines,
 /turf/open/floor/grass/cold,
@@ -18928,6 +18736,9 @@
 "duw" = (
 /turf/open/floor/ruinedwood/herringbone_clear,
 /area/indoors/town/rmh/magician)
+"duB" = (
+/turf/open/floor/volcanic,
+/area/indoors/cave/rmh_cave/west)
 "dvf" = (
 /obj/structure/flora/grass/mushroom,
 /turf/open/floor/mushroom,
@@ -18993,11 +18804,13 @@
 /turf/closed/wall/mineral/stone/moss/red,
 /area/outdoors/rmh_field)
 "dwe" = (
-/obj/structure/fluff/railing/wood/north{
-	pixel_y = 7
+/obj/effect/decal/edge{
+	dir = 8;
+	color = "#522f26"
 	},
-/turf/open/openspace,
-/area/indoors/town/rmh/tavern)
+/obj/structure/rack/shelf/biggest,
+/turf/open/floor/blocks/stonered,
+/area/indoors/town/rmh/merchant)
 "dwp" = (
 /turf/open/floor/woodturned,
 /area/indoors/town/rmh/merchant)
@@ -19167,7 +18980,7 @@
 /turf/open/floor/ruinedwood/alizeria/tiles/wood28{
 	color = "#b3afaf"
 	},
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "dAd" = (
 /obj/machinery/light/fueledstreet/orange/wall{
 	dir = 8
@@ -19955,14 +19768,8 @@
 /turf/open/floor/tile/masonic,
 /area/indoors/town/rmh/magician)
 "dQb" = (
-/obj/effect/decal/edge{
-	dir = 1;
-	color = "#522f26"
-	},
-/obj/effect/decal/cobblerockedge{
-	dir = 10
-	},
-/turf/open/floor/cobble,
+/obj/structure/closet/crate/chest/wickertrunk,
+/turf/open/floor/cobblerock,
 /area/outdoors/town/rmh)
 "dQe" = (
 /obj/item/natural/rock{
@@ -19979,10 +19786,6 @@
 /obj/structure/vine,
 /turf/open/floor/cobblerock,
 /area/indoors/cave/rmh_cave/southern)
-"dQp" = (
-/obj/structure/chair/stool,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/living)
 "dQA" = (
 /obj/item/bin{
 	icon = 'modular_rmh/icons/obj/structures/yashiki.dmi';
@@ -19992,12 +19795,6 @@
 	},
 /turf/open/floor/ruinedwood/darker,
 /area/outdoors/town/rmh)
-"dQI" = (
-/obj/structure/bed/inn/double,
-/obj/item/bedsheet/double_pelt,
-/obj/machinery/light/fueled/wallfire/candle,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood29,
-/area/indoors/town/rmh/tavern)
 "dQL" = (
 /obj/effect/decal/carpet/kover_black{
 	dir = 4;
@@ -20065,7 +19862,6 @@
 /obj/structure/closet/crate/chest/neu,
 /obj/effect/decal/alizeria/decals/wooddecal1,
 /obj/effect/decal/alizeria/decals/wooddecal3,
-/obj/effect/decal/alizeria/decals/wooddecal2,
 /turf/open/floor/ruinedwood/turned,
 /area/indoors/town/rmh/tavern)
 "dRB" = (
@@ -20078,6 +19874,9 @@
 	},
 /turf/open/floor/cobble,
 /area/indoors/town/rmh/garrison/wall)
+"dSa" = (
+/turf/open/floor/blocks,
+/area/under/town/rmh/basement/townhall/erp)
 "dSf" = (
 /obj/structure/winch{
 	gid = "mazeone";
@@ -20151,7 +19950,7 @@
 "dTQ" = (
 /obj/effect/decal/cleanable/dirt/paper,
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "dTU" = (
 /obj/machinery/essence/test_tube{
 	pixel_y = 0
@@ -20441,8 +20240,13 @@
 /turf/open/floor/churchrough,
 /area/under/rmh_dungeon/underdarkmaze)
 "dXN" = (
-/turf/open/floor/grass/cold,
-/area/outdoors/town/rmh/roofs)
+/obj/effect/decal/edge{
+	dir = 8;
+	color = "#522f26"
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/blocks/stonered/tiny,
+/area/indoors/town/rmh/tavern)
 "dXX" = (
 /obj/machinery/light/fueled/wallfire/candle/l,
 /obj/effect/decal/alizeria/decals/wooddecal1,
@@ -20518,14 +20322,17 @@
 /turf/open/floor/concrete,
 /area/outdoors/town/rmh)
 "dYZ" = (
-/obj/structure/closet/crate/chest/neu_fancy,
-/obj/structure/fluff/walldeco/painting/flower{
-	pixel_y = 32
+/obj/effect/decal/cobbleedge/alt{
+	dir = 4
 	},
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
+/obj/item/rope,
+/obj/item/storage/sack,
+/turf/open/floor/cobblerock,
+/area/outdoors/town/rmh)
 "dZe" = (
-/turf/open/floor/blocks/stonered,
+/obj/structure/carpet/cyan,
+/obj/structure/chair/alizeriadecor/stool2,
+/turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/merchant)
 "dZz" = (
 /obj/structure/stairs{
@@ -21223,14 +21030,6 @@
 	},
 /turf/open/floor/cobble,
 /area/under/town/rmh/basement/bdsm)
-"emD" = (
-/obj/structure/door/fancy{
-	name = "Guild Assistent's Chambers"
-	},
-/obj/effect/mapping_helpers/access/keyset/town/gaffer,
-/obj/effect/mapping_helpers/access/locker,
-/turf/open/floor/concrete,
-/area/indoors/town/rmh/tavern)
 "emF" = (
 /obj/structure/fluff/railing/wood/east,
 /obj/structure/fluff/railing/wood,
@@ -21423,10 +21222,11 @@
 /turf/open/floor/hexstone,
 /area/under/rmh_bedrock)
 "erd" = (
+/obj/structure/table/wood/plain/alto,
+/obj/structure/carpet/purple,
 /obj/machinery/light/fueled/wallfire/candle{
 	pixel_y = -32
 	},
-/obj/structure/mannequin,
 /turf/open/floor/woodturned,
 /area/indoors/town/rmh/merchant)
 "ero" = (
@@ -21634,7 +21434,7 @@
 	},
 /obj/structure/fluff/railing/corner/south_east,
 /turf/open/floor/woodturned,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "eux" = (
 /obj/structure/fluff/railing/corner/south_west,
 /turf/open/floor/cobblerock,
@@ -21658,6 +21458,14 @@
 	},
 /turf/open/floor/tile/brick,
 /area/indoors/town/rmh/tavern)
+"euQ" = (
+/obj/effect/decal/edge_corner{
+	color = "#544C56";
+	dir = 1
+	},
+/obj/item/rope/spider_silk/tentacle_resin,
+/turf/open/floor/concrete,
+/area/under/town/rmh/basement/townhall/erp)
 "euX" = (
 /obj/item/natural/stone,
 /obj/structure/fluff/railing/wood/east,
@@ -21761,6 +21569,9 @@
 "exm" = (
 /turf/open/floor/ruinedwood/herringbone_clear,
 /area/indoors/town/rmh/library)
+"exA" = (
+/turf/closed/wall/mineral/wooddark/end,
+/area/indoors/town/rmh/town_hall/chamber1)
 "exE" = (
 /obj/structure/fluff/railing/wood/west,
 /obj/machinery/light/fueled/torchholder/r,
@@ -22183,6 +21994,19 @@
 	},
 /turf/open/floor/blocks,
 /area/under/town/rmh/sewer)
+"eHT" = (
+/obj/effect/decal/edge_corner{
+	color = "#544C56";
+	dir = 4
+	},
+/obj/structure/mannequin/male{
+	density = 0;
+	dir = 8;
+	pixel_y = 0;
+	pixel_x = 11
+	},
+/turf/open/floor/concrete,
+/area/under/town/rmh/basement/townhall/erp)
 "eHU" = (
 /obj/item/natural/rock,
 /turf/open/floor/dirt/snowy,
@@ -22431,15 +22255,6 @@
 /obj/structure/vine,
 /turf/open/floor/dirt/snowy,
 /area/outdoors/rmh_field/druid)
-"eNj" = (
-/obj/structure/window/openclose/reinforced{
-	dir = 1
-	},
-/obj/structure/curtain/greencurtain/dir{
-	dir = 1
-	},
-/turf/open/floor/ruinedwood,
-/area/indoors/town/rmh/tavern)
 "eNT" = (
 /turf/closed/wall/mineral/wooddark/end{
 	dir = 4
@@ -22559,7 +22374,7 @@
 	dir = 9
 	},
 /turf/open/floor/ruinedwood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "eRR" = (
 /obj/machinery/light/fueled/wallfire/candle/r,
 /obj/structure/fluff/walldeco/church/line{
@@ -22596,14 +22411,6 @@
 	},
 /turf/open/floor/woodturned,
 /area/outdoors/town/rmh)
-"eSD" = (
-/obj/structure/door/fancy{
-	name = "Guild's Room - I";
-	lockid = "groom1"
-	},
-/obj/effect/mapping_helpers/access/locker,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood29,
-/area/indoors/town/rmh/tavern)
 "eSG" = (
 /obj/structure/rack,
 /turf/open/floor/cobblerock,
@@ -22826,6 +22633,18 @@
 "eXm" = (
 /turf/open/floor/carpet/royalblack,
 /area/indoors/town/rmh/chapel)
+"eXq" = (
+/obj/effect/decal/edge{
+	dir = 1;
+	color = "#522f26"
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/edge{
+	dir = 6;
+	color = "#522f26"
+	},
+/turf/open/floor/blocks/stonered/tiny,
+/area/indoors/town/rmh/tavern)
 "eXt" = (
 /obj/structure/dye_bin/luxury,
 /turf/open/floor/grass/cold/winter,
@@ -22853,14 +22672,6 @@
 /obj/structure/closet/crate/chest/wicker/random_soilson,
 /turf/open/floor/woodturned,
 /area/outdoors/town/rmh)
-"eXT" = (
-/obj/structure/door/fancy{
-	name = "Guild's Room - III";
-	lockid = "groom3"
-	},
-/obj/effect/mapping_helpers/access/locker,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood28,
-/area/indoors/town/rmh/tavern)
 "eXX" = (
 /obj/effect/decal/alizeria/decals/wooddecal3,
 /obj/effect/decal/alizeria/decals/wooddecal1,
@@ -22969,7 +22780,6 @@
 	dir = 2;
 	color = "#3b3b3b"
 	},
-/mob/living/simple_animal/town_banker/brigitta,
 /turf/open/floor/desert/deserttile/tilegreyblu,
 /area/indoors/town/rmh/bank)
 "fbk" = (
@@ -23263,7 +23073,7 @@
 	dir = 1;
 	color = "#3b3b3b"
 	},
-/obj/structure/table/wood/plain_alt,
+/obj/structure/table/wood/smooth,
 /turf/open/floor/cobble,
 /area/outdoors/town/rmh)
 "fgV" = (
@@ -23351,23 +23161,12 @@
 /turf/open/floor/tile/diamond/blue,
 /area/indoors/town/rmh/magician)
 "fjN" = (
-/obj/structure/table/vtable,
-/obj/structure/fluff/walldeco/bigpainting/lake{
-	pixel_x = 0
+/obj/structure/fluff/walldeco/steward{
+	name = "merchant";
+	pixel_y = 32
 	},
-/obj/item/natural/feather,
-/obj/item/paper/scroll,
-/obj/item/paper/scroll,
-/obj/item/paper/scroll,
-/obj/item/paper/scroll,
-/obj/item/paper/scroll,
-/obj/effect/decal/edge_corner{
-	color = "#7a684b";
-	dir = 8
-	},
-/obj/item/scomstone,
-/turf/open/floor/sandstone,
-/area/indoors/town/rmh/tavern)
+/turf/open/floor/cobblerock,
+/area/outdoors/town/rmh)
 "fjY" = (
 /obj/effect/decal/cobbleedge{
 	pixel_y = 0;
@@ -23422,7 +23221,7 @@
 	},
 /obj/effect/abstract/holiday_decor/garland,
 /turf/open/floor/ruinedwood/darker,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "fkS" = (
 /obj/effect/lily_petal/two,
 /obj/machinery/light/fueled/wallfire/candle/l,
@@ -23455,6 +23254,9 @@
 /obj/item/weapon/pick/copper,
 /turf/open/floor/cobblerock,
 /area/indoors/cave/rmh_cave/safezone)
+"flL" = (
+/turf/closed/wall/mineral/wooddark,
+/area/indoors/town/rmh/town_hall/office)
 "flR" = (
 /obj/structure/fluff/railing/corner/south_east,
 /turf/open/floor/cobble/alt,
@@ -23599,21 +23401,13 @@
 	},
 /turf/open/floor/naturalstone,
 /area/outdoors/town/rmh)
-"fpJ" = (
-/obj/effect/decal/edge{
-	color = "#7a684b";
-	dir = 8
-	},
-/obj/machinery/light/fueled/wallfire/candle/l,
-/turf/open/floor/sandstone,
-/area/indoors/town/rmh/tavern)
 "fpM" = (
 /obj/structure/fluff/railing/corner/north_east,
 /obj/structure/stairs/fancy/r{
 	dir = 1
 	},
 /turf/open/floor/ruinedwood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "fpP" = (
 /obj/effect/decal/edge_corner{
 	dir = 2;
@@ -23648,16 +23442,6 @@
 	},
 /turf/open/floor/woodturned,
 /area/outdoors/town/rmh)
-"fqa" = (
-/obj/effect/decal/edge{
-	color = "#7a684b";
-	dir = 4
-	},
-/obj/structure/chair/wood/alt/fancy/chair5{
-	dir = 8
-	},
-/turf/open/floor/sandstone,
-/area/indoors/town/rmh/tavern)
 "fqc" = (
 /obj/effect/decal/alizeria/decals/wooddecal8,
 /obj/structure/chair/stool,
@@ -23773,9 +23557,6 @@
 "frF" = (
 /turf/closed/wall/mineral/decostone/moss/red/cand,
 /area/under/rmh_dungeon/catacombs)
-"frS" = (
-/turf/open/floor/hexstone,
-/area/indoors/town/rmh/merchant)
 "frU" = (
 /obj/structure/table/wood/reinf_long{
 	dir = 1
@@ -23818,7 +23599,7 @@
 	pixel_y = 8
 	},
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "fsW" = (
 /obj/structure/closet/crate/drawer,
 /obj/effect/decal/cleanable/dirt/dust,
@@ -23974,6 +23755,18 @@
 	},
 /turf/open/floor/tile/brick,
 /area/indoors/town/rmh/tavern)
+"fvJ" = (
+/obj/effect/decal/edge{
+	dir = 10;
+	color = "#522f26"
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/edge{
+	dir = 9;
+	color = "#522f26"
+	},
+/turf/open/floor/blocks/stonered/tiny,
+/area/indoors/town/rmh/tavern)
 "fvQ" = (
 /obj/structure/flora/hotspring_rocks/grassy,
 /turf/open/floor/grass/cold/winter,
@@ -24021,7 +23814,7 @@
 	dir = 8
 	},
 /turf/open/floor/ruinedwood/alizeria/tiles/wood21,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "fwN" = (
 /obj/structure/flora/grass/both,
 /obj/structure/flora/tree/dead_bush,
@@ -24156,6 +23949,12 @@
 "fza" = (
 /turf/open/floor/grass/cold/winter,
 /area/outdoors/town/rmh/roofs)
+"fzb" = (
+/obj/effect/decal/cobbleedge{
+	dir = 9
+	},
+/turf/open/floor/blocks,
+/area/under/town/rmh/basement/townhall/erp)
 "fzi" = (
 /obj/structure/flora/tree/pine/dead{
 	icon_state = "dead3"
@@ -24227,7 +24026,7 @@
 "fAG" = (
 /obj/structure/chair/bench/couch/middle/lord_primary,
 /turf/open/floor/carpet/red,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "fAR" = (
 /obj/structure/plough,
 /turf/open/floor/grass/cold/winter,
@@ -24638,15 +24437,6 @@
 /obj/item/natural/rock/random_ore,
 /turf/open/floor/naturalstone,
 /area/indoors/cave/rmh_cave/cave_druid)
-"fKj" = (
-/obj/structure/chair/stool/crafted,
-/obj/structure/giantfur/small{
-	layer = 2;
-	pixel_y = -32;
-	pixel_x = -32
-	},
-/turf/open/floor/ruinedwood/alizeria/tiles/wood28,
-/area/indoors/town/rmh/tavern)
 "fKr" = (
 /obj/effect/decal/edge{
 	color = "#575757";
@@ -24761,7 +24551,7 @@
 /turf/open/floor/ruinedwood/alizeria/tiles/wood28{
 	color = "#b3afaf"
 	},
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "fMz" = (
 /obj/structure/fluff/railing/wood/north{
 	layer = 2.7;
@@ -24843,10 +24633,6 @@
 "fOI" = (
 /turf/open/floor/churchmarble,
 /area/indoors/town/rmh/chapel)
-"fOV" = (
-/obj/structure/giantfur/small,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
 "fOW" = (
 /obj/effect/decal/alizeria/decals/wooddecal4,
 /obj/effect/decal/alizeria/decals/wooddecal2,
@@ -25026,10 +24812,18 @@
 /turf/open/floor/herringbone,
 /area/under/rmh_dungeon/jergal)
 "fRJ" = (
-/obj/effect/decal/cobblerockedge{
+/obj/structure/table/wood/reinf_long{
 	dir = 4
 	},
-/turf/open/floor/hexstone,
+/obj/effect/decal/edge{
+	dir = 2;
+	color = "#522f26"
+	},
+/obj/structure/call_bell/merchant/small{
+	pixel_y = 9;
+	pixel_x = 5
+	},
+/turf/open/floor/blocks/stonered,
 /area/indoors/town/rmh/merchant)
 "fRK" = (
 /turf/closed/wall/mineral/pipe,
@@ -25218,6 +25012,7 @@
 	dir = 8;
 	color = "#522f26"
 	},
+/obj/structure/fake_machine/enterprise_ledger/tavern,
 /turf/open/floor/tile/brick,
 /area/under/town/rmh/basement/tavern)
 "fUx" = (
@@ -25301,14 +25096,6 @@
 	color = "#b3afaf"
 	},
 /area/indoors/town/rmh/crafters_guild)
-"fVy" = (
-/obj/structure/door/fancy{
-	name = "Adventure Guild's Office"
-	},
-/obj/effect/mapping_helpers/access/keyset/town/gaffer,
-/obj/effect/mapping_helpers/access/locker,
-/turf/open/floor/concrete,
-/area/indoors/town/rmh/tavern)
 "fVz" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/effect/spawner/map_spawner/loot/dungeon/medical,
@@ -25514,6 +25301,11 @@
 "fYL" = (
 /turf/closed/mineral,
 /area/indoors/cave/rmh_cave/northern)
+"fYN" = (
+/turf/closed/wall/mineral/wooddark/end{
+	dir = 1
+	},
+/area/indoors/town/rmh/town_hall/office)
 "fYT" = (
 /obj/effect/decal/edge{
 	dir = 4;
@@ -25531,15 +25323,8 @@
 /turf/open/floor/wood,
 /area/outdoors/town/rmh/roofs)
 "fZc" = (
-/obj/structure/table/wood/reinf_long{
-	dir = 1;
-	pixel_y = 2
-	},
-/obj/structure/call_bell/merchant/small{
-	pixel_y = -17;
-	pixel_x = -8
-	},
-/turf/open/floor/woodturned,
+/obj/structure/carpet/red,
+/turf/open/floor/blocks/stonered,
 /area/indoors/town/rmh/merchant)
 "fZg" = (
 /obj/structure/fluff/walldeco/alizeria/plants7{
@@ -25548,14 +25333,6 @@
 /obj/effect/decal/alizeria/decals/wooddecal1,
 /turf/open/floor/ruinedwood,
 /area/indoors/town/rmh/tavern)
-"fZm" = (
-/obj/structure/winch{
-	gid = "lab1";
-	redstone_id = "lab1";
-	dir = 8
-	},
-/turf/open/floor/cobble,
-/area/under/rmh_dungeon/catacombs_town)
 "fZn" = (
 /obj/effect/decal/edge{
 	dir = 8;
@@ -25581,7 +25358,10 @@
 	pixel_x = 8
 	},
 /turf/open/floor/carpet/lord/right,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
+"gac" = (
+/turf/open/openspace,
+/area/indoors/town/rmh/town_hall/office)
 "gaf" = (
 /obj/structure/fluff/walldeco/bath/wallpipes{
 	pixel_y = 0;
@@ -26000,14 +25780,6 @@
 /obj/structure/bars/grille,
 /turf/open/floor/metal/barograte,
 /area/under/town/rmh/sewer)
-"gjc" = (
-/obj/structure/closet/crate/chest/wickertrunk,
-/obj/effect/decal/alizeria/decals/wooddecal4,
-/obj/effect/decal/alizeria/decals/wooddecal2,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood29{
-	color = "#b3afaf"
-	},
-/area/indoors/town/rmh/merchant)
 "gjh" = (
 /obj/item/bin{
 	icon = 'modular_rmh/icons/obj/structures/yashiki.dmi';
@@ -26087,7 +25859,7 @@
 /obj/structure/rack/rogue/shelf/alizeria/shelf2,
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/tile/harem1,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "glA" = (
 /obj/structure/fake_machine/scomm{
 	pixel_y = -32;
@@ -26258,8 +26030,15 @@
 /turf/open/floor/grass/cold/winter,
 /area/outdoors/rmh_field)
 "gpo" = (
-/obj/structure/window/harem2,
-/turf/open/floor/wood,
+/obj/effect/decal/edge{
+	dir = 1;
+	color = "#522f26"
+	},
+/obj/structure/fluff/clutter/shrub/red{
+	pixel_y = 15;
+	pixel_x = 7
+	},
+/turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/merchant)
 "gpq" = (
 /obj/effect/wisp/prestidigitation{
@@ -26337,12 +26116,6 @@
 /obj/effect/decal/cleanable/blood/gibs/down,
 /turf/open/floor/church/gold,
 /area/under/town/rmh/sewer)
-"gqM" = (
-/obj/structure/closet/crate/drawer{
-	lockid = "groom3"
-	},
-/turf/open/floor/carpet/red,
-/area/indoors/town/rmh/tavern)
 "gqP" = (
 /obj/structure/minecart_rail,
 /turf/open/floor/naturalstone,
@@ -26365,8 +26138,11 @@
 	plane = -6;
 	pixel_x = -1
 	},
+/obj/structure/lever/hidden/keep{
+	redstone_id = "erp_podval"
+	},
 /turf/closed/wall/mineral/decostone/cand,
-/area/under/town/rmh/basement/townhall)
+/area/under/town/rmh/basement/townhall/erp)
 "grX" = (
 /obj/structure/forcefield/strong{
 	initial_duration = 9999999;
@@ -26393,14 +26169,6 @@
 /obj/structure/flora/grass/both,
 /turf/open/floor/grass/cold/winter,
 /area/outdoors/rmh_field/oldmill)
-"gsl" = (
-/obj/structure/fluff/walldeco/church/line{
-	dir = 8
-	},
-/obj/structure/call_bell/guild_guard,
-/mob/living/simple_animal/silverface_merchant,
-/turf/open/floor/church,
-/area/indoors/town/rmh/merchant)
 "gsC" = (
 /obj/structure/closet/crate/chest/wicker,
 /obj/effect/spawner/map_spawner/loot/dungeon/food,
@@ -26518,7 +26286,7 @@
 /area/indoors/town/rmh/tavern)
 "gvp" = (
 /obj/structure/fluff/walldeco/bath/wallpipes/innie,
-/turf/open/floor/tile/tilerg,
+/turf/open/floor/concrete,
 /area/under/town/rmh/basement/townhall)
 "gvF" = (
 /obj/structure/flora/grass/both,
@@ -26609,10 +26377,9 @@
 "gwR" = (
 /turf/closed/wall/mineral/decostone/moss/red/cand,
 /area/under/rmh_dungeon/catacombs_church)
-"gxm" = (
-/obj/machinery/light/fueled/wallfire/candle/l,
-/turf/open/floor/cobblerock,
-/area/indoors/town/rmh/merchant)
+"gxk" = (
+/turf/closed/wall/mineral/decowood,
+/area/indoors/town/rmh/town_hall/chamber1)
 "gxs" = (
 /obj/effect/decal/edge_corner{
 	dir = 1;
@@ -27010,15 +26777,6 @@
 /obj/effect/mapping_helpers/access/locker,
 /turf/open/floor/ruinedwood/turned,
 /area/indoors/town/rmh/loudmouth)
-"gFp" = (
-/obj/structure/bed/inn/double,
-/obj/item/bedsheet/double_pelt,
-/obj/structure/rack/rogue/shelf/alizeria/shelf2{
-	pixel_y = 0;
-	pixel_x = 32
-	},
-/turf/open/floor/ruinedwood/alizeria/tiles/wood21,
-/area/indoors/town/rmh/tavern)
 "gFH" = (
 /obj/machinery/light/fueled/torchholder,
 /turf/closed/wall/mineral/stonebrick,
@@ -27050,7 +26808,7 @@
 /obj/structure/fluff/railing/corner/north_east,
 /obj/structure/chair/wood/alt/fancy,
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "gFN" = (
 /obj/structure/flora/gemcrystals/rube/small,
 /turf/open/floor/cobblerock,
@@ -27250,10 +27008,6 @@
 /turf/open/floor/cobblerock,
 /area/outdoors/town/rmh)
 "gKd" = (
-/obj/structure/fake_machine/merchantvend/public{
-	density = 0;
-	pixel_y = -32
-	},
 /obj/structure/table/church/m,
 /turf/open/floor/metal/alt,
 /area/outdoors/town/rmh)
@@ -27494,10 +27248,6 @@
 	},
 /turf/closed/wall/mineral/stonebrick,
 /area/outdoors/rmh_field/rmh_mageporch)
-"gQj" = (
-/obj/machinery/light/fueled/wallfire/candle/r,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/living)
 "gQr" = (
 /obj/structure/stairs/stone,
 /turf/open/floor/herringbone,
@@ -27773,8 +27523,8 @@
 /obj/structure/fluff/walldeco/bath/wallpipes/innie{
 	dir = 6
 	},
-/turf/open/floor/wood,
-/area/under/town/rmh/basement/townhall)
+/turf/open/floor/cobble,
+/area/under/town/rmh/basement/townhall/erp)
 "gWw" = (
 /obj/item/gem/blue,
 /turf/open/floor/hexstone,
@@ -27844,7 +27594,7 @@
 /turf/open/floor/ruinedwood/alizeria/tiles/wood28{
 	color = "#b3afaf"
 	},
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "gYb" = (
 /obj/structure/fluff/walldeco/bath/wallpipes/innie{
 	dir = 10
@@ -27905,6 +27655,7 @@
 /obj/item/storage/handbasket{
 	populate_contents = list(/obj/item/reagent_containers/food/snacks/chocolate,/obj/item/reagent_containers/food/snacks/chocolate,/obj/item/reagent_containers/food/snacks/chocolate,/obj/item/reagent_containers/food/snacks/chocolate,/obj/item/reagent_containers/food/snacks/chocolate,/obj/item/reagent_containers/food/snacks/chocolate,/obj/item/reagent_containers/food/snacks/chocolate,/obj/item/reagent_containers/food/snacks/chocolate,/obj/item/reagent_containers/food/snacks/chocolate)
 	},
+/obj/effect/decal/alizeria/decals/wooddecal3,
 /obj/effect/decal/alizeria/decals/wooddecal1,
 /turf/open/floor/ruinedwood,
 /area/indoors/town/rmh/tavern)
@@ -28017,16 +27768,9 @@
 /turf/open/water/sewer,
 /area/under/town/rmh/sewer)
 "haV" = (
-/obj/effect/decal/edge{
-	dir = 1;
-	color = "#3b3b3b"
-	},
-/obj/effect/decal/edge{
-	dir = 4;
-	color = "#522f26"
-	},
-/turf/open/floor/cobble,
-/area/outdoors/town/rmh)
+/obj/structure/fluff/railing/wood/east,
+/turf/open/floor/concrete,
+/area/under/town/rmh/sewer)
 "hbk" = (
 /obj/item/natural/wood/plank,
 /obj/item/weapon/pick/steel,
@@ -28138,15 +27882,20 @@
 	dir = 1;
 	color = "#3b3b3b"
 	},
-/obj/structure/fake_machine/scomm{
-	scom_tag = "Adventurers Guild"
+/obj/machinery/light/fueledstreet/orange/wall,
+/obj/structure/shisha/hookah{
+	pixel_x = -1;
+	pixel_y = 15
 	},
+/obj/structure/table/wood/fancy/purple,
 /turf/open/floor/tile/harem2,
 /area/indoors/town/rmh/tavern)
 "hdp" = (
-/obj/effect/decal/alizeria/decals/wooddecal3,
-/obj/machinery/light/fueled/torchholder/r,
-/turf/open/floor/ruinedwood,
+/obj/structure/door/red{
+	name = "Tavern's Warehouse"
+	},
+/obj/effect/mapping_helpers/access/keyset/town/inn,
+/turf/open/floor/woodturned,
 /area/indoors/town/rmh/tavern)
 "hdt" = (
 /obj/structure/chair/wood/alt/fancy/chair5{
@@ -28316,7 +28065,7 @@
 	name = "rivermist hollow flag"
 	},
 /turf/closed/wall/mineral/wooddark/end,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "hgz" = (
 /obj/effect/decal/carpet/kover_purple,
 /turf/open/floor/blocks/stonered,
@@ -28485,6 +28234,14 @@
 	},
 /turf/open/floor/herringbone,
 /area/outdoors/town/rmh)
+"hkc" = (
+/obj/effect/decal/edge_corner{
+	color = "#544C56";
+	dir = 2
+	},
+/obj/item/rope/spider_silk/tentacle_resin,
+/turf/open/floor/concrete,
+/area/under/town/rmh/basement/townhall/erp)
 "hkr" = (
 /obj/structure/flora/grass/herb/urtica,
 /turf/open/floor/grass/cold/winter,
@@ -28522,8 +28279,11 @@
 /turf/open/floor/dirt/road/snowy,
 /area/outdoors/rmh_field/oldmill)
 "hll" = (
-/turf/closed/wall/window/stained/alt,
-/area/indoors/town/rmh/merchant)
+/obj/effect/decal/cobbleedge/alt{
+	dir = 6
+	},
+/turf/open/floor/cobblerock,
+/area/outdoors/town/rmh)
 "hlu" = (
 /obj/structure/stairs/stone{
 	dir = 4
@@ -28605,30 +28365,12 @@
 	dir = 8
 	},
 /area/indoors/town/rmh/tavern)
-"hmF" = (
-/obj/structure/mannequin{
-	pixel_y = 32;
-	anchored = 1;
-	density = 0;
-	dir = 1
-	},
-/obj/structure/rack/rogue/shelf/alizeria/shelf2{
-	pixel_y = 0;
-	pixel_x = 32
-	},
-/turf/open/floor/ruinedwood/alizeria/tiles/wood29,
-/area/indoors/town/rmh/tavern)
 "hmM" = (
 /obj/machinery/light/fueled/firebowl/church{
 	pixel_y = -12
 	},
 /turf/closed/wall/mineral/stonebrick,
 /area/outdoors/rmh_magelake)
-"hmN" = (
-/obj/structure/bed/wool,
-/obj/item/bedsheet/fabric,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
 "hmQ" = (
 /obj/structure/stairs/stone{
 	dir = 4
@@ -28654,6 +28396,10 @@
 /obj/structure/fluff/railing/wood/east,
 /turf/open/floor/grass/cold/winter,
 /area/outdoors/rmh_eilistraee)
+"hnk" = (
+/obj/effect/decal/cleanable/dirt/paper,
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "hnl" = (
 /obj/structure/industrial_lift/tram,
 /obj/structure/fluff/railing/wood,
@@ -28737,6 +28483,11 @@
 /obj/item/weapon/hammer/iron,
 /turf/open/floor/hexstone,
 /area/indoors/cave/rmh_cave/minotaur)
+"hpA" = (
+/turf/closed/wall/mineral/wooddark/end{
+	dir = 8
+	},
+/area/indoors/town/rmh/town_hall/chamber1)
 "hpH" = (
 /obj/effect/decal/edge{
 	dir = 2;
@@ -28745,7 +28496,7 @@
 /obj/structure/table/wood/counter/end,
 /obj/item/clothing/ring/gold,
 /turf/open/floor/tile/harem1,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "hpM" = (
 /obj/structure/gate{
 	gid = "mazeone";
@@ -28762,11 +28513,12 @@
 /turf/open/floor/dirt/road/snowy,
 /area/outdoors/rmh_field/north_mountain)
 "hpV" = (
+/obj/structure/fluff/railing/border/east,
 /obj/effect/decal/borderfall{
-	pixel_y = -5
+	dir = 4
 	},
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
+/turf/open/floor/blocks/stonered,
+/area/indoors/town/rmh/merchant)
 "hqb" = (
 /obj/structure/table/wood/counter/alt,
 /obj/item/weapon/whip/cane,
@@ -28989,7 +28741,7 @@
 /obj/item/paper/scroll,
 /obj/item/natural/feather,
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "hvq" = (
 /turf/open/floor/metal/barograte,
 /area/under/town/rmh/basement/tavern)
@@ -29067,14 +28819,6 @@
 /obj/structure/flora/grass/thorn_bush,
 /turf/open/floor/grass/cold/winter,
 /area/outdoors/bog)
-"hwE" = (
-/obj/effect/decal/carpet/kover_darkred{
-	pixel_y = -16;
-	pixel_x = -8
-	},
-/obj/structure/rack/rogue/shelf/alizeria/shelf1,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
 "hwH" = (
 /turf/closed/wall/mineral/stone,
 /area/outdoors/rmh_field/basinruin)
@@ -29116,6 +28860,16 @@
 	},
 /turf/open/floor/cobblerock,
 /area/indoors/cave/rmh_cave/safezone)
+"hyn" = (
+/obj/structure/stairs/stone{
+	dir = 4
+	},
+/obj/structure/fluff/traveltile{
+	aportalgoesto = "podval_down";
+	aportalid = "podval_up"
+	},
+/turf/open/floor/tile,
+/area/under/town/rmh/basement/townhall/erp)
 "hyx" = (
 /obj/effect/decal/edge{
 	dir = 2;
@@ -29672,7 +29426,7 @@
 	},
 /obj/structure/fluff/wallclock,
 /turf/open/floor/ruinedwood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "hKJ" = (
 /obj/machinery/light/fueled/wallfire/candle/r,
 /turf/open/floor/wood,
@@ -29728,9 +29482,6 @@
 /obj/item/rope/net,
 /turf/open/water/sewer,
 /area/under/town/rmh/sewer)
-"hMk" = (
-/turf/open/floor/ruinedwood/alizeria/tiles/wood28,
-/area/indoors/town/rmh/tavern)
 "hMl" = (
 /obj/item/grown/log/tree/stick,
 /obj/effect/decal/cleanable/dirt/dust,
@@ -29814,7 +29565,7 @@
 	layer = 3.1
 	},
 /turf/open/floor/carpet/red,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "hNh" = (
 /obj/structure/window/openclose/reinforced,
 /obj/structure/curtain/red,
@@ -30146,17 +29897,6 @@
 /obj/effect/decal/alizeria/decals/wooddecal2,
 /turf/open/floor/ruinedwood/spiral,
 /area/indoors/town/rmh/living)
-"hTb" = (
-/obj/effect/decal/edge{
-	dir = 9;
-	color = "#522f26"
-	},
-/obj/effect/decal/edge{
-	dir = 5;
-	color = "#3b3b3b"
-	},
-/turf/open/floor/cobble,
-/area/outdoors/town/rmh)
 "hTs" = (
 /obj/structure/fluff/railing/corner/north_east,
 /turf/open/openspace,
@@ -30499,7 +30239,7 @@
 /turf/open/floor/ruinedwood/alizeria/tiles/wood28{
 	color = "#b3afaf"
 	},
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "ibe" = (
 /obj/structure/fluff/railing/corner/south_west,
 /obj/effect/decal/edge_corner{
@@ -30596,7 +30336,7 @@
 	},
 /obj/effect/abstract/holiday_decor/garland,
 /turf/open/floor/ruinedwood/darker,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "ids" = (
 /obj/machinery/light/fueledstreet/orange/wall,
 /obj/structure/flora/grass/brown,
@@ -30755,7 +30495,6 @@
 "ify" = (
 /obj/effect/decal/alizeria/decals/wooddecal2,
 /obj/effect/decal/alizeria/decals/wooddecal3,
-/obj/structure/table/wood/counter/alt,
 /turf/open/floor/wood,
 /area/indoors/town/rmh/tavern)
 "ifF" = (
@@ -31099,15 +30838,6 @@
 /obj/structure/carpet/navy,
 /turf/open/floor/church,
 /area/indoors/town/rmh/chapel/basement)
-"inv" = (
-/obj/structure/window/openclose/reinforced{
-	dir = 4
-	},
-/obj/structure/curtain/browncurtain/dir{
-	dir = 4
-	},
-/turf/open/floor/ruinedwood,
-/area/indoors/town/rmh/tavern)
 "inz" = (
 /obj/structure/spider/stickyweb,
 /turf/open/floor/crawl_space{
@@ -31126,10 +30856,6 @@
 "inM" = (
 /turf/open/water/pond,
 /area/indoors/cave/rmh_cave/cave_druid)
-"inT" = (
-/obj/structure/table/wood/plain_alt,
-/turf/open/floor/cobblerock,
-/area/outdoors/town/rmh)
 "inX" = (
 /obj/machinery/light/fueledstreet/orange/wall{
 	pixel_y = -32
@@ -31158,13 +30884,6 @@
 	},
 /turf/open/floor/tile/brick,
 /area/indoors/town/rmh/crafters_guild)
-"iov" = (
-/obj/effect/decal/cobblerockedge{
-	dir = 8
-	},
-/obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/hexstone,
-/area/indoors/town/rmh/merchant)
 "ioM" = (
 /obj/effect/decal/edge{
 	dir = 4;
@@ -31344,11 +31063,12 @@
 /turf/closed/wall/mineral/pipe,
 /area/indoors/town/rmh/chapel/basement)
 "iqZ" = (
-/obj/structure/fluff/walldeco/church/line{
-	dir = 8
+/obj/effect/decal/edge{
+	dir = 10;
+	color = "#522f26"
 	},
-/obj/structure/carpet/cyan,
-/turf/open/floor/church,
+/obj/structure/carpet/red,
+/turf/open/floor/blocks/stonered,
 /area/indoors/town/rmh/merchant)
 "ira" = (
 /obj/effect/decal/edge_corner{
@@ -31407,12 +31127,16 @@
 /turf/open/floor/church/gold,
 /area/indoors/town/rmh/bank)
 "ism" = (
-/obj/structure/fluff/walldeco/church/line{
-	dir = 4
+/obj/structure/carpet/purple,
+/obj/effect/decal/edge{
+	dir = 4;
+	color = "#522f26"
 	},
-/obj/structure/rack/shelf/biggest,
-/obj/machinery/light/fueled/wallfire/candle/blue/r,
-/turf/open/floor/church,
+/obj/structure/rack/rogue/shelf/alizeria/shelf2{
+	pixel_y = 0;
+	pixel_x = 32
+	},
+/turf/open/floor/blocks/stonered,
 /area/indoors/town/rmh/merchant)
 "isA" = (
 /turf/closed/wall/mineral/wooddark/slitted,
@@ -31498,7 +31222,7 @@
 /turf/closed/wall/mineral/wooddark/end{
 	dir = 4
 	},
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "itl" = (
 /obj/structure/fluff/railing/wood,
 /obj/structure/table/wood/plain_alt,
@@ -31987,7 +31711,7 @@
 	dir = 9
 	},
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "iAS" = (
 /obj/structure/chair/bench/church,
 /turf/open/floor/ruinedwood/spiral,
@@ -32161,12 +31885,6 @@
 /obj/structure/fluff/railing/wood/west,
 /turf/open/floor/grass/cold/winter,
 /area/outdoors/rmh_eilistraee)
-"iDz" = (
-/obj/structure/closet/crate/drawer{
-	lockid = "groom2"
-	},
-/turf/open/floor/ruinedwood/alizeria/tiles/wood29,
-/area/indoors/town/rmh/tavern)
 "iDC" = (
 /obj/structure/chair/wood/alt/fancy/chair5{
 	dir = 8
@@ -32862,7 +32580,7 @@
 	pixel_y = 32
 	},
 /turf/open/floor/carpet,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "iPh" = (
 /obj/machinery/light/fueledstreet/orange/wall,
 /obj/structure/rotation_piece/cog,
@@ -32889,7 +32607,7 @@
 	pixel_x = 8
 	},
 /turf/open/floor/woodturned,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "iQe" = (
 /obj/structure/closet/crate/chest/crafted,
 /obj/effect/mapping_helpers/access/keyset/garrison/general,
@@ -32936,13 +32654,12 @@
 	},
 /turf/open/floor/dirt/road/snowy,
 /area/outdoors/rmh_air)
+"iRl" = (
+/turf/open/floor/metal/barograte,
+/area/under/town/rmh/basement/townhall/erp)
 "iRn" = (
 /turf/open/floor/grass/cold/winter,
 /area/outdoors/rmh_field/tavel/swamps)
-"iRu" = (
-/obj/machinery/light/fueled/wallfire/candle/r,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
 "iRK" = (
 /obj/structure/window/openclose/reinforced{
 	dir = 4
@@ -32980,6 +32697,9 @@
 	},
 /turf/open/floor/metal/barograte,
 /area/under/town/rmh/sewer)
+"iSA" = (
+/turf/closed/wall/mineral/decorstone,
+/area/under/town/rmh/basement/townhall/erp)
 "iSD" = (
 /obj/structure/bondage/x_pillory,
 /obj/structure/fluff/fibermat/square{
@@ -33046,12 +32766,19 @@
 /obj/structure/fluff/railing/corner/south_west,
 /turf/open/floor/woodturned,
 /area/indoors/town/rmh/craft/blacksmith)
+"iTX" = (
+/obj/effect/decal/alizeria/decals/wooddecal3,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/ruinedwood/alizeria/tiles/wood28{
+	color = "#b3afaf"
+	},
+/area/indoors/town/rmh/town_hall/office)
 "iUe" = (
 /obj/structure/fake_machine/scomm{
 	scom_tag = "City Hall - Burgmeister's Chamber"
 	},
 /turf/open/floor/carpet,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "iUy" = (
 /obj/machinery/light/fueledstreet/orange/wall,
 /obj/structure/rack,
@@ -33177,10 +32904,6 @@
 /obj/structure/closet/crate/chest/neu,
 /turf/open/floor/woodturned,
 /area/indoors/town/rmh/living)
-"iXd" = (
-/obj/structure/rack/shelf/biggest,
-/turf/open/floor/blocks/stonered,
-/area/indoors/town/rmh/merchant)
 "iXh" = (
 /obj/structure/vine,
 /turf/closed/mineral/bedrock{
@@ -33490,12 +33213,6 @@
 	},
 /turf/open/floor/tile/brick,
 /area/under/town/rmh/basement/tavern)
-"jfd" = (
-/obj/machinery/light/fueled/wallfire/candle{
-	pixel_y = -32
-	},
-/turf/open/floor/carpet/red,
-/area/indoors/town/rmh/tavern)
 "jfe" = (
 /obj/structure/fluff/walldeco/gear{
 	pixel_y = 24
@@ -33625,11 +33342,11 @@
 /turf/open/floor/blocks/stonered,
 /area/indoors/town/rmh)
 "jhA" = (
-/obj/effect/decal/cobblerockedge{
-	dir = 5
+/obj/effect/decal/cobbleedge/alt{
+	dir = 4
 	},
-/turf/open/floor/hexstone,
-/area/indoors/town/rmh/merchant)
+/turf/open/floor/cobblerock,
+/area/outdoors/town/rmh)
 "jhU" = (
 /obj/effect/decal/edge{
 	dir = 4;
@@ -34061,11 +33778,6 @@
 /obj/item/natural/stone,
 /turf/open/floor/cobblerock,
 /area/indoors/cave/rmh_cave/to_underdark)
-"jpu" = (
-/obj/structure/table/wood/plain/alto,
-/obj/structure/carpet/purple,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
 "jpB" = (
 /obj/structure/fluff/railing/stonewall{
 	pixel_y = -2
@@ -34233,8 +33945,23 @@
 /turf/open/floor/church,
 /area/outdoors/rmh_eilistraee)
 "jsC" = (
-/turf/open/floor/tile/tilerg,
-/area/under/town/rmh/basement/townhall)
+/obj/structure/table/vtable,
+/obj/machinery/light/fueled/wallfire/candle/blue/l,
+/obj/effect/decal/edge{
+	color = "#544C56";
+	dir = 2
+	},
+/obj/item/paper,
+/obj/item/paper,
+/obj/item/paper,
+/obj/item/paper,
+/obj/item/paper/scroll,
+/obj/item/paper/scroll,
+/obj/item/paper/scroll,
+/obj/item/paper/scroll,
+/obj/item/natural/feather,
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "jsH" = (
 /obj/structure/closet/crate/chest/wicker,
 /obj/item/reagent_containers/glass/bowl,
@@ -34331,10 +34058,6 @@
 /obj/item/flint,
 /turf/open/floor/ruinedwood/herringbone_clear,
 /area/indoors/town/rmh/library)
-"jvt" = (
-/obj/effect/decal/cleanable/debris/stone,
-/turf/open/floor/cobblerock,
-/area/indoors/town/rmh/merchant)
 "jvw" = (
 /obj/effect/landmark/start/adventurerlate{
 	dir = 8
@@ -34489,7 +34212,7 @@
 	pixel_y = 32
 	},
 /turf/open/floor/woodturned,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "jyQ" = (
 /obj/structure/flora/tree/pine{
 	icon_state = "pine3-snow"
@@ -34503,22 +34226,12 @@
 /turf/open/floor/ruinedwood,
 /area/indoors/town/rmh/library)
 "jzs" = (
-/obj/effect/decal/edge{
-	dir = 8;
-	color = "#522f26"
-	},
-/obj/structure/table/wood/reinf_long{
-	dir = 1;
-	pixel_y = 1
-	},
+/obj/structure/mannequin/male,
 /obj/structure/rack/rogue/shelf/alizeria/shelf1{
 	pixel_y = 0;
 	pixel_x = -32
 	},
-/obj/machinery/light/fueled/wallfire/floorcandle/alt{
-	pixel_x = -32
-	},
-/turf/open/floor/blocks/stonered,
+/turf/open/floor/woodturned,
 /area/indoors/town/rmh/merchant)
 "jzy" = (
 /turf/closed/wall/mineral/stone/moss/red,
@@ -34659,16 +34372,6 @@
 	},
 /turf/open/floor/concrete,
 /area/under/town/rmh/sewer)
-"jDu" = (
-/obj/structure/mannequin{
-	pixel_y = 32;
-	anchored = 1;
-	density = 0;
-	dir = 1
-	},
-/obj/structure/chair/stool/crafted,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood21,
-/area/indoors/town/rmh/tavern)
 "jDC" = (
 /obj/effect/decal/alizeria/decals/wooddecal6,
 /obj/effect/decal/alizeria/decals/wooddecal7,
@@ -34794,8 +34497,8 @@
 /obj/structure/fluff/walldeco/bath/wallpipes/innie{
 	dir = 5
 	},
-/turf/open/floor/wood,
-/area/under/town/rmh/basement/townhall)
+/turf/open/floor/cobble,
+/area/under/town/rmh/basement/townhall/erp)
 "jFI" = (
 /obj/effect/decal/cleanable/debris/stone,
 /obj/effect/decal/cobbleedge{
@@ -34815,14 +34518,6 @@
 "jFM" = (
 /turf/open/floor/churchmarble,
 /area/outdoors/rmh_eilistraee)
-"jFT" = (
-/obj/structure/door/fancy{
-	name = "Guild Master's Chambers"
-	},
-/obj/effect/mapping_helpers/access/keyset/town/gaffer,
-/obj/effect/mapping_helpers/access/locker,
-/turf/open/floor/concrete,
-/area/indoors/town/rmh/tavern)
 "jFY" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/grass/cold/winter,
@@ -34936,10 +34631,11 @@
 /turf/open/floor/woodturned,
 /area/indoors/town/rmh/craft/apothecary)
 "jHw" = (
-/obj/structure/rack/shelf/biggest,
-/obj/effect/decal/alizeria/decals/wooddecal3,
-/obj/effect/decal/alizeria/decals/wooddecal1,
-/turf/open/floor/ruinedwood,
+/obj/effect/decal/edge{
+	dir = 1;
+	color = "#522f26"
+	},
+/turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/tavern)
 "jHC" = (
 /obj/structure/bed/wool,
@@ -35017,6 +34713,7 @@
 	dir = 4;
 	color = "#3b3b3b"
 	},
+/mob/living/simple_animal/town_banker/brigitta,
 /turf/open/floor/desert/deserttile/tilegreyblu,
 /area/indoors/town/rmh/bank)
 "jJs" = (
@@ -35191,15 +34888,16 @@
 	},
 /area/indoors/town/rmh/crafters_guild)
 "jLY" = (
-/obj/effect/decal/edge_corner{
+/obj/effect/decal/edge{
 	dir = 1;
-	color = "#522f26";
-	pixel_y = 0
+	color = "#522f26"
 	},
-/obj/structure/fluff/clutter/shrub/red{
-	pixel_y = 15
+/obj/structure/rack/shelf/biggest,
+/obj/item/natural/feather,
+/obj/structure/fluff/walldeco/painting/castle{
+	pixel_y = 32
 	},
-/turf/open/floor/blocks/stonered/tiny,
+/turf/open/floor/blocks/stonered,
 /area/indoors/town/rmh/merchant)
 "jMe" = (
 /obj/effect/decal/alizeria/decals/wooddecal1,
@@ -35231,8 +34929,11 @@
 /turf/open/floor/dirt/snowy,
 /area/outdoors/rmh_field/oldmill)
 "jNP" = (
-/turf/open/floor/tile/tilerg,
-/area/indoors/town/rmh/tavern)
+/obj/structure/fake_machine/atm{
+	pixel_y = 0
+	},
+/turf/closed/wall/mineral/wooddark,
+/area/indoors/town/rmh/merchant)
 "jNQ" = (
 /obj/structure/fluff/walldeco/gear{
 	pixel_y = 24
@@ -35501,14 +35202,6 @@
 /mob/living/carbon/human/species/skeleton/npc/hard,
 /turf/closed/mineral,
 /area/indoors/cave/rmh_cave/northern)
-"jSA" = (
-/obj/structure/rack/rogue/shelf/alizeria/shelf2,
-/obj/item/candle/tin{
-	pixel_y = 30;
-	pixel_x = 7
-	},
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
 "jSE" = (
 /obj/structure/fluff/littlebanners{
 	pixel_y = -6
@@ -36045,7 +35738,7 @@
 	dir = 1
 	},
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "kdM" = (
 /obj/structure/fluff/walldeco/gear{
 	pixel_y = 24
@@ -36078,7 +35771,7 @@
 /obj/item/servant_bell/lord,
 /obj/item/scomstone/garrison,
 /turf/open/floor/carpet,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "keG" = (
 /obj/effect/decal/cleanable/debris/stone,
 /turf/open/floor/cobblerock,
@@ -36213,10 +35906,6 @@
 	dir = 4
 	},
 /obj/machinery/light/fueled/torchholder/l,
-/obj/structure/lever/hidden/keep{
-	pixel_x = -32;
-	redstone_id = "library"
-	},
 /turf/open/floor/ruinedwood/spiral,
 /area/under/town/rmh/basement/townhall)
 "kgF" = (
@@ -36560,6 +36249,23 @@
 	},
 /turf/open/floor/tile/diamond,
 /area/indoors/town/rmh/living)
+"koE" = (
+/obj/machinery/essence/test_tube{
+	pixel_x = -7;
+	pixel_y = 16
+	},
+/obj/machinery/essence/research_matrix{
+	pixel_y = 0
+	},
+/obj/machinery/essence/divider{
+	pixel_y = 6;
+	pixel_x = -1
+	},
+/obj/structure/fluff/walldeco/bath/wallpipes/outie,
+/obj/structure/fluff/walldeco/bath/wallpipes/innie,
+/obj/machinery/light/fueled/wallfire/candle/blue/l,
+/turf/open/floor/metal/alt,
+/area/under/town/rmh/basement/townhall/erp)
 "koH" = (
 /obj/effect/decal/cleanable/debris/stone,
 /obj/effect/decal/cleanable/dirt/paper,
@@ -36569,7 +36275,7 @@
 /obj/structure/fluff/railing/corner/north_east,
 /obj/effect/decal/alizeria/decals/wooddecal2,
 /turf/open/floor/carpet/lord/right,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "koM" = (
 /turf/open/floor/carpet/royalblack,
 /area/indoors/town/rmh/chapel/basement)
@@ -36591,10 +36297,6 @@
 	},
 /turf/open/floor/cobblerock,
 /area/outdoors/town/rmh)
-"kpg" = (
-/obj/structure/flora/grass/brown,
-/turf/open/floor/grass/cold,
-/area/outdoors/town/rmh/roofs)
 "kpo" = (
 /obj/structure/fluff/walldeco/bath/wallpipes/outie{
 	dir = 8
@@ -36843,6 +36545,9 @@
 "kvd" = (
 /turf/open/floor/wood,
 /area/indoors/town/rmh/library)
+"kvn" = (
+/turf/closed/wall/mineral/pipe,
+/area/under/town/rmh/basement/townhall/erp)
 "kvq" = (
 /obj/machinery/light/fueled/hearth,
 /turf/open/floor/blocks/stonered/tiny,
@@ -37285,7 +36990,7 @@
 	dir = 9
 	},
 /turf/open/floor/carpet/lord/right,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "kCk" = (
 /obj/structure/water_pipe{
 	plane = -10
@@ -37336,9 +37041,15 @@
 /turf/open/floor/tile/tilerg,
 /area/under/town/rmh/sewer)
 "kDd" = (
-/obj/structure/stockpile_storage/metal,
-/turf/open/floor/concrete,
-/area/under/town/rmh/basement/townhall)
+/obj/structure/fluff/walldeco/med6{
+	pixel_x = -32
+	},
+/obj/structure/fluff/walldeco/bath/wallpipes/innie{
+	dir = 4
+	},
+/obj/item/rope/spider_silk/tentacle_resin,
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "kDl" = (
 /obj/structure/fluff/walldeco/bath/wallpipes/innie{
 	dir = 10
@@ -37366,6 +37077,9 @@
 	color = "#b3afaf"
 	},
 /area/indoors/town/rmh/tavern)
+"kDW" = (
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "kEF" = (
 /obj/item/natural/rock,
 /turf/open/floor/herringbone,
@@ -37486,11 +37200,6 @@
 	},
 /turf/open/floor/cobblerock,
 /area/indoors/cave/rmh_cave/minotaur)
-"kGZ" = (
-/obj/structure/chair/stool,
-/obj/machinery/light/fueled/wallfire/candle,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/living)
 "kHh" = (
 /turf/open/floor/mushroom/green,
 /area/indoors/cave/rmh_cave/northern)
@@ -37521,7 +37230,7 @@
 	},
 /obj/structure/fluff/railing/corner/south_west,
 /turf/open/floor/woodturned,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "kHY" = (
 /obj/item/natural/stoneblock,
 /obj/structure/barricade/wooden/crude{
@@ -37582,17 +37291,20 @@
 	},
 /turf/open/dungeon_trap,
 /area/under/town/rmh/sewer)
+"kJo" = (
+/obj/structure/window/harem3{
+	name = "tough tall window";
+	damage_deflection = 10;
+	max_integrity = 500
+	},
+/obj/structure/bars/wood,
+/turf/open/floor/ruinedwood/darker,
+/area/indoors/town/rmh/town_hall/office)
 "kJq" = (
 /obj/effect/decal/cleanable/debris/stone,
 /obj/machinery/light/fueled/torchholder/r,
 /turf/open/floor/cobblerock,
 /area/indoors/cave/rmh_cave/northern)
-"kJv" = (
-/obj/structure/stairs/ccwdown{
-	dir = 4
-	},
-/turf/open/floor/tile/tilerg,
-/area/indoors/town/rmh/tavern)
 "kJw" = (
 /obj/structure/fluff/traveltile{
 	aportalgoesto = "mapdesert";
@@ -37831,7 +37543,7 @@
 /area/outdoors/rmh_field/oldmill)
 "kOo" = (
 /turf/open/floor/carpet/lord/center,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "kOq" = (
 /obj/effect/decal/edge_corner{
 	dir = 4;
@@ -37944,12 +37656,6 @@
 "kQi" = (
 /turf/open/floor/tile,
 /area/under/town/rmh/basement/townhall)
-"kQj" = (
-/obj/structure/window/openclose/reinforced{
-	dir = 2
-	},
-/turf/open/floor/ruinedwood,
-/area/indoors/town/rmh/tavern)
 "kQk" = (
 /obj/effect/decal/edge_corner{
 	dir = 1;
@@ -37970,7 +37676,7 @@
 /obj/effect/decal/alizeria/decals/wooddecal1,
 /obj/effect/decal/alizeria/decals/wooddecal3,
 /turf/open/floor/ruinedwood/alizeria/tiles/wood21,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "kQv" = (
 /obj/structure/fluff/walldeco/customflag{
 	name = "rivermist hollow flag";
@@ -38665,9 +38371,6 @@
 	pixel_y = 7;
 	dir = 1
 	},
-/obj/structure/fake_machine/rune_insurance{
-	pixel_y = 28
-	},
 /turf/open/floor/church,
 /area/indoors/town/rmh/chapel/basement)
 "lcQ" = (
@@ -38995,11 +38698,11 @@
 /turf/open/floor/naturalstone,
 /area/indoors/cave/rmh_cave/cave_druid)
 "lix" = (
-/obj/effect/decal/cobblerockedge{
+/obj/effect/decal/cobbleedge/alt{
 	dir = 10
 	},
-/turf/open/floor/hexstone,
-/area/indoors/town/rmh/merchant)
+/turf/open/floor/cobblerock,
+/area/outdoors/town/rmh)
 "liy" = (
 /obj/item/weapon/hammer/iron,
 /turf/open/floor/ruinedwood/darker,
@@ -39152,14 +38855,9 @@
 /turf/open/floor/metal/alt,
 /area/outdoors/town/rmh)
 "llu" = (
-/obj/machinery/light/fueledstreet/orange/wall{
-	dir = 4
-	},
-/obj/structure/fluff/railing/stonewall{
-	dir = 2
-	},
-/turf/open/floor/grass/cold/winter,
-/area/outdoors/town/rmh)
+/obj/effect/decal/alizeria/decals/wooddecal3,
+/turf/open/floor/ruinedwood,
+/area/indoors/town/rmh/tavern)
 "llA" = (
 /obj/item/natural/rock/random_ore,
 /turf/open/floor/naturalstone,
@@ -39528,7 +39226,7 @@
 /obj/structure/fluff/walldeco/bath/wallpipes/innie{
 	dir = 6
 	},
-/turf/open/floor/tile/tilerg,
+/turf/open/floor/concrete,
 /area/under/town/rmh/basement/townhall)
 "luW" = (
 /obj/effect/decal/edge{
@@ -39592,6 +39290,13 @@
 /obj/structure/chair/bench/couch/middle,
 /turf/open/floor/tile/diamond/blue,
 /area/indoors/town/rmh/magician)
+"lwq" = (
+/obj/effect/decal/edge{
+	color = "#544C56";
+	dir = 8
+	},
+/turf/open/floor/concrete,
+/area/under/town/rmh/basement/townhall/erp)
 "lwJ" = (
 /turf/closed/wall/mineral/stone,
 /area/indoors/town/rmh/craft/apothecary)
@@ -39672,12 +39377,11 @@
 /turf/open/floor/grass/cold/winter,
 /area/outdoors/town/rmh)
 "lyO" = (
-/obj/structure/fluff/walldeco/church/line{
-	dir = 1
+/obj/structure/fake_machine/merchantvend{
+	density = 0;
+	pixel_y = 24
 	},
-/obj/structure/rack,
-/obj/structure/rack/shelf/big,
-/turf/open/floor/church,
+/turf/open/floor/concrete,
 /area/indoors/town/rmh/merchant)
 "lza" = (
 /obj/effect/decal/alizeria/decals/wooddecal1,
@@ -39700,7 +39404,7 @@
 	},
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/tile/harem1,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "lzl" = (
 /obj/structure/flora/grass/bush/tundra,
 /turf/open/floor/grass/cold/winter,
@@ -40057,10 +39761,10 @@
 /turf/open/floor/concrete,
 /area/indoors/town/rmh/tavern)
 "lGo" = (
-/obj/structure/fluff/railing/stonewall{
-	dir = 10
+/obj/structure/fake_machine/scomm{
+	scom_tag = "Waterdeep Street"
 	},
-/turf/open/floor/cobblerock,
+/turf/open/floor/metal/alt,
 /area/outdoors/town/rmh)
 "lGq" = (
 /obj/structure/stairs{
@@ -40115,13 +39819,11 @@
 /turf/open/floor/cobblerock,
 /area/under/town/rmh/sewer)
 "lHC" = (
-/obj/machinery/light/fueled/wallfire/candle/r,
-/obj/effect/decal/cobblerockedge{
+/obj/effect/decal/cobbleedge/alt{
 	dir = 8
 	},
-/obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/hexstone,
-/area/indoors/town/rmh/merchant)
+/turf/open/floor/cobblerock,
+/area/outdoors/town/rmh)
 "lHE" = (
 /obj/effect/decal/cleanable/dirt/leafs,
 /turf/open/floor/rooftop/green{
@@ -40139,7 +39841,7 @@
 	},
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/carpet,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "lHQ" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/dirt/snowy,
@@ -40435,6 +40137,9 @@
 /obj/structure/flora/gemcrystals/lapiz,
 /turf/open/floor/cobblerock,
 /area/indoors/cave/rmh_cave/mine)
+"lOs" = (
+/turf/open/water/ocean,
+/area/indoors/cave/rmh_cave/west)
 "lOF" = (
 /turf/closed/wall/mineral/roofwall/outercorner,
 /area/indoors/town/rmh)
@@ -40471,7 +40176,7 @@
 	max_integrity = 500
 	},
 /turf/open/floor/ruinedwood/darker,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "lPx" = (
 /obj/effect/decal/cleanable/dirt/paper,
 /obj/effect/decal/edge{
@@ -40608,9 +40313,9 @@
 /turf/open/floor/carpet/purple,
 /area/indoors/town/rmh/bank)
 "lSz" = (
-/obj/structure/fluff/fibermat/round,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
+/obj/structure/carpet/cyan,
+/turf/open/floor/blocks/stonered,
+/area/indoors/town/rmh/merchant)
 "lSC" = (
 /obj/structure/spider/stickyweb,
 /obj/structure/spider/stickyweb,
@@ -41076,10 +40781,6 @@
 /obj/structure/hotspring/border,
 /turf/open/water/clean,
 /area/indoors/cave/rmh_cave/cave_druid)
-"mbJ" = (
-/obj/structure/fake_machine/vendor/merchant,
-/turf/closed/wall/mineral/decostone/cand,
-/area/indoors/town/rmh/merchant)
 "mbK" = (
 /obj/effect/decal/cobbleedge{
 	dir = 10;
@@ -41208,32 +40909,15 @@
 /turf/open/floor/ruinedwood/herringbone_clear,
 /area/indoors/town/rmh/library)
 "meB" = (
-/obj/machinery/light/fueled/wallfire/candle/l,
-/obj/item/weapon/shield/heater{
-	anchored = 1;
-	name = "wall shield";
-	pixel_x = -32
-	},
-/obj/structure/rack/rogue/shelf/alizeria/shelf1,
 /obj/effect/decal/edge_corner{
 	dir = 8;
 	color = "#3b3b3b"
 	},
-/obj/item/carvedgem/shell/fancyvase{
-	pixel_y = 42;
-	pixel_x = 7
-	},
-/obj/item/quest_compass{
-	pixel_x = -7;
-	pixel_y = 32
-	},
-/obj/item/quest_compass{
-	pixel_x = -7;
-	pixel_y = 32
-	},
-/obj/item/quest_compass{
-	pixel_x = -7;
-	pixel_y = 32
+/obj/structure/chair/bench/couchamagenta,
+/obj/structure/fluff/pillow/magenta{
+	layer = 3;
+	dir = 1;
+	pixel_y = -3
 	},
 /turf/open/floor/tile/harem2,
 /area/indoors/town/rmh/tavern)
@@ -41364,12 +41048,6 @@
 /obj/structure/fluff/railing/wood/east,
 /turf/open/floor/ruinedwood/spiral,
 /area/outdoors/town/rmh)
-"mgR" = (
-/obj/structure/fluff/walldeco/painting/moon{
-	pixel_y = 32
-	},
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
 "mgU" = (
 /obj/structure/bars/steel,
 /obj/structure/bars/pipe{
@@ -41420,16 +41098,8 @@
 	},
 /area/indoors/town/rmh/craft/artificer)
 "mhr" = (
-/obj/effect/decal/edge_corner{
-	dir = 4;
-	color = "#522f26"
-	},
-/obj/structure/fluff/walldeco/painting/castle{
-	pixel_y = -32;
-	layer = 2
-	},
-/obj/structure/carpet/red,
-/turf/open/floor/blocks/stonered/tiny,
+/obj/structure/carpet/purple,
+/turf/open/floor/woodturned,
 /area/indoors/town/rmh/merchant)
 "mhJ" = (
 /turf/open/floor/ruinedwood/spiral,
@@ -41465,12 +41135,6 @@
 /obj/structure/water_pipe,
 /turf/closed/wall/mineral/pipe,
 /area/indoors/town/rmh/craft/artificer)
-"miS" = (
-/obj/machinery/light/fueled/wallfire{
-	pixel_y = 32
-	},
-/turf/open/floor/tile/tilerg,
-/area/indoors/town/rmh/tavern)
 "mjc" = (
 /obj/effect/decal/edge{
 	color = "#7a684b";
@@ -41601,7 +41265,7 @@
 	pixel_y = 0
 	},
 /turf/open/floor/carpet/lord/center,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "mli" = (
 /obj/structure/window,
 /turf/open/floor/woodturned,
@@ -41982,13 +41646,6 @@
 /obj/structure/fluff/statue/gargoyle/moss,
 /turf/open/floor/cobble,
 /area/under/town/rmh/sewer)
-"msj" = (
-/obj/effect/decal/edge{
-	color = "#7a684b";
-	dir = 4
-	},
-/turf/open/floor/sandstone,
-/area/indoors/town/rmh/tavern)
 "msk" = (
 /obj/structure/bed/wool/double,
 /obj/item/bedsheet/fabric_double,
@@ -42106,10 +41763,6 @@
 /obj/structure/closet/dirthole/closed,
 /turf/open/floor/dirt/road/snowy,
 /area/outdoors/exposed/rmh/chapel)
-"mvQ" = (
-/obj/structure/table/wood/smooth,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/living)
 "mvZ" = (
 /obj/structure/fluff/walldeco/bath/wallpipes/outie{
 	dir = 8
@@ -42361,12 +42014,17 @@
 /turf/open/floor/woodturned,
 /area/indoors/town/rmh/living)
 "mAv" = (
-/obj/structure/lever/hidden/keep{
-	pixel_y = 32;
-	redstone_id = "library"
+/obj/structure/chair/wood/zybantine,
+/obj/structure/fluff/walldeco/chains{
+	icon_state = "chains3";
+	pixel_y = -4
 	},
-/turf/open/floor/concrete,
-/area/under/town/rmh/basement/townhall)
+/obj/structure/fluff/walldeco/chains{
+	icon_state = "chains7";
+	pixel_y = -4
+	},
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "mAB" = (
 /obj/item/natural/rock,
 /turf/open/floor/grass/cold/winter,
@@ -42453,7 +42111,7 @@
 	dir = 8
 	},
 /turf/open/floor/ruinedwood/darker,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "mCc" = (
 /obj/item/storage/sack,
 /turf/open/floor/ruinedwood/turned/darker,
@@ -42638,7 +42296,7 @@
 /obj/effect/decal/alizeria/decals/wooddecal3,
 /obj/structure/carpet/red,
 /turf/open/floor/ruinedwood/alizeria/tiles/wood21,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "mFo" = (
 /obj/effect/decal/alizeria/decals/wooddecal1,
 /obj/structure/chair/alizeriadecor/stool1,
@@ -43251,12 +42909,16 @@
 /turf/open/floor/church,
 /area/under/rmh_dungeon/underdarkmaze)
 "mRs" = (
-/obj/structure/table/wood/plain/alto,
-/obj/item/reagent_containers/glass/carafe/silver/redwine{
-	pixel_y = 8
+/obj/effect/decal/edge_corner{
+	dir = 4;
+	color = "#522f26"
 	},
-/obj/structure/carpet/purple,
-/turf/open/floor/wood,
+/obj/structure/lever/wall{
+	dir = 2;
+	redstone_id = "innshutter";
+	pixel_x = 32
+	},
+/turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/tavern)
 "mRG" = (
 /obj/structure/closet/crate/chest/wicker,
@@ -43445,16 +43107,6 @@
 /obj/structure/chair/bench/church/smallbench,
 /turf/open/floor/dirt/road/snowy,
 /area/outdoors/rmh_air)
-"mWo" = (
-/obj/structure/mannequin{
-	pixel_y = 23;
-	anchored = 1;
-	density = 0;
-	pixel_x = -8
-	},
-/obj/structure/carpet/purple,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
 "mWB" = (
 /obj/structure/table/wood/plain/alt,
 /obj/item/reagent_containers/glass/bowl,
@@ -44059,25 +43711,17 @@
 /turf/open/floor/woodturned,
 /area/indoors/town/rmh/garrison)
 "njO" = (
-/obj/effect/decal/edge{
-	dir = 8;
-	color = "#522f26"
-	},
 /obj/structure/table/wood/reinf_long{
-	dir = 1;
-	pixel_y = -2;
-	layer = 2.81
+	dir = 8
 	},
-/obj/structure/bookcase/random_recipes{
-	density = 0;
-	opacity = 0;
-	pixel_x = -32;
-	random_books = 0
+/obj/structure/fluff/wallclock/l,
+/obj/effect/decal/edge_corner{
+	dir = 2;
+	color = "#522f26";
+	pixel_y = 0
 	},
-/obj/structure/fluff/clutter/teapot{
-	pixel_y = -3
-	},
-/turf/open/floor/blocks/stonered,
+/obj/machinery/light/fueled/wallfire/floorcandle,
+/turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/merchant)
 "njV" = (
 /obj/structure/fluff/railing/border,
@@ -44170,10 +43814,6 @@
 /obj/item/reagent_containers/food/snacks/rotten/meat,
 /turf/open/floor/concrete,
 /area/under/town/rmh/sewer)
-"nlJ" = (
-/obj/structure/fluff/railing/wood,
-/turf/open/floor/wood,
-/area/under/rmh_bedrock)
 "nlK" = (
 /obj/structure/fermentation_keg/avarrice,
 /turf/open/floor/wood,
@@ -44674,6 +44314,16 @@
 /obj/structure/stairs,
 /turf/open/floor/ruinedwood/turned,
 /area/indoors/town/rmh/merchant)
+"nxB" = (
+/obj/effect/decal/cleanable/dirt/paper{
+	dir = 1
+	},
+/obj/machinery/light/fueled/wallfire/candle/blue/l,
+/obj/structure/fluff/walldeco/bath/wallpipes/innie{
+	dir = 5
+	},
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "nxD" = (
 /obj/machinery/light/fueled/torchholder/l,
 /turf/open/floor/cobblerock,
@@ -44852,7 +44502,7 @@
 "nAY" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/ruinedwood/alizeria/tiles/wood21,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "nBb" = (
 /obj/structure/fluff/railing/border,
 /turf/open/openspace,
@@ -44895,12 +44545,10 @@
 /turf/open/floor/dirt/road/snowy,
 /area/outdoors/town/rmh)
 "nBO" = (
-/obj/structure/door/window{
-	name = "Merchant Shop"
+/obj/structure/window/harem1{
+	name = "coloured window"
 	},
-/obj/effect/mapping_helpers/access/keyset/town/merchant,
-/obj/effect/mapping_helpers/access/locker,
-/turf/open/floor/woodturned,
+/turf/open/floor/ruinedwood,
 /area/indoors/town/rmh/merchant)
 "nBS" = (
 /obj/structure/fluff/railing/stonewall{
@@ -45079,15 +44727,12 @@
 /area/under/rmh_dungeon/underdarkmaze)
 "nGE" = (
 /obj/effect/decal/edge{
-	color = "#7a684b";
-	dir = 4
-	},
-/obj/effect/decal/carpet/kover_purple{
 	dir = 4;
-	pixel_x = -13;
-	pixel_y = 0
+	color = "#522f26"
 	},
-/turf/open/floor/sandstone,
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/light/fueled/wallfire/candle/r,
+/turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/tavern)
 "nGI" = (
 /turf/closed/wall/mineral/stonebrick,
@@ -45118,6 +44763,14 @@
 "nGT" = (
 /turf/closed/wall/mineral/wooddark/vertical,
 /area/indoors/cave/rmh_cave/mine)
+"nHr" = (
+/obj/effect/decal/edge{
+	color = "#544C56";
+	dir = 4
+	},
+/obj/machinery/light/fueled/wallfire/candle/blue/r,
+/turf/open/floor/concrete,
+/area/under/town/rmh/basement/townhall/erp)
 "nHt" = (
 /obj/effect/decal/edge{
 	dir = 1;
@@ -45352,6 +45005,9 @@
 	},
 /turf/open/floor/cobblerock,
 /area/outdoors/town/rmh)
+"nMy" = (
+/turf/closed/wall/mineral/wooddark/vertical,
+/area/indoors/town/rmh/town_hall/office)
 "nMD" = (
 /obj/structure/bed/hay,
 /obj/structure/bed/hay{
@@ -45444,7 +45100,7 @@
 /obj/structure/curtain/red,
 /obj/structure/carpet/red,
 /turf/open/floor/carpet,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "nPq" = (
 /obj/effect/decal/alizeria/decals/wooddecal2,
 /obj/effect/decal/alizeria/decals/wooddecal3,
@@ -45492,6 +45148,18 @@
 /obj/structure/flora/ausbushes/ywflowers,
 /turf/open/floor/dirt/road,
 /area/indoors/town/rmh/chapel/basement)
+"nQb" = (
+/obj/effect/decal/edge{
+	dir = 1;
+	color = "#522f26"
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/edge{
+	dir = 2;
+	color = "#522f26"
+	},
+/turf/open/floor/blocks/stonered/tiny,
+/area/indoors/town/rmh/tavern)
 "nQe" = (
 /obj/effect/landmark/quest_spawner/easy,
 /turf/open/floor/grass/cold/winter,
@@ -45592,7 +45260,7 @@
 /area/under/town/rmh/sewer)
 "nRZ" = (
 /obj/machinery/light/fueledstreet/orange/wall,
-/turf/open/floor/tile/tilerg,
+/turf/open/floor/concrete,
 /area/under/town/rmh/basement/townhall)
 "nSc" = (
 /obj/effect/decal/carpet/square/black{
@@ -45624,7 +45292,7 @@
 	damage_deflection = 10
 	},
 /turf/open/floor/ruinedwood/darker,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "nSI" = (
 /obj/effect/decal/edge_corner{
 	dir = 8;
@@ -45687,6 +45355,14 @@
 	},
 /turf/open/floor/concrete,
 /area/indoors/town/rmh/living)
+"nTo" = (
+/obj/structure/door/fancy{
+	name = "Burgomaster's Chambers"
+	},
+/obj/effect/mapping_helpers/access/keyset/manor/lord,
+/obj/effect/mapping_helpers/access/locker,
+/turf/open/floor/tile,
+/area/indoors/town/rmh/town_hall/office)
 "nTw" = (
 /obj/structure/door/iron/bars,
 /obj/effect/mapping_helpers/access/keyset/town/artificer,
@@ -45694,16 +45370,14 @@
 /turf/open/floor/concrete,
 /area/indoors/town/rmh/craft/artificer)
 "nTM" = (
-/obj/effect/decal/edge_corner{
-	dir = 2;
-	color = "#522f26";
-	pixel_y = 0
-	},
 /obj/structure/mannequin/male/female,
+/obj/structure/rack/rogue/shelf/alizeria/shelf2{
+	pixel_y = -32
+	},
 /obj/machinery/light/fueled/wallfire/candle/l{
 	pixel_y = -32
 	},
-/turf/open/floor/blocks/stonered,
+/turf/open/floor/woodturned,
 /area/indoors/town/rmh/merchant)
 "nTP" = (
 /obj/structure/stairs/stone/church{
@@ -45771,6 +45445,9 @@
 	},
 /turf/open/floor/blocks/stonered,
 /area/indoors/town/rmh/bank)
+"nVm" = (
+/turf/open/floor/cobblerock/snow,
+/area/outdoors/town/rmh/livingquart)
 "nVq" = (
 /obj/structure/dye_bin/luxury{
 	pixel_x = 6;
@@ -45835,12 +45512,6 @@
 /obj/effect/decal/alizeria/decals/wooddecal1,
 /turf/open/floor/ruinedwood/spiral,
 /area/under/town/rmh/sewer)
-"nWP" = (
-/obj/structure/fake_machine/scomm/r{
-	scom_tag = "Waterdeep Street"
-	},
-/turf/open/floor/metal/alt,
-/area/outdoors/town/rmh)
 "nWU" = (
 /obj/effect/decal/cobbleedge{
 	dir = 10
@@ -46103,9 +45774,12 @@
 /turf/open/floor/herringbone,
 /area/indoors/town/rmh/craft/apothecary)
 "ody" = (
-/obj/structure/stockpile_storage/food,
-/turf/open/floor/concrete,
-/area/under/town/rmh/basement/townhall)
+/obj/machinery/light/fueled/wallfire/candle/blue/l,
+/obj/structure/fluff/walldeco/bath/wallpipes/innie{
+	dir = 4
+	},
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "odD" = (
 /obj/structure/fluff/walldeco/church/line{
 	dir = 1
@@ -46207,7 +45881,7 @@
 	},
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/tile/harem1,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "ofD" = (
 /obj/item/gem/opal,
 /turf/open/floor/hexstone,
@@ -46236,19 +45910,16 @@
 "ogj" = (
 /turf/closed/mineral/random/low_nonval,
 /area/indoors/cave/rmh_cave/east)
-"ogo" = (
-/obj/structure/table/wood/plain/alto,
-/obj/item/candle/tin/lit{
-	pixel_y = 4
-	},
-/turf/open/floor/ruinedwood/alizeria/tiles/wood28,
-/area/indoors/town/rmh/tavern)
+"ogx" = (
+/obj/structure/door/iron/bars,
+/turf/open/floor/concrete,
+/area/under/town/rmh/basement/townhall/erp)
 "ogM" = (
 /obj/structure/chair/wood/alt/fancy{
 	dir = 4
 	},
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "ogP" = (
 /turf/closed/wall/mineral/wooddark/window,
 /area/outdoors/town/rmh/livingquart)
@@ -46479,6 +46150,16 @@
 /obj/structure/fluff/railing/wood/west,
 /turf/open/floor/ruinedwood,
 /area/outdoors/rmh_field/west)
+"okc" = (
+/obj/structure/fluff/walldeco/med2{
+	pixel_x = -32
+	},
+/obj/effect/decal/edge{
+	color = "#544C56";
+	dir = 1
+	},
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "okf" = (
 /turf/open/floor/cobblerock,
 /area/outdoors/exposed/town/rmh/farm)
@@ -46723,11 +46404,6 @@
 /obj/effect/decal/alizeria/decals/wooddecal1,
 /turf/open/floor/tile/bfloorz,
 /area/indoors/town/rmh/craft/artificer)
-"oqp" = (
-/turf/closed/wall/mineral/decostone/end{
-	dir = 1
-	},
-/area/indoors/town/rmh/merchant)
 "oqv" = (
 /mob/living/carbon/human/species/goblin/npc/ambush,
 /turf/open/floor/cobble,
@@ -46743,7 +46419,7 @@
 /obj/effect/decal/alizeria/decals/wooddecal4,
 /obj/structure/carpet/red,
 /turf/open/floor/ruinedwood/alizeria/tiles/wood21,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "oqA" = (
 /obj/effect/decal/alizeria/decals/wooddecal5,
 /turf/open/floor/wood,
@@ -46912,16 +46588,6 @@
 	},
 /turf/open/floor/concrete,
 /area/indoors/town/rmh/cell)
-"ouh" = (
-/obj/structure/table/wood/plain/alto,
-/obj/effect/decal/alizeria/decals/wooddecal4,
-/obj/effect/decal/alizeria/decals/wooddecal2,
-/obj/machinery/light/fueled/wallfire/candle,
-/obj/structure/fluff/clutter/books,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood29{
-	color = "#b3afaf"
-	},
-/area/indoors/town/rmh/tavern)
 "oum" = (
 /obj/structure/flora/grass/herb/valeriana,
 /obj/structure/flora/grass/herb/valeriana{
@@ -47122,9 +46788,9 @@
 /turf/open/floor/ruinedwood/darker,
 /area/indoors/cave/rmh_cave/safezone)
 "oxq" = (
-/obj/structure/flora/grass/both,
-/turf/open/floor/grass/cold,
-/area/outdoors/town/rmh/roofs)
+/obj/structure/stockpile_storage/waterdeep_banker,
+/turf/open/floor/tile/tilerg,
+/area/under/town/rmh/basement/bank)
 "oxR" = (
 /obj/structure/fluff/railing/corner/north_east,
 /obj/structure/flora/newbranch/connector{
@@ -47221,7 +46887,7 @@
 /obj/effect/decal/alizeria/decals/wooddecal2,
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/woodturned,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "oyp" = (
 /obj/structure/bars/passage{
 	density = 0;
@@ -47299,7 +46965,7 @@
 /area/outdoors/town/rmh)
 "ozE" = (
 /turf/open/floor/woodturned,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "ozO" = (
 /obj/effect/decal/edge_corner{
 	dir = 1;
@@ -47313,10 +46979,6 @@
 	},
 /turf/open/floor/church,
 /area/indoors/town/rmh/library)
-"ozP" = (
-/obj/structure/fluff/railing/border/east,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood4,
-/area/indoors/town/rmh/tavern)
 "ozR" = (
 /obj/effect/decal/cleanable/blood/gibs/old,
 /obj/effect/decal/cleanable/dirt/dust,
@@ -47396,7 +47058,7 @@
 "oBN" = (
 /obj/structure/fluff/railing/corner/south_west,
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "oCc" = (
 /obj/structure/stairs{
 	dir = 1
@@ -47454,9 +47116,9 @@
 /turf/open/floor/concrete,
 /area/under/town/rmh/sewer)
 "oCV" = (
-/obj/effect/decal/alizeria/decals/wooddecal1,
-/obj/effect/decal/alizeria/decals/wooddecal7,
-/turf/open/floor/ruinedwood/turned,
+/obj/effect/decal/alizeria/decals/wooddecal2,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/ruinedwood,
 /area/indoors/town/rmh/tavern)
 "oDa" = (
 /obj/structure/fluff/walldeco/church/line{
@@ -47577,12 +47239,6 @@
 	},
 /turf/open/floor/hexstone,
 /area/indoors/cave/rmh_cave/minotaur)
-"oFn" = (
-/obj/effect/decal/carpet{
-	pixel_y = -6
-	},
-/turf/open/floor/ruinedwood/alizeria/tiles/wood29,
-/area/indoors/town/rmh/tavern)
 "oFz" = (
 /turf/closed/wall/mineral/roofwall/middle{
 	dir = 1
@@ -47598,7 +47254,7 @@
 /area/under/town/rmh/sewer)
 "oFQ" = (
 /turf/open/floor/carpet/lord/left,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "oFY" = (
 /obj/effect/decal/edge{
 	dir = 4;
@@ -47696,7 +47352,7 @@
 	},
 /obj/structure/fluff/railing/corner/south_west,
 /turf/open/floor/carpet/lord/right,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "oHv" = (
 /obj/machinery/light/fueled/torchholder/hotspring{
 	pixel_x = -13
@@ -47767,13 +47423,6 @@
 /obj/structure/flora/grass/bush/tundra,
 /turf/open/floor/grass/cold/winter,
 /area/outdoors/rmh_eilistraee)
-"oJb" = (
-/obj/effect/decal/edge{
-	color = "#7a684b";
-	dir = 8
-	},
-/turf/open/floor/sandstone,
-/area/indoors/town/rmh/tavern)
 "oJc" = (
 /turf/open/water/clean/dirt/under,
 /area/indoors/cave/rmh_cave/northern)
@@ -47892,13 +47541,6 @@
 "oLj" = (
 /turf/open/floor/metal,
 /area/outdoors/mountains/rmh_mountains)
-"oLl" = (
-/obj/effect/decal/edge{
-	dir = 5;
-	color = "#522f26"
-	},
-/turf/open/floor/cobble,
-/area/outdoors/town/rmh)
 "oLn" = (
 /obj/structure/rack,
 /obj/item/weapon/mace/woodclub/train_sword,
@@ -48182,12 +47824,8 @@
 /turf/open/floor/dirt/road/snowy,
 /area/outdoors/town/rmh)
 "oQw" = (
-/obj/structure/bookcase/fancy/random,
-/obj/structure/lever/hidden/keep{
-	redstone_id = "library"
-	},
-/turf/closed/wall/mineral/decorstone,
-/area/indoors/town/rmh/library)
+/turf/open/floor/metal/alt,
+/area/under/town/rmh/basement/townhall/erp)
 "oQP" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/structure/spider/stickyweb/mirespider,
@@ -48287,9 +47925,14 @@
 /turf/open/floor/herringbone,
 /area/under/rmh_dungeon/jergal)
 "oTt" = (
-/obj/effect/decal/cobblerockedge,
-/turf/open/floor/hexstone,
-/area/indoors/town/rmh/merchant)
+/obj/effect/decal/edge_corner{
+	dir = 1;
+	color = "#522f26";
+	pixel_y = 0
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/blocks/stonered/tiny,
+/area/indoors/town/rmh/tavern)
 "oTC" = (
 /obj/effect/wisp/prestidigitation{
 	pixel_x = 0;
@@ -48447,15 +48090,6 @@
 /obj/effect/decal/cleanable/blood/old,
 /turf/open/floor/dirt,
 /area/under/town/rmh/sewer)
-"oXI" = (
-/obj/structure/fluff/walldeco/church/line{
-	dir = 4
-	},
-/obj/structure/carpet/blue,
-/obj/structure/rack/shelf/biggest,
-/obj/machinery/light/fueled/wallfire/candle/blue/r,
-/turf/open/floor/church,
-/area/indoors/town/rmh/merchant)
 "oXN" = (
 /obj/structure/flora/grass/both,
 /obj/structure/flora/grass/bush/tundra,
@@ -48508,10 +48142,6 @@
 /obj/structure/table/wood/plain_alt,
 /turf/open/floor/woodturned,
 /area/outdoors/town/rmh/roofs)
-"oZc" = (
-/obj/structure/chair/stool/crafted,
-/turf/open/floor/carpet/red,
-/area/indoors/town/rmh/tavern)
 "oZi" = (
 /turf/open/floor/cobblerock,
 /area/under/town/rmh/basement/mages)
@@ -48521,6 +48151,21 @@
 "oZr" = (
 /turf/closed/wall/mineral/stone/moss/blue,
 /area/indoors/cave/rmh_cave/mine)
+"oZN" = (
+/obj/structure/table/vtable,
+/obj/structure/rack/rogue/shelf/alizeria/shelf1,
+/obj/machinery/essence/combiner{
+	pixel_y = 8
+	},
+/obj/item/reagent_containers/glass/alchemical{
+	pixel_y = 38;
+	pixel_x = 10
+	},
+/obj/item/reagent_containers/glass/bottle/vial/aphrodisiac{
+	pixel_y = 38
+	},
+/turf/open/floor/metal/alt,
+/area/under/town/rmh/basement/townhall/erp)
 "oZQ" = (
 /turf/closed/wall/mineral/wooddark/horizontal,
 /area/indoors/town/rmh/garrison)
@@ -48620,7 +48265,7 @@
 /turf/open/floor/ruinedwood/alizeria/tiles/wood28{
 	color = "#b3afaf"
 	},
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "pce" = (
 /obj/structure/stairs/stone{
 	dir = 8
@@ -48736,10 +48381,6 @@
 	},
 /turf/open/floor/woodturned,
 /area/indoors/town/rmh/living)
-"pdB" = (
-/obj/structure/chair/stool/crafted,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood29,
-/area/indoors/town/rmh/tavern)
 "pdL" = (
 /obj/structure/stairs/stone{
 	dir = 4
@@ -48792,11 +48433,12 @@
 /turf/open/floor/desert/deserttile/tilegreyblu,
 /area/indoors/town/rmh/bank)
 "peB" = (
-/obj/effect/decal/alizeria/decals/wooddecal1,
-/obj/effect/decal/alizeria/decals/wooddecal2,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood29{
-	color = "#b3afaf"
+/obj/structure/fluff/railing/wood/north{
+	pixel_y = 5
 	},
+/obj/structure/fluff/railing/wood/west,
+/obj/structure/fluff/railing/wood/east,
+/turf/open/openspace,
 /area/indoors/town/rmh/tavern)
 "peD" = (
 /obj/structure/fluff/walldeco/bath/wallpipes/innie{
@@ -48863,13 +48505,6 @@
 	},
 /turf/open/floor/metal/alt,
 /area/under/town/rmh/sewer)
-"pfG" = (
-/obj/structure/closet/crate/drawer{
-	lockid = "groom3"
-	},
-/obj/machinery/light/fueled/wallfire/candle,
-/turf/open/floor/carpet/red,
-/area/indoors/town/rmh/tavern)
 "pfI" = (
 /obj/effect/decal/edge{
 	dir = 4;
@@ -49088,16 +48723,18 @@
 /turf/open/floor/naturalstone,
 /area/indoors/cave/rmh_cave/mine)
 "pjT" = (
-/obj/effect/mapping_helpers/secret_door_creator/keep{
-	redstone_id = "library"
+/obj/effect/decal/cleanable/dirt/paper,
+/obj/effect/decal/edge{
+	color = "#544C56";
+	dir = 1
 	},
-/turf/closed/wall/mineral/craftstone,
-/area/under/town/rmh/basement/townhall)
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "pke" = (
 /obj/structure/fluff/railing/corner/south_east,
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/carpet/lord/right,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "pkn" = (
 /obj/structure/fluff/railing/corner/north_east,
 /obj/structure/fluff/railing/corner{
@@ -49187,7 +48824,7 @@
 /obj/structure/fluff/railing/wood/east,
 /obj/structure/flora/grass/bush/wall/tall/green,
 /turf/closed/wall/mineral/wooddark/window,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "plQ" = (
 /obj/item/grown/log/tree/stick,
 /turf/open/floor/grass/cold/winter,
@@ -49251,14 +48888,6 @@
 	},
 /turf/open/floor/churchmarble/gold,
 /area/under/town/rmh/sewer)
-"pmV" = (
-/obj/structure/fluff/railing/border,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood4,
-/area/indoors/town/rmh/tavern)
-"pmW" = (
-/obj/effect/decal/cleanable/dirt/leafs,
-/turf/open/floor/rooftop/green,
-/area/outdoors/town/rmh/roofs)
 "pnb" = (
 /obj/effect/decal/alizeria/decals/wooddecal8,
 /turf/open/floor/ruinedwood,
@@ -49406,7 +49035,7 @@
 /obj/structure/fluff/railing/wood/west,
 /obj/structure/flora/grass/bush/wall/tall/green,
 /turf/closed/wall/mineral/wooddark/window,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "pqk" = (
 /obj/structure/flora/new_shroom/cyan{
 	dir = 1
@@ -49535,11 +49164,11 @@
 	color = "#522f26";
 	pixel_y = 0
 	},
-/obj/structure/carpet/purple,
+/obj/structure/rack/shelf/biggest,
 /obj/machinery/light/fueled/wallfire/candle/l{
 	pixel_y = 32
 	},
-/turf/open/floor/blocks/stonered,
+/turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/merchant)
 "ptq" = (
 /obj/structure/rack/shelf/biggest,
@@ -50094,7 +49723,7 @@
 /obj/structure/fluff/railing/corner/south_east,
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "pBT" = (
 /turf/closed/wall/mineral/pipe,
 /area/indoors/town/rmh/craft/blacksmith)
@@ -50369,11 +49998,6 @@
 /obj/machinery/light/fueled/firebowl/standing,
 /turf/open/floor/herringbone,
 /area/indoors/cave/rmh_cave/minotaur)
-"pHW" = (
-/obj/structure/fake_machine/headeater/r,
-/obj/structure/closet/crate/chest/wickertrunk/red,
-/turf/open/floor/tile/tilerg,
-/area/indoors/town/rmh/tavern)
 "pIb" = (
 /obj/effect/decal/cobbleedge{
 	pixel_y = 0;
@@ -50446,6 +50070,10 @@
 /area/indoors/town/rmh/tavern)
 "pJd" = (
 /obj/effect/decal/alizeria/decals/wooddecal1,
+/obj/structure/flora/tree/fir/festive{
+	density = 0;
+	opacity = 0
+	},
 /turf/open/floor/ruinedwood,
 /area/outdoors/town/rmh)
 "pJf" = (
@@ -50468,27 +50096,20 @@
 	},
 /turf/open/floor/cobblerock,
 /area/outdoors/town/rmh)
-"pJz" = (
+"pJK" = (
 /obj/effect/decal/edge_corner{
-	dir = 1;
-	color = "#3b3b3b"
-	},
-/obj/effect/decal/edge{
-	dir = 8;
+	dir = 4;
 	color = "#522f26"
 	},
-/turf/open/floor/cobble,
-/area/outdoors/town/rmh)
-"pJK" = (
-/obj/structure/fluff/walldeco/church/line{
-	dir = 4
+/obj/structure/bookcase/fancy/random{
+	density = 0;
+	opacity = 0;
+	pixel_y = -32
 	},
-/obj/structure/fluff/walldeco/church/line,
 /obj/machinery/light/fueled/wallfire/candle/r{
 	pixel_y = -32
 	},
-/obj/structure/dye_bin/luxury,
-/turf/open/floor/church,
+/turf/open/floor/blocks/stonered,
 /area/indoors/town/rmh/merchant)
 "pJO" = (
 /obj/structure/fluff/railing/corner/south_west,
@@ -50538,15 +50159,6 @@
 	},
 /turf/open/floor/tile/tilerg,
 /area/under/town/rmh/sewer)
-"pKi" = (
-/obj/effect/decal/alizeria/decals/wooddecal1,
-/obj/effect/decal/alizeria/decals/wooddecal3,
-/obj/effect/decal/alizeria/decals/wooddecal2,
-/obj/structure/fluff/clutter/shrub/red,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood29{
-	color = "#b3afaf"
-	},
-/area/indoors/town/rmh/tavern)
 "pKk" = (
 /obj/structure/fluff/railing/stonewall{
 	dir = 1
@@ -50593,7 +50205,7 @@
 "pKI" = (
 /obj/structure/bookcase/fancy/random,
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "pKJ" = (
 /obj/structure/rack,
 /obj/item/storage/sack,
@@ -51034,13 +50646,6 @@
 	},
 /turf/open/floor/tile/diamond,
 /area/indoors/town/rmh/tavern)
-"pTK" = (
-/obj/structure/table/wood/plain/alto,
-/obj/item/candle/tin/lit{
-	pixel_y = 4
-	},
-/turf/open/floor/ruinedwood/alizeria/tiles/wood21,
-/area/indoors/town/rmh/tavern)
 "pTN" = (
 /obj/effect/decal/edge_corner{
 	dir = 8;
@@ -51063,8 +50668,11 @@
 /turf/open/floor/tile/harem,
 /area/indoors/town/rmh/merchant)
 "pTW" = (
-/obj/machinery/light/fueled/wallfire/candle/l,
-/turf/open/floor/hexstone,
+/obj/structure/door/window{
+	name = "Merchant Shop"
+	},
+/obj/effect/mapping_helpers/access/keyset/town/merchant,
+/turf/open/floor/woodturned,
 /area/indoors/town/rmh/merchant)
 "pTX" = (
 /obj/structure/fluff/walldeco/bath/wallpipes/outie{
@@ -51199,7 +50807,7 @@
 	pixel_y = -32
 	},
 /turf/open/floor/tile/masonic/spiral,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "pVr" = (
 /obj/effect/decal/edge_corner{
 	dir = 2;
@@ -51338,18 +50946,6 @@
 "pYx" = (
 /turf/open/floor/ruinedwood/turned,
 /area/outdoors/rmh_field/west)
-"pYE" = (
-/obj/effect/decal/borderfall{
-	pixel_y = -5
-	},
-/obj/structure/bookcase/fancy/random_recipes{
-	pixel_x = -32;
-	density = 0;
-	opacity = 0
-	},
-/obj/structure/chair/alizeriadecor/stool3,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
 "pYM" = (
 /obj/structure/fluff/railing/wood/west,
 /turf/open/floor/twig,
@@ -51406,6 +51002,18 @@
 /obj/item/natural/stone,
 /turf/open/floor/cobblerock,
 /area/under/rmh_dungeon/underdarkmaze)
+"qak" = (
+/obj/structure/table/vtable/v2,
+/obj/structure/rack/rogue/shelf/alizeria/shelf1,
+/obj/structure/chem_separator{
+	pixel_y = 16
+	},
+/obj/item/reagent_containers/glass/bottle/vial/lactation_inducer{
+	pixel_y = 39;
+	pixel_x = 6
+	},
+/turf/open/floor/metal/alt,
+/area/under/town/rmh/basement/townhall/erp)
 "qaQ" = (
 /obj/structure/bookcase/fancy/random_recipes,
 /obj/structure/fluff/walldeco/church/line{
@@ -51576,7 +51184,7 @@
 /obj/effect/mapping_helpers/access/keyset/manor/general,
 /obj/effect/mapping_helpers/access/locker,
 /turf/open/floor/woodturned,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "qfK" = (
 /obj/structure/bars{
 	color = "#7d592a";
@@ -51592,16 +51200,6 @@
 /obj/effect/mapping_helpers/access/locker,
 /turf/open/floor/ruinedwood/turned,
 /area/indoors/town/rmh/craft/tailor)
-"qge" = (
-/obj/effect/decal/cobblerockedge{
-	dir = 4
-	},
-/obj/effect/decal/cobblerockedge{
-	dir = 1
-	},
-/obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/hexstone,
-/area/indoors/town/rmh/merchant)
 "qgj" = (
 /obj/structure/table/wood/reinf_long{
 	dir = 1
@@ -51686,10 +51284,12 @@
 /turf/closed/wall/mineral/decostone/cand,
 /area/under/town/rmh/basement/tavern)
 "qgU" = (
-/obj/structure/fluff/walldeco/church/line{
-	dir = 4
+/obj/effect/decal/edge_corner{
+	dir = 1;
+	color = "#522f26";
+	pixel_y = 0
 	},
-/turf/open/floor/church,
+/turf/open/floor/blocks/stonered,
 /area/indoors/town/rmh/merchant)
 "qhq" = (
 /obj/structure/flora/newtree/snow,
@@ -51724,7 +51324,7 @@
 	pixel_y = 6
 	},
 /turf/open/floor/tile/harem1,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "qhQ" = (
 /obj/machinery/light/fueledstreet/orange/wall,
 /obj/structure/fluff/walldeco/gear/small{
@@ -51827,13 +51427,6 @@
 /obj/structure/flora/grass/water/reeds,
 /turf/open/water/sewer,
 /area/under/town/rmh/sewer)
-"qke" = (
-/obj/structure/stairs{
-	dir = 4
-	},
-/obj/structure/fluff/railing/wood,
-/turf/open/floor/ruinedwood,
-/area/outdoors/town/rmh/roofs)
 "qki" = (
 /obj/effect/landmark/tram/queued_path{
 	next_path_id = "cargo_pre_enter";
@@ -51963,18 +51556,6 @@
 /obj/effect/mapping_helpers/access/locker,
 /turf/open/floor/concrete,
 /area/indoors/town/rmh/craft/apothecary)
-"qlB" = (
-/obj/structure/fluff/walldeco/painting/castle{
-	pixel_y = -32;
-	layer = 2
-	},
-/obj/effect/decal/edge{
-	dir = 2;
-	color = "#522f26"
-	},
-/obj/structure/table/wood/plain/alto,
-/turf/open/floor/blocks/stonered/tiny,
-/area/indoors/town/rmh/merchant)
 "qlC" = (
 /obj/effect/decal/edge_corner{
 	dir = 4;
@@ -52084,7 +51665,7 @@
 /turf/open/floor/ruinedwood/alizeria/tiles/wood28{
 	color = "#b3afaf"
 	},
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "qnb" = (
 /obj/structure/bars/pipe{
 	pixel_y = 8;
@@ -52145,8 +51726,12 @@
 /turf/open/floor/cobblerock/snow,
 /area/outdoors/rmh_field/basinruin)
 "qnQ" = (
-/obj/structure/carpet/purple,
-/turf/open/floor/wood,
+/obj/effect/decal/edge{
+	dir = 4;
+	color = "#522f26"
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/tavern)
 "qnV" = (
 /turf/open/floor/naturalstone,
@@ -52474,10 +52059,6 @@
 /area/indoors/town/rmh/library)
 "qtd" = (
 /obj/effect/decal/edge{
-	dir = 1;
-	color = "#522f26"
-	},
-/obj/effect/decal/edge{
 	dir = 2;
 	color = "#522f26"
 	},
@@ -52516,6 +52097,9 @@
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/church/rust,
 /area/under/town/rmh/sewer)
+"qtB" = (
+/turf/open/openspace,
+/area/indoors/town/rmh/town_hall/chamber1)
 "qtF" = (
 /obj/structure/bars{
 	color = "#7d592a";
@@ -52657,6 +52241,9 @@
 	},
 /turf/open/floor/church,
 /area/indoors/town/rmh/library)
+"qwA" = (
+/turf/closed/wall/mineral/wooddark/vertical,
+/area/indoors/town/rmh/town_hall/chamber1)
 "qwC" = (
 /obj/structure/flora/newbranch/connector,
 /obj/structure/flora/newleaf/snow,
@@ -52808,12 +52395,6 @@
 /obj/effect/decal/alizeria/decals/wooddecal4,
 /turf/open/floor/ruinedwood/turned,
 /area/outdoors/town/rmh)
-"qzy" = (
-/obj/structure/flora/grass/jungle{
-	color = "#92967a"
-	},
-/turf/open/floor/grass/cold,
-/area/outdoors/town/rmh/roofs)
 "qzG" = (
 /obj/item/natural/rock/random_ore,
 /turf/open/floor/cobblerock,
@@ -52876,11 +52457,6 @@
 	},
 /turf/open/floor/ruinedwood/herringbone,
 /area/indoors/town/rmh/library)
-"qBY" = (
-/obj/structure/fluff/railing/wood/east,
-/obj/structure/fluff/railing/wood,
-/turf/open/floor/wood,
-/area/under/rmh_bedrock)
 "qCm" = (
 /turf/open/water/marsh,
 /area/outdoors/rmh_field/west)
@@ -52895,15 +52471,13 @@
 	},
 /turf/open/floor/herringbone,
 /area/outdoors/town/rmh)
+"qCr" = (
+/obj/structure/flora/crystal,
+/turf/open/floor/naturalstone,
+/area/indoors/cave/rmh_cave/west)
 "qCG" = (
 /turf/open/openspace,
 /area/indoors/town/rmh/garrison)
-"qCP" = (
-/obj/effect/decal/cobblerockedge{
-	dir = 1
-	},
-/turf/open/floor/hexstone,
-/area/indoors/town/rmh/merchant)
 "qCY" = (
 /obj/item/natural/rock,
 /turf/open/floor/naturalstone,
@@ -53059,15 +52633,12 @@
 /turf/open/floor/cobblerock,
 /area/indoors/cave/rmh_cave/cave_druid)
 "qEX" = (
-/obj/effect/decal/alizeria/decals/wooddecal2,
-/obj/effect/decal/cleanable/dirt/dust,
-/obj/structure/table/wood/counter/end,
-/obj/structure/call_bell/adventurers_guild/small{
-	pixel_x = -6;
-	pixel_y = 11
+/obj/structure/fluff/railing/border/east,
+/obj/effect/decal/borderfall{
+	dir = 4
 	},
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
+/turf/open/floor/blocks/stonered/tiny,
+/area/indoors/town/rmh/merchant)
 "qEZ" = (
 /obj/structure/table/wood/reinf_long{
 	dir = 1
@@ -53155,7 +52726,7 @@
 /turf/closed/wall/mineral/stone,
 /area/outdoors/town/rmh/roofs)
 "qGW" = (
-/obj/structure/flora/grass/brown,
+/obj/structure/flora/grass,
 /turf/open/floor/dirt,
 /area/under/town/rmh/sewer)
 "qHe" = (
@@ -53359,7 +52930,7 @@
 /turf/open/floor/ruinedwood/alizeria/tiles/wood28{
 	color = "#b3afaf"
 	},
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "qLv" = (
 /obj/structure/rack/shelf/big,
 /obj/item/reagent_containers/glass/bucket/wooden/alter{
@@ -53403,24 +52974,10 @@
 /turf/open/floor/naturalstone,
 /area/indoors/cave/rmh_cave/to_underdark)
 "qLH" = (
-/obj/structure/table/vtable/v2,
-/obj/item/candle/skull/darkskull/lit{
-	pixel_y = 13;
-	pixel_x = 8
-	},
-/obj/effect/decal/edge_corner{
-	color = "#7a684b";
-	dir = 1
-	},
-/turf/open/floor/sandstone,
-/area/indoors/town/rmh/tavern)
-"qLJ" = (
-/obj/structure/fluff/railing/wood/east,
-/obj/effect/decal/alizeria/decals/wooddecal1,
-/obj/effect/decal/alizeria/decals/wooddecal3,
-/obj/effect/decal/alizeria/decals/wooddecal2,
-/turf/open/floor/ruinedwood/spiral,
-/area/indoors/town/rmh/living)
+/obj/machinery/light/fueled/wallfire/candle/weak,
+/obj/structure/fluff/railing/wood/west,
+/turf/open/floor/concrete,
+/area/under/town/rmh/sewer)
 "qLU" = (
 /obj/structure/stairs,
 /turf/open/floor/ruinedwood/spiral,
@@ -53442,7 +52999,7 @@
 "qMo" = (
 /obj/structure/fluff/railing/corner/south_west,
 /turf/open/floor/carpet/lord/left,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "qMq" = (
 /obj/structure/chair/stool,
 /obj/effect/decal/cleanable/debris/stone,
@@ -53577,7 +53134,7 @@
 	pixel_x = 10
 	},
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "qOc" = (
 /obj/structure/chair/stool,
 /obj/structure/fluff/walldeco/mageguild{
@@ -53694,13 +53251,12 @@
 /turf/open/floor/cobble,
 /area/indoors/town/rmh/garrison)
 "qRz" = (
-/obj/structure/bookcase/random_recipes{
-	density = 0;
-	opacity = 0;
-	pixel_y = -32
+/obj/effect/decal/cobbleedge/alt{
+	dir = 4
 	},
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
+/obj/structure/closet/crate/chest/shippingcrate,
+/turf/open/floor/cobblerock,
+/area/outdoors/town/rmh)
 "qRC" = (
 /obj/structure/spider/stickyweb,
 /turf/open/floor/naturalstone,
@@ -53717,13 +53273,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/concrete,
 /area/under/town/rmh/sewer)
-"qSv" = (
-/obj/effect/decal/cobblerockedge{
-	dir = 4
-	},
-/obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/hexstone,
-/area/indoors/town/rmh/merchant)
 "qSA" = (
 /obj/item/natural/bundle/stoneblock,
 /turf/open/floor/naturalstone,
@@ -53973,8 +53522,11 @@
 /turf/open/floor/ruinedwood/spiral,
 /area/under/town/rmh/basement/townhall)
 "qWL" = (
-/turf/open/floor/wood,
-/area/under/town/rmh/basement/townhall)
+/obj/effect/decal/cobbleedge{
+	dir = 4
+	},
+/turf/open/floor/blocks,
+/area/under/town/rmh/basement/townhall/erp)
 "qWR" = (
 /obj/structure/flora/grass/both,
 /obj/structure/flora/newtree/snow,
@@ -54713,16 +54265,6 @@
 /obj/structure/flora/grass/crawlvines,
 /turf/open/floor/cobble/snow,
 /area/outdoors/rmh_field/basinruin)
-"rkR" = (
-/obj/structure/mannequin{
-	pixel_y = 0;
-	anchored = 1;
-	density = 0;
-	pixel_x = -9;
-	dir = 4
-	},
-/turf/open/floor/carpet/red,
-/area/indoors/town/rmh/tavern)
 "rkT" = (
 /obj/structure/table/wood/reinf_long{
 	pixel_y = 1
@@ -54743,14 +54285,6 @@
 /obj/item/weapon/knife/villager,
 /turf/open/floor/naturalstone,
 /area/indoors/cave/rmh_cave/minotaur)
-"rlr" = (
-/obj/structure/door/fancy{
-	name = "Guild's Room - I";
-	lockid = "groom1"
-	},
-/obj/effect/mapping_helpers/access/locker,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood21,
-/area/indoors/town/rmh/tavern)
 "rls" = (
 /obj/effect/decal/borderfall{
 	dir = 1;
@@ -54787,15 +54321,9 @@
 /turf/open/floor/ruinedwood/spiral,
 /area/indoors/town/rmh/tavern)
 "rmb" = (
-/obj/effect/decal/alizeria/decals/wooddecal4,
-/obj/effect/decal/alizeria/decals/wooddecal1,
-/obj/machinery/light/fueled/wallfire/candle{
-	pixel_y = -32
-	},
-/turf/open/floor/ruinedwood/alizeria/tiles/wood29{
-	color = "#b3afaf"
-	},
-/area/indoors/town/rmh/tavern)
+/obj/structure/stockpile_storage/waterdeep_merchant,
+/turf/open/floor/cobble,
+/area/indoors/town/rmh/merchant)
 "rmk" = (
 /turf/closed/wall/mineral/decostone/cand,
 /area/under/rmh_dungeon/catacombs)
@@ -54876,11 +54404,6 @@
 	},
 /turf/open/floor/grass/cold/winter,
 /area/outdoors/rmh_field/east)
-"rnl" = (
-/obj/effect/decal/cleanable/dirt/dust,
-/obj/effect/decal/cleanable/debris/stone,
-/turf/open/floor/cobblerock,
-/area/indoors/town/rmh/merchant)
 "rnm" = (
 /obj/structure/fluff/railing/border/west,
 /obj/structure/flora/newbranch/connector{
@@ -54913,6 +54436,9 @@
 /obj/item/reagent_containers/food/snacks/butter,
 /turf/open/floor/blocks/stonered,
 /area/indoors/town/rmh)
+"rnx" = (
+/turf/open/floor/cobble,
+/area/under/town/rmh/basement/townhall/erp)
 "rny" = (
 /obj/structure/door/swing,
 /turf/open/floor/woodturned,
@@ -55146,7 +54672,7 @@
 	},
 /obj/machinery/light/fueled/wallfire/candle,
 /turf/open/floor/tile/harem1,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "rse" = (
 /turf/open/floor/hexstone,
 /area/indoors/cave/rmh_cave/to_underdark)
@@ -55178,13 +54704,9 @@
 /turf/open/floor/ruinedwood/alizeria/tiles/wood21,
 /area/indoors/town/rmh/tavern)
 "rsR" = (
-/obj/structure/chair/wood/alt/fancy/chair5,
-/obj/effect/decal/edge{
-	dir = 2;
-	color = "#3b3b3b"
-	},
-/turf/open/floor/tile/harem2,
-/area/indoors/town/rmh/tavern)
+/obj/machinery/light/fueled/wallfire/candle,
+/turf/open/floor/cobblerock,
+/area/indoors/town/rmh/merchant)
 "rsT" = (
 /turf/open/floor/mushroom,
 /area/under/rmh_dungeon/underdarkmaze)
@@ -55283,15 +54805,20 @@
 /turf/open/floor/tile/tilerg,
 /area/under/town/rmh/sewer)
 "rvE" = (
-/obj/structure/table/wood/reinf_long{
-	pixel_y = 3
+/obj/effect/decal/edge{
+	dir = 2;
+	color = "#522f26"
 	},
-/obj/item/natural/feather,
-/obj/structure/fluff/wallclock{
-	pixel_y = -32
-	},
-/turf/open/floor/woodturned,
+/obj/structure/carpet/red,
+/turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/merchant)
+"rvG" = (
+/obj/structure/flora/tree/fir/festive{
+	density = 0;
+	opacity = 0
+	},
+/turf/closed/wall/mineral/wooddark/window,
+/area/indoors/town/rmh/tavern)
 "rvH" = (
 /obj/structure/closet/crate/chest/neu_fancy,
 /obj/effect/decal/edge_corner{
@@ -55321,11 +54848,6 @@
 /obj/structure/table/wood/reinforced_alter,
 /turf/open/floor/woodturned,
 /area/indoors/town/rmh/craft/blacksmith)
-"rvU" = (
-/obj/structure/fluff/railing/corner/south_east,
-/obj/machinery/light/fueled/wallfire/candle/l,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood4,
-/area/indoors/town/rmh/tavern)
 "rvW" = (
 /obj/machinery/light/fueled/torchholder/hotspring/standing{
 	pixel_x = -13;
@@ -55357,7 +54879,7 @@
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/structure/giantfur/small,
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "rxb" = (
 /obj/structure/pottery_lathe,
 /obj/item/storage/sack{
@@ -55416,11 +54938,12 @@
 /turf/open/water/clean,
 /area/indoors/cave/rmh_cave/wet/lake)
 "rxA" = (
-/obj/structure/fake_machine/atm,
 /obj/effect/decal/edge{
 	dir = 1;
 	color = "#3b3b3b"
 	},
+/obj/structure/fake_machine/rosewall,
+/obj/effect/decal/marker_export,
 /turf/open/floor/tile/harem2,
 /area/indoors/town/rmh/tavern)
 "rxT" = (
@@ -55819,6 +55342,16 @@
 "rGo" = (
 /turf/open/floor/cobblerock,
 /area/under/rmh_dungeon/catacombs_church)
+"rGw" = (
+/obj/structure/stairs/stone{
+	dir = 4
+	},
+/obj/structure/fluff/traveltile{
+	aportalgoesto = "podval_up";
+	aportalid = "podval_down"
+	},
+/turf/open/floor/concrete,
+/area/under/town/rmh/basement/townhall/erp)
 "rGK" = (
 /obj/effect/decal/alizeria/decals/wooddecal1,
 /obj/effect/decal/alizeria/decals/wooddecal4,
@@ -55829,7 +55362,7 @@
 /turf/open/floor/ruinedwood/alizeria/tiles/wood28{
 	color = "#b3afaf"
 	},
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "rGT" = (
 /obj/structure/bed/wool,
 /obj/item/bedsheet/pelt,
@@ -56592,15 +56125,6 @@
 	},
 /turf/open/floor/cobble,
 /area/under/town/rmh/basement/townhall)
-"rXc" = (
-/obj/structure/bookcase/fancy/random_recipes{
-	pixel_x = -32;
-	density = 0;
-	opacity = 0
-	},
-/obj/structure/table/wood/plain/alto,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
 "rXe" = (
 /obj/structure/door/stone,
 /turf/open/floor/concrete,
@@ -56724,6 +56248,10 @@
 /turf/open/floor/metal,
 /area/outdoors/town/rmh)
 "rZF" = (
+/obj/structure/flora/tree/fir/festive{
+	density = 0;
+	opacity = 0
+	},
 /turf/open/floor/hexstone,
 /area/indoors/town/rmh/town_hall)
 "rZK" = (
@@ -56747,7 +56275,7 @@
 "rZV" = (
 /obj/effect/decal/alizeria/decals/wooddecal4,
 /turf/open/floor/ruinedwood/alizeria/tiles/wood21,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "sag" = (
 /obj/structure/table/wood/plain_alt,
 /obj/machinery/essence/splitter{
@@ -56875,6 +56403,9 @@
 /obj/structure/flora/grass/bush/wall/tundra,
 /turf/open/floor/grass/cold/winter,
 /area/outdoors/town/rmh)
+"sca" = (
+/turf/closed/wall/mineral/decowood,
+/area/indoors/town/rmh/town_hall/office)
 "scp" = (
 /obj/item/natural/rock/salt,
 /turf/open/floor/sand/sandstone,
@@ -56933,6 +56464,10 @@
 /obj/structure/flora/newtree/snow,
 /turf/open/floor/grass/cold/winter,
 /area/outdoors/rmh_air)
+"sdP" = (
+/obj/machinery/light/fueled/wallfire/candle/blue/r,
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "sdT" = (
 /turf/closed/wall/mineral/roofwall/middle{
 	dir = 8
@@ -56968,11 +56503,6 @@
 /obj/item/natural/rock/tin,
 /turf/open/floor/naturalstone,
 /area/indoors/cave/rmh_cave/mine)
-"sfm" = (
-/obj/structure/chair/alizeriadecor/stool2,
-/obj/structure/carpet/purple,
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
 "sfr" = (
 /obj/structure/closet/crate/chest/old_crate,
 /obj/effect/spawner/map_spawner/loot/dungeon/medical,
@@ -57204,6 +56734,9 @@
 /obj/structure/hotspring/border/eleven,
 /turf/open/water/clean,
 /area/indoors/cave/rmh_cave/cave_druid)
+"sjN" = (
+/turf/open/floor/carpet/lord/right,
+/area/indoors/town/rmh/town_hall/office)
 "ska" = (
 /obj/structure/fluff/railing/stonewall{
 	dir = 8;
@@ -57520,10 +57053,6 @@
 /obj/structure/chair/stool/bar,
 /turf/open/floor/church,
 /area/indoors/town/rmh/library)
-"ssh" = (
-/obj/machinery/light/fueled/wallfire/candle/r,
-/turf/open/openspace,
-/area/indoors/town/rmh/tavern)
 "sso" = (
 /obj/effect/decal/edge_corner{
 	dir = 2;
@@ -57545,8 +57074,12 @@
 /turf/open/floor/ruinedwood/spiral,
 /area/indoors/town/rmh/craft/apothecary)
 "ssu" = (
-/obj/structure/carpet/blue,
-/turf/open/floor/church,
+/obj/structure/fluff/railing/corner/north_east,
+/obj/structure/fluff/railing/corner{
+	dir = 9;
+	pixel_x = 16
+	},
+/turf/open/floor/blocks/stonered,
 /area/indoors/town/rmh/merchant)
 "ssw" = (
 /obj/effect/decal/alizeria/decals/wooddecal4,
@@ -57794,7 +57327,7 @@
 	},
 /obj/effect/decal/alizeria/decals/wooddecal2,
 /turf/open/floor/carpet/lord/left,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "sxP" = (
 /obj/machinery/light/fueled/wallfire/candle/weak,
 /turf/open/floor/concrete,
@@ -58109,6 +57642,10 @@
 	color = "#b3afaf"
 	},
 /area/indoors/town/rmh/town_hall)
+"sDd" = (
+/obj/machinery/light/fueled/wallfire/candle/blue/r,
+/turf/open/floor/metal/barograte,
+/area/under/town/rmh/basement/townhall/erp)
 "sDo" = (
 /obj/machinery/light/fueled/wallfire/candle/l,
 /obj/effect/decal/alizeria/decals/wooddecal4,
@@ -58172,7 +57709,7 @@
 	dir = 1
 	},
 /turf/open/floor/ruinedwood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "sEu" = (
 /obj/structure/fermentation_keg/water,
 /turf/open/floor/cobble,
@@ -58864,6 +58401,12 @@
 "sSy" = (
 /turf/closed/wall/mineral/stone/moss/red,
 /area/under/town/rmh/basement/townhall)
+"sSM" = (
+/obj/structure/stairs/fancy/c{
+	dir = 1
+	},
+/turf/open/floor/ruinedwood,
+/area/indoors/town/rmh/town_hall/office)
 "sSX" = (
 /obj/structure/closet/crate/chest/wicker,
 /obj/item/neuFarm/seed/apple,
@@ -58922,10 +58465,6 @@
 /obj/effect/mapping_helpers/access/keyset/town/inn,
 /turf/open/floor/concrete,
 /area/under/town/rmh/basement/tavern)
-"sUv" = (
-/obj/structure/flora/grass/bush_meagre,
-/turf/open/floor/grass/cold,
-/area/outdoors/town/rmh/roofs)
 "sUx" = (
 /obj/structure/bondage/chains{
 	pixel_y = 8
@@ -59189,27 +58728,28 @@
 /obj/structure/fluff/steamvent,
 /turf/open/floor/metal/barograte/open,
 /area/under/town/rmh/sewer)
-"sZv" = (
-/obj/effect/decal/edge{
-	dir = 1;
-	color = "#522f26"
-	},
-/obj/effect/decal/cobblerockedge{
-	dir = 6
-	},
-/turf/open/floor/cobble,
-/area/outdoors/town/rmh)
 "sZT" = (
 /obj/structure/fluff/railing/border/west,
 /obj/effect/particle_effect/sparks,
 /turf/open/floor/metal,
 /area/indoors/town/rmh/craft/artificer)
 "taf" = (
-/obj/structure/fluff/walldeco/church/line{
-	dir = 8
+/obj/effect/decal/edge_corner{
+	dir = 2;
+	color = "#522f26";
+	pixel_y = 0
 	},
-/obj/structure/fluff/walldeco/church/line,
-/turf/open/floor/church,
+/obj/structure/table/wood/plain/alto,
+/obj/structure/bookcase/fancy/random{
+	density = 0;
+	opacity = 0;
+	pixel_y = -32
+	},
+/obj/item/reagent_containers/glass/carafe{
+	pixel_x = -5;
+	pixel_y = 9
+	},
+/turf/open/floor/blocks/stonered,
 /area/indoors/town/rmh/merchant)
 "tag" = (
 /obj/structure/table/wood{
@@ -59482,14 +59022,6 @@
 /obj/machinery/light/fueled/wallfire/candle,
 /turf/open/floor/tile/tilerg,
 /area/indoors/town/rmh/bath)
-"tfT" = (
-/obj/effect/decal/alizeria/decals/wooddecal3,
-/obj/effect/decal/alizeria/decals/wooddecal2,
-/obj/structure/closet/crate/crafted_closet/dark,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood29{
-	color = "#b3afaf"
-	},
-/area/indoors/town/rmh/tavern)
 "tfX" = (
 /obj/structure/water_pipe,
 /turf/open/floor/metal/barograte,
@@ -59677,11 +59209,11 @@
 /turf/open/floor/metal/alt,
 /area/indoors/town/rmh/craft/apothecary)
 "thV" = (
-/obj/structure/fake_machine/heraldboard/wall,
 /obj/effect/decal/edge{
 	dir = 1;
 	color = "#3b3b3b"
 	},
+/obj/structure/carpet/purple,
 /turf/open/floor/tile/harem2,
 /area/indoors/town/rmh/tavern)
 "tia" = (
@@ -59726,48 +59258,14 @@
 /turf/open/floor/concrete,
 /area/outdoors/town/rmh)
 "tjc" = (
-/obj/machinery/light/fueled/wallfire/candle/r,
-/obj/item/weapon/shield/heater{
-	anchored = 1;
-	name = "wall shield";
-	pixel_x = 32
-	},
-/obj/structure/rack/shelf/biggest,
+/obj/structure/carpet/purple,
 /obj/effect/decal/edge_corner{
 	dir = 1;
 	color = "#3b3b3b"
 	},
-/obj/item/paper/scroll{
-	pixel_x = 9;
-	pixel_y = 4
-	},
-/obj/item/paper/scroll{
-	pixel_x = 9;
-	pixel_y = 4
-	},
-/obj/item/paper/scroll{
-	pixel_x = 9;
-	pixel_y = 4
-	},
-/obj/item/paper/scroll{
-	pixel_x = 9;
-	pixel_y = 4
-	},
-/obj/item/paper{
-	pixel_x = -5;
-	pixel_y = -7
-	},
-/obj/item/paper{
-	pixel_x = -5;
-	pixel_y = -7
-	},
-/obj/item/paper{
-	pixel_x = -5;
-	pixel_y = -7
-	},
-/obj/item/paper{
-	pixel_x = -5;
-	pixel_y = -7
+/obj/structure/fluff/pillow/purple{
+	dir = 1;
+	pixel_y = 6
 	},
 /turf/open/floor/tile/harem2,
 /area/indoors/town/rmh/tavern)
@@ -60151,7 +59649,7 @@
 "trq" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/woodturned,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "trF" = (
 /obj/machinery/light/fueled/torchholder,
 /turf/closed/wall/mineral/decostone/cand,
@@ -60239,7 +59737,7 @@
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/effect/landmark/start/councilor,
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "tsB" = (
 /obj/structure/spider/stickyweb/mirespider,
 /turf/open/floor/churchmarble,
@@ -60447,6 +59945,12 @@
 	},
 /turf/open/floor/desert/deserttile/tilewhitebluespecial,
 /area/indoors/town/rmh/bank)
+"twj" = (
+/obj/structure/lever/hidden/keep{
+	redstone_id = "erp_podval"
+	},
+/turf/closed/wall/mineral/pipe,
+/area/under/town/rmh/basement/townhall/erp)
 "twm" = (
 /obj/item/natural/glass/shard,
 /obj/effect/decal/cleanable/debris/glass,
@@ -60541,11 +60045,9 @@
 /turf/open/floor/cobblerock,
 /area/indoors/cave/rmh_cave/mine)
 "tyI" = (
-/obj/structure/fake_machine/vendor/guild_rmh{
-	pixel_x = -32
-	},
-/turf/open/floor/tile/tilerg,
-/area/indoors/town/rmh/tavern)
+/obj/structure/carpet/red,
+/turf/open/floor/blocks/stonered/tiny,
+/area/indoors/town/rmh/merchant)
 "tyO" = (
 /obj/structure/table/wood/plain_alt,
 /obj/item/kitchen/fork/pewter{
@@ -60560,9 +60062,11 @@
 /turf/open/floor/wood,
 /area/indoors/town/rmh/garrison)
 "tyZ" = (
-/obj/structure/stockpile_storage,
-/turf/open/floor/concrete,
-/area/under/town/rmh/basement/townhall)
+/obj/effect/decal/cleanable/dirt/paper{
+	dir = 8
+	},
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "tzi" = (
 /obj/effect/decal/edge_corner{
 	dir = 8;
@@ -60663,7 +60167,7 @@
 /obj/structure/fluff/railing/corner/north_east,
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "tBj" = (
 /obj/effect/decal/edge{
 	dir = 4;
@@ -60698,6 +60202,15 @@
 /mob/living/simple_animal/pet/seal,
 /turf/open/water/clean,
 /area/outdoors/rmh_river)
+"tBJ" = (
+/obj/structure/table/optable,
+/obj/structure/rack/shelf/biggest{
+	layer = 2.7;
+	pixel_y = 9
+	},
+/obj/item/rope/spider_silk/tentacle_resin,
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "tBL" = (
 /obj/effect/decal/edge_corner{
 	dir = 4;
@@ -60753,7 +60266,7 @@
 "tDJ" = (
 /obj/structure/chair/bench/couch/middle/lord_secondary,
 /turf/open/floor/carpet/red,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "tDM" = (
 /obj/structure/fluff/walldeco/painting/crown{
 	pixel_y = 32
@@ -60767,7 +60280,7 @@
 /turf/open/floor/ruinedwood/alizeria/tiles/wood24{
 	color = "#b3afaf"
 	},
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "tDT" = (
 /obj/effect/decal/edge{
 	dir = 10;
@@ -60888,7 +60401,7 @@
 	},
 /obj/machinery/light/fueled/wallfire/candle/r,
 /turf/open/floor/ruinedwood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "tFF" = (
 /turf/open/floor/cobblerock/snow,
 /area/outdoors/rmh_field/east)
@@ -61172,9 +60685,6 @@
 	color = "#b3afaf"
 	},
 /area/indoors/town/rmh/crafters_guild)
-"tMm" = (
-/turf/open/floor/ruinedwood/alizeria/tiles/wood21,
-/area/indoors/town/rmh/tavern)
 "tMC" = (
 /obj/structure/window/stained/yellow,
 /turf/open/floor/woodturned,
@@ -61410,7 +60920,7 @@
 	},
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/woodturned,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "tRy" = (
 /obj/effect/decal/edge{
 	dir = 8;
@@ -61422,12 +60932,6 @@
 /obj/structure/flora/grass/both,
 /turf/open/floor/grass/cold/winter,
 /area/outdoors/rmh_river)
-"tRU" = (
-/obj/structure/closet/crate/drawer{
-	lockid = "groom1"
-	},
-/turf/open/floor/ruinedwood/alizeria/tiles/wood21,
-/area/indoors/town/rmh/tavern)
 "tSm" = (
 /obj/machinery/light/fueled/oven/south,
 /obj/effect/decal/edge_corner{
@@ -61471,19 +60975,13 @@
 /turf/open/floor/church/gold,
 /area/under/town/rmh/sewer)
 "tSs" = (
-/obj/effect/decal/edge_corner{
-	dir = 8;
-	color = "#522f26";
-	pixel_y = 0
-	},
 /obj/effect/decal/edge{
 	dir = 6;
 	color = "#522f26"
 	},
-/obj/item/storage/sack{
-	pixel_y = 16;
-	populate_contents = list(/obj/item/reagent_containers/food/snacks/produce/grain/wheat,/obj/item/reagent_containers/food/snacks/produce/grain/wheat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/wheat,/obj/item/reagent_containers/food/snacks/produce/grain/wheat,/obj/item/reagent_containers/food/snacks/produce/grain/wheat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/wheat,/obj/item/reagent_containers/food/snacks/produce/grain/wheat,/obj/item/reagent_containers/food/snacks/produce/grain/oat,/obj/item/reagent_containers/food/snacks/produce/grain/wheat,/obj/item/reagent_containers/food/snacks/produce/grain/oat);
-	pixel_x = -7
+/obj/effect/decal/edge{
+	dir = 8;
+	color = "#522f26"
 	},
 /turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/tavern)
@@ -61676,7 +61174,7 @@
 	dir = 8
 	},
 /turf/open/floor/woodturned,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "tVL" = (
 /obj/effect/decal/edge{
 	color = "#575757";
@@ -61726,7 +61224,7 @@
 /turf/open/floor/ruinedwood/alizeria/tiles/wood24{
 	color = "#b3afaf"
 	},
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "tWp" = (
 /obj/structure/dye_bin/luxury,
 /turf/open/floor/cobblerock/snow,
@@ -62036,7 +61534,7 @@
 /obj/effect/decal/alizeria/decals/wooddecal1,
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/ruinedwood/alizeria/tiles/wood21,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "ucn" = (
 /obj/structure/flora/tree/dead_bush,
 /turf/open/floor/dirt/road/snowy,
@@ -62153,20 +61651,17 @@
 	},
 /turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/chapel/basement)
-"uem" = (
-/obj/effect/decal/edge_corner{
-	dir = 4;
-	color = "#575757"
-	},
-/turf/open/floor/cobblerock,
-/area/indoors/town/rmh/living)
 "uer" = (
-/obj/structure/fluff/walldeco/church/line,
-/obj/structure/fake_machine/scomm{
-	pixel_y = -32;
-	scom_tag = "Waterdeep Guild - Shop"
+/obj/effect/decal/edge{
+	dir = 2;
+	color = "#522f26"
 	},
-/turf/open/floor/church,
+/obj/structure/bookcase/fancy/random_recipes{
+	density = 0;
+	opacity = 0;
+	pixel_y = -32
+	},
+/turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/merchant)
 "ues" = (
 /obj/structure/trap/shock{
@@ -62667,11 +62162,8 @@
 /turf/open/floor/hexstone,
 /area/under/town/rmh/basement)
 "uoO" = (
-/obj/effect/decal/edge{
-	dir = 4;
-	color = "#522f26"
-	},
-/turf/open/floor/blocks/stonered,
+/obj/structure/fake_machine/contractledger,
+/turf/open/floor/woodturned,
 /area/indoors/town/rmh/merchant)
 "uoP" = (
 /obj/structure/flora/driftwood,
@@ -62732,7 +62224,7 @@
 	dir = 9
 	},
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "upG" = (
 /obj/item/natural/stone,
 /turf/open/floor/grass/cold/winter,
@@ -62986,13 +62478,6 @@
 	},
 /turf/open/floor/ruinedwood/herringbone_clear,
 /area/indoors/town/rmh/witch)
-"uur" = (
-/obj/effect/decal/carpet/square{
-	pixel_y = -7
-	},
-/obj/machinery/light/fueled/wallfire/candle,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood21,
-/area/indoors/town/rmh/tavern)
 "uuu" = (
 /turf/closed/mineral/random/low_nonval,
 /area/indoors/cave/rmh_cave/safezone)
@@ -63046,18 +62531,15 @@
 /turf/open/floor/hexstone,
 /area/outdoors/rmh_field/rmh_mageporch)
 "uvX" = (
-/obj/structure/fluff/walldeco/church/line{
-	dir = 4
+/obj/structure/closet/crate/chest/shippingcrate{
+	anchored = 1;
+	pixel_y = 11;
+	pixel_x = 5
 	},
-/obj/structure/fluff/walldeco/church/line{
-	dir = 1
-	},
-/obj/structure/rack,
-/obj/structure/rack/shelf/big,
 /obj/machinery/light/fueled/wallfire/candle/r{
 	pixel_y = 32
 	},
-/turf/open/floor/church,
+/turf/open/floor/concrete,
 /area/indoors/town/rmh/merchant)
 "uvZ" = (
 /obj/structure/table/wood/reinf_long{
@@ -63143,14 +62625,6 @@
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/ruinedwood/turned,
 /area/outdoors/town/rmh/roofs)
-"uxi" = (
-/obj/structure/rack/shelf/biggest,
-/obj/effect/decal/alizeria/decals/wooddecal4,
-/obj/effect/decal/alizeria/decals/wooddecal3,
-/turf/open/floor/ruinedwood/alizeria/tiles/wood29{
-	color = "#b3afaf"
-	},
-/area/indoors/town/rmh/merchant)
 "uxA" = (
 /obj/effect/decal/edge{
 	color = "#575757";
@@ -63220,9 +62694,6 @@
 /obj/item/natural/stone,
 /turf/open/floor/ruinedwood/darker,
 /area/indoors/cave/rmh_cave/safezone)
-"uyF" = (
-/turf/open/floor/ruinedwood/alizeria/tiles/wood29,
-/area/indoors/town/rmh/tavern)
 "uyL" = (
 /turf/open/floor/concrete,
 /area/under/town/rmh/basement/lab)
@@ -63336,7 +62807,11 @@
 	color = "#3b3b3b"
 	},
 /obj/effect/decal/carpet/kover_purple{
-	pixel_y = -8
+	pixel_y = -11
+	},
+/obj/structure/chair/bench/couchamagenta/r,
+/obj/item/bedsheet/cloth{
+	color = "#8747b1"
 	},
 /turf/open/floor/tile/harem2,
 /area/indoors/town/rmh/tavern)
@@ -63609,6 +63084,10 @@
 	dir = 4
 	},
 /area/outdoors/town/rmh/roofs)
+"uHa" = (
+/obj/structure/flora/crystal,
+/turf/open/floor/volcanic,
+/area/indoors/cave/rmh_cave/west)
 "uHr" = (
 /obj/effect/decal/cleanable/dirt/paper{
 	dir = 4
@@ -63616,7 +63095,7 @@
 /turf/open/floor/ruinedwood/alizeria/tiles/wood28{
 	color = "#b3afaf"
 	},
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "uHv" = (
 /turf/open/dungeon_trap,
 /area/under/town/rmh/sewer)
@@ -63628,7 +63107,7 @@
 	},
 /obj/effect/abstract/holiday_decor/garland,
 /turf/open/floor/ruinedwood/darker,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "uHW" = (
 /obj/effect/decal/cleanable/blood/tracks,
 /obj/structure/fluff/walldeco/bath/wallpipes/innie{
@@ -63714,7 +63193,7 @@
 /turf/open/floor/ruinedwood/spiral,
 /area/indoors/town/rmh/living)
 "uJh" = (
-/obj/structure/table/wood/plain_alt,
+/obj/structure/table/wood/smooth,
 /obj/structure/fluff/canopy/green,
 /turf/open/floor/dirt/road/snowy,
 /area/outdoors/town/rmh)
@@ -63818,6 +63297,12 @@
 "uMv" = (
 /turf/open/floor/cobble/mossy,
 /area/outdoors/rmh_field/west)
+"uMA" = (
+/obj/effect/decal/cobbleedge{
+	dir = 2
+	},
+/turf/open/floor/blocks,
+/area/under/town/rmh/basement/townhall/erp)
 "uMB" = (
 /obj/structure/hotspring,
 /obj/structure/flora/rock/water,
@@ -64059,6 +63544,20 @@
 "uRs" = (
 /turf/closed/mineral,
 /area/indoors/cave/rmh_cave/southern/wild)
+"uRw" = (
+/obj/structure/chair/wood/zybantine{
+	pixel_y = 7
+	},
+/obj/structure/fluff/walldeco/bath/wallpipes{
+	pixel_x = -19
+	},
+/obj/structure/bondage/chains{
+	pixel_y = 28;
+	pixel_x = 3
+	},
+/obj/effect/particle_effect/sparks/noisy,
+/turf/open/floor/metal/barograte/open,
+/area/under/town/rmh/basement/townhall/erp)
 "uRy" = (
 /obj/structure/essence_node/earth,
 /turf/open/floor/greenstone/runed,
@@ -64423,10 +63922,32 @@
 /turf/open/floor/ruinedwood,
 /area/indoors/town/rmh/tavern)
 "uXJ" = (
-/obj/machinery/light/fueled/wallfire/candle/r,
-/obj/effect/decal/cleanable/debris/stone,
-/turf/open/floor/hexstone,
-/area/indoors/town/rmh/merchant)
+/obj/effect/decal/cobbleedge/alt{
+	dir = 9
+	},
+/turf/open/floor/cobblerock,
+/area/outdoors/town/rmh)
+"uXR" = (
+/obj/effect/decal/edge{
+	color = "#544C56";
+	dir = 2
+	},
+/obj/structure/table/wood/reinf_long{
+	pixel_y = 1
+	},
+/obj/item/reagent_containers/glass/bottle{
+	pixel_y = 13;
+	pixel_x = 5
+	},
+/obj/item/rope/spider_silk/tentacle_resin{
+	pixel_x = -11
+	},
+/obj/item/rope/spider_silk/tentacle_resin{
+	pixel_x = 8;
+	pixel_y = 14
+	},
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "uXT" = (
 /obj/effect/decal/edge_corner{
 	dir = 2;
@@ -64664,7 +64185,7 @@
 /turf/open/floor/ruinedwood/alizeria/tiles/wood28{
 	color = "#b3afaf"
 	},
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "vcM" = (
 /obj/structure/carpet/green,
 /obj/effect/decal/alizeria/decals/wooddecal2,
@@ -64907,7 +64428,7 @@
 "vhO" = (
 /obj/effect/decal/alizeria/decals/wooddecal2,
 /turf/open/floor/carpet/lord/center,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "vhR" = (
 /obj/effect/decal/edge{
 	dir = 4;
@@ -65067,7 +64588,7 @@
 	pixel_y = -13
 	},
 /turf/closed/wall/mineral/decostone/cand,
-/area/under/town/rmh/basement/townhall)
+/area/under/town/rmh/basement/townhall/erp)
 "vmy" = (
 /obj/structure/fluff/walldeco/bath/wallpipes/outie{
 	dir = 6
@@ -65286,7 +64807,7 @@
 /obj/effect/mapping_helpers/access/keyset/manor/lord,
 /obj/effect/mapping_helpers/access/locker,
 /turf/open/floor/tile,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "vsE" = (
 /obj/effect/decal/edge{
 	dir = 4;
@@ -65793,6 +65314,13 @@
 	},
 /turf/open/floor/tile/diamond,
 /area/indoors/town/rmh/magician)
+"vCN" = (
+/obj/effect/decal/edge{
+	color = "#544C56";
+	dir = 2
+	},
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "vCV" = (
 /obj/structure/fluff/railing/corner/south_east,
 /turf/open/openspace,
@@ -65801,7 +65329,7 @@
 /obj/effect/decal/alizeria/decals/wooddecal3,
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/ruinedwood/alizeria/tiles/wood21,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "vDj" = (
 /obj/effect/decal/cleanable/debris/wood,
 /turf/open/floor/ruinedwood/spiral,
@@ -65851,6 +65379,13 @@
 	},
 /turf/open/floor/concrete,
 /area/under/town/rmh/sewer)
+"vEf" = (
+/obj/effect/decal/edge{
+	color = "#544C56";
+	dir = 1
+	},
+/turf/open/floor/concrete,
+/area/under/town/rmh/basement/townhall/erp)
 "vEm" = (
 /obj/structure/flora/grass/both,
 /obj/item/natural/rock,
@@ -65873,6 +65408,7 @@
 /area/indoors/town/rmh/chapel/basement)
 "vEJ" = (
 /obj/machinery/light/fueled/wallfire/candle/blue,
+/obj/structure/rack/shelf/biggest,
 /turf/open/floor/cobblerock,
 /area/indoors/town/rmh/merchant)
 "vEW" = (
@@ -66002,7 +65538,6 @@
 "vHt" = (
 /obj/effect/decal/alizeria/decals/wooddecal2,
 /obj/effect/decal/cleanable/dirt/dust,
-/obj/structure/table/wood/counter/end/right,
 /turf/open/floor/wood,
 /area/indoors/town/rmh/tavern)
 "vHA" = (
@@ -66081,11 +65616,6 @@
 "vIP" = (
 /turf/open/water/swamp,
 /area/indoors/cave/rmh_cave/southern)
-"vIT" = (
-/obj/structure/bed/inn,
-/obj/item/bedsheet/wool,
-/turf/open/floor/carpet/red,
-/area/indoors/town/rmh/tavern)
 "vIV" = (
 /obj/machinery/light/fueled/torchholder/l,
 /turf/open/floor/cobble,
@@ -66254,6 +65784,11 @@
 	},
 /turf/open/floor/tile/tilerg,
 /area/under/town/rmh/sewer)
+"vMm" = (
+/obj/structure/bars/chainlink,
+/obj/structure/bars,
+/turf/open/floor/concrete,
+/area/under/town/rmh/basement/townhall/erp)
 "vMn" = (
 /obj/effect/decal/edge_corner{
 	dir = 4;
@@ -66709,12 +66244,9 @@
 /turf/open/floor/herringbone,
 /area/under/town/rmh/basement/bdsm)
 "vTa" = (
-/obj/effect/decal/edge{
-	dir = 8;
-	color = "#522f26"
-	},
-/obj/structure/mannequin/male,
-/turf/open/floor/blocks/stonered/tiny,
+/obj/structure/rack/shelf/biggest,
+/obj/structure/carpet/purple,
+/turf/open/floor/woodturned,
 /area/indoors/town/rmh/merchant)
 "vTu" = (
 /obj/structure/rack,
@@ -66830,9 +66362,12 @@
 /turf/closed/wall/mineral/wooddark,
 /area/outdoors/town/rmh)
 "vVk" = (
-/obj/structure/rack/shelf/biggest,
-/obj/effect/decal/alizeria/decals/wooddecal2,
-/turf/open/floor/ruinedwood,
+/obj/effect/decal/edge_corner{
+	dir = 8;
+	color = "#522f26";
+	pixel_y = 0
+	},
+/turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/tavern)
 "vVr" = (
 /obj/structure/door/red{
@@ -66910,6 +66445,18 @@
 /obj/structure/flora/newleaf/snow,
 /turf/open/openspace,
 /area/indoors/shelter/woods)
+"vXu" = (
+/obj/structure/table/vtable/v2,
+/obj/effect/decal/edge{
+	color = "#544C56";
+	dir = 2
+	},
+/obj/structure/fluff/clutter/books,
+/obj/item/book/secret/xylix{
+	name = "Records of the Illithids"
+	},
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "vXJ" = (
 /obj/structure/nocdevice,
 /turf/open/floor/cobble,
@@ -66967,11 +66514,14 @@
 /obj/effect/decal/alizeria/decals/wooddecal3,
 /turf/open/floor/ruinedwood,
 /area/indoors/town/rmh/merchant)
+"vYK" = (
+/turf/closed/wall/mineral/decostone/cand,
+/area/under/town/rmh/basement/townhall/erp)
 "vYO" = (
 /obj/effect/decal/alizeria/decals/wooddecal2,
 /obj/structure/carpet/red,
 /turf/open/floor/ruinedwood/alizeria/tiles/wood21,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "vYV" = (
 /turf/open/floor/ruinedwood/darker,
 /area/under/rmh_dungeon/jergal)
@@ -67133,8 +66683,15 @@
 /turf/open/water/clean,
 /area/indoors/cave/rmh_cave/northern)
 "wbX" = (
-/obj/structure/carpet/purple,
-/turf/open/floor/blocks/stonered/tiny,
+/obj/structure/table/wood/reinf_long{
+	dir = 4;
+	icon_state = "tablewood_reinf_m"
+	},
+/obj/effect/decal/edge{
+	dir = 2;
+	color = "#522f26"
+	},
+/turf/open/floor/blocks/stonered,
 /area/indoors/town/rmh/merchant)
 "wca" = (
 /obj/effect/decal/cleanable/dirt/dust,
@@ -67265,6 +66822,13 @@
 /obj/machinery/light/fueled/wallfire/candle/blue,
 /turf/open/floor/church/green,
 /area/indoors/town/rmh/magician)
+"wei" = (
+/obj/structure/table/wood/reinf_long{
+	dir = 1
+	},
+/obj/machinery/essence/extractor,
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "wew" = (
 /mob/living/simple_animal/hostile/retaliate/spider{
 	name = "cavespider";
@@ -67513,12 +67077,6 @@
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/church/pale,
 /area/indoors/town/rmh/living)
-"wiU" = (
-/obj/structure/fake_machine/scomm/r{
-	scom_tag = "Waterdeep Guild - Navigator"
-	},
-/turf/open/floor/hexstone,
-/area/indoors/town/rmh/merchant)
 "wjj" = (
 /obj/structure/stairs/stone/church{
 	dir = 8
@@ -67593,7 +67151,7 @@
 /obj/item/branding_iron,
 /obj/item/branding_letters,
 /turf/open/floor/woodturned,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "wkv" = (
 /obj/item/natural/stone,
 /turf/open/floor/cobblerock,
@@ -68114,7 +67672,7 @@
 /turf/open/floor/ruinedwood/alizeria/tiles/wood28{
 	color = "#b3afaf"
 	},
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "wtr" = (
 /obj/effect/decal/edge_corner{
 	dir = 4;
@@ -68290,6 +67848,9 @@
 /obj/structure/fermentation_keg/water,
 /turf/open/floor/cobblerock,
 /area/outdoors/town/rmh/livingquart)
+"wwt" = (
+/turf/closed/wall/mineral/wooddark/end,
+/area/indoors/town/rmh/town_hall/office)
 "wwy" = (
 /obj/structure/door/town{
 	resident_key_amount = 2
@@ -68339,6 +67900,10 @@
 	},
 /turf/open/floor/cobblerock,
 /area/outdoors/town/rmh)
+"wwV" = (
+/obj/structure/chair/wood/alt/chair_noble/purple,
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "wwX" = (
 /obj/structure/chair/stool/bar,
 /turf/open/floor/dirt,
@@ -68452,10 +68017,6 @@
 	},
 /turf/open/floor/church/green,
 /area/indoors/town/rmh/craft/apothecary)
-"wzE" = (
-/obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/hexstone,
-/area/indoors/town/rmh/merchant)
 "wzN" = (
 /obj/structure/carpet/purple,
 /obj/structure/flowerpot{
@@ -68963,11 +68524,6 @@
 	},
 /turf/open/floor/cobblerock,
 /area/under/rmh_dungeon/jergal)
-"wIf" = (
-/obj/effect/decal/alizeria/decals/wooddecal1,
-/obj/effect/decal/alizeria/decals/wooddecal4,
-/turf/open/floor/ruinedwood/spiral,
-/area/indoors/town/rmh/living)
 "wIg" = (
 /obj/structure/fluff/railing/corner/south_east,
 /turf/open/floor/church/purple,
@@ -69080,20 +68636,6 @@
 /obj/structure/wild_plant/nospread/mushroom/borowiki,
 /turf/open/floor/cobblerock,
 /area/outdoors/rmh_eilistraee)
-"wJp" = (
-/obj/structure/mannequin{
-	pixel_y = 0;
-	anchored = 1;
-	density = 0;
-	pixel_x = 8;
-	dir = 8
-	},
-/obj/structure/rack/rogue/shelf/alizeria/shelf1{
-	pixel_y = 0;
-	pixel_x = 32
-	},
-/turf/open/floor/carpet/red,
-/area/indoors/town/rmh/tavern)
 "wJu" = (
 /obj/structure/fluff/railing/stonewall{
 	dir = 4
@@ -69117,7 +68659,7 @@
 /obj/structure/fluff/railing/corner/south_east,
 /obj/machinery/printingpress,
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "wJM" = (
 /obj/structure/flora/new_shroom/cyansmall,
 /turf/open/floor/mushroom/blue,
@@ -69349,7 +68891,7 @@
 	pixel_x = -8
 	},
 /turf/open/floor/carpet/lord/left,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "wOy" = (
 /obj/structure/door/fancy{
 	name = "Mage's Academy"
@@ -69377,10 +68919,6 @@
 	},
 /obj/structure/fluff/littlebanners{
 	pixel_y = -2
-	},
-/obj/structure/fake_machine/rosewall{
-	pixel_y = 0;
-	pixel_x = -32
 	},
 /turf/open/floor/tile/brick,
 /area/indoors/town/rmh/tavern)
@@ -69455,39 +68993,18 @@
 /turf/open/floor/grass/eora,
 /area/indoors/cave/rmh_cave/cave_druid)
 "wRK" = (
-/obj/item/reagent_containers/glass/carafe{
-	pixel_x = -5;
-	pixel_y = 9
+/obj/structure/rack/shelf/biggest,
+/obj/structure/carpet/purple,
+/obj/structure/rack/rogue/shelf/alizeria/shelf2{
+	pixel_y = 0;
+	pixel_x = -32
 	},
-/obj/item/reagent_containers/glass/cup/claycup{
-	pixel_x = 9;
-	pixel_y = 16
-	},
-/obj/effect/decal/edge{
-	dir = 8;
-	color = "#522f26"
-	},
-/obj/structure/table/wood/reinf_long{
-	dir = 2;
-	pixel_y = 2
-	},
-/obj/structure/bookcase/random_recipes{
-	density = 0;
-	opacity = 0;
-	pixel_x = -32;
-	random_books = 0
-	},
-/turf/open/floor/blocks/stonered,
+/turf/open/floor/woodturned,
 /area/indoors/town/rmh/merchant)
 "wRQ" = (
 /obj/structure/flora/grass/both,
 /turf/open/floor/dirt/road/snowy,
 /area/outdoors/rmh_field)
-"wSf" = (
-/obj/structure/fluff/railing/wood/west,
-/obj/structure/fluff/railing/wood,
-/turf/open/floor/wood,
-/area/under/rmh_bedrock)
 "wSl" = (
 /obj/structure/fluff/walldeco/church/line{
 	dir = 1
@@ -69503,7 +69020,7 @@
 /area/indoors/town/rmh/chapel)
 "wSt" = (
 /turf/open/floor/carpet,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/chamber1)
 "wSH" = (
 /obj/effect/decal/borderfall{
 	dir = 1;
@@ -69514,7 +69031,7 @@
 	},
 /obj/effect/decal/cleanable/dirt/paper,
 /turf/open/floor/wood,
-/area/indoors/town/rmh/town_hall)
+/area/indoors/town/rmh/town_hall/office)
 "wSL" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/ruinedwood/spiral,
@@ -70120,6 +69637,9 @@
 /obj/structure/chair/stool/bar,
 /turf/open/floor/carpet/royalblack,
 /area/indoors/town/rmh/library)
+"xgI" = (
+/turf/closed/wall/mineral/wooddark/horizontal,
+/area/indoors/town/rmh/town_hall/office)
 "xgS" = (
 /obj/structure/fluff/railing/corner{
 	dir = 9
@@ -70167,17 +69687,6 @@
 	},
 /turf/open/floor/ruinedwood/darker,
 /area/under/town/rmh/sewer)
-"xhO" = (
-/obj/effect/decal/alizeria/decals/wooddecal1,
-/obj/effect/decal/alizeria/decals/wooddecal2,
-/obj/effect/decal/alizeria/decals/wooddecal4,
-/obj/machinery/light/fueled/wallfire/candle{
-	pixel_y = -32
-	},
-/turf/open/floor/ruinedwood/alizeria/tiles/wood29{
-	color = "#b3afaf"
-	},
-/area/indoors/town/rmh/tavern)
 "xhT" = (
 /turf/open/floor/blocks,
 /area/under/town/rmh/sewer)
@@ -70270,11 +69779,11 @@
 /turf/open/floor/twig,
 /area/indoors/town/rmh/farm/ambar)
 "xjV" = (
-/obj/structure/bath/steel{
-	dir = 8
+/mob/living/simple_animal/pet/seal{
+	name = "Busya"
 	},
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
+/turf/open/water/clean/dirt,
+/area/outdoors/rmh_river)
 "xka" = (
 /obj/effect/decal/alizeria/decals/wooddecal2,
 /obj/machinery/light/fueled/wallfire/candle/weak,
@@ -70302,6 +69811,7 @@
 	dir = 1;
 	color = "#3b3b3b"
 	},
+/obj/machinery/light/fueledstreet/orange/wall,
 /turf/open/floor/tile/harem2,
 /area/indoors/town/rmh/tavern)
 "xkz" = (
@@ -70620,6 +70130,16 @@
 /obj/structure/bed/hay,
 /turf/open/floor/ruinedwood/spiral,
 /area/indoors/shelter/woods)
+"xqo" = (
+/obj/structure/fluff/walldeco/med5{
+	pixel_x = -32
+	},
+/obj/structure/fluff/walldeco/bath/wallpipes/innie{
+	dir = 4
+	},
+/obj/item/rope/spider_silk/tentacle_resin,
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "xqr" = (
 /turf/closed/wall/mineral/roofwall/innercorner{
 	dir = 4
@@ -70795,6 +70315,13 @@
 /obj/item/natural/rock,
 /turf/open/floor/sand/sandstone,
 /area/outdoors/rmh_river)
+"xtX" = (
+/obj/effect/decal/edge{
+	color = "#544C56";
+	dir = 1
+	},
+/turf/open/floor/church/violet,
+/area/under/town/rmh/basement/townhall/erp)
 "xtY" = (
 /obj/structure/fluff/walldeco/church/line{
 	dir = 1
@@ -71508,6 +71035,10 @@
 	},
 /turf/open/floor/tile/brownbrick,
 /area/indoors/town/rmh/magician)
+"xHq" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/carpet/lord/right,
+/area/indoors/town/rmh/town_hall/office)
 "xHT" = (
 /obj/machinery/light/fueled/hearth{
 	pixel_y = 5
@@ -71596,10 +71127,11 @@
 /turf/open/floor/ruinedwood,
 /area/indoors/town/rmh/tavern)
 "xJf" = (
-/obj/structure/fluff/walldeco/church/line{
-	dir = 8
+/obj/effect/decal/edge{
+	dir = 8;
+	color = "#522f26"
 	},
-/turf/open/floor/church,
+/turf/open/floor/blocks/stonered,
 /area/indoors/town/rmh/merchant)
 "xJv" = (
 /obj/structure/closet/crate/drawer,
@@ -71773,6 +71305,12 @@
 	},
 /turf/open/floor/ruinedwood,
 /area/indoors/town/rmh/merchant)
+"xMI" = (
+/obj/effect/decal/cobbleedge{
+	dir = 6
+	},
+/turf/open/floor/blocks,
+/area/under/town/rmh/basement/townhall/erp)
 "xMJ" = (
 /obj/machinery/light/fueledstreet/orange/wall{
 	dir = 8
@@ -71844,19 +71382,6 @@
 /obj/effect/mapping_helpers/access/keyset/town/tower,
 /turf/open/floor/greenstone,
 /area/under/town/rmh/basement/mages)
-"xNG" = (
-/obj/machinery/light/fueled/wallfire/candle{
-	pixel_y = -32
-	},
-/obj/structure/mannequin{
-	pixel_y = 0;
-	anchored = 1;
-	density = 0;
-	pixel_x = 9;
-	dir = 8
-	},
-/turf/open/floor/wood,
-/area/indoors/town/rmh/tavern)
 "xOf" = (
 /obj/effect/decal/borderfall{
 	dir = 1;
@@ -71908,6 +71433,9 @@
 "xPd" = (
 /turf/closed/wall/mineral/wooddark/vertical,
 /area/indoors/town/rmh)
+"xPh" = (
+/turf/open/floor/naturalstone/sandstone,
+/area/indoors/cave/rmh_cave/west)
 "xPl" = (
 /obj/structure/table/church{
 	icon_state = "redchurchtable";
@@ -71915,13 +71443,6 @@
 	},
 /turf/open/floor/cobble,
 /area/under/rmh_dungeon/catacombs_church)
-"xPr" = (
-/obj/structure/stairs{
-	dir = 8
-	},
-/obj/machinery/light/fueled/wallfire/candle,
-/turf/open/floor/ruinedwood,
-/area/indoors/town/rmh/living)
 "xPB" = (
 /obj/structure/door/stone{
 	name = "Wizard Apprentice's Chambers"
@@ -72083,7 +71604,11 @@
 	},
 /area/indoors/town/rmh/living)
 "xSR" = (
-/turf/open/floor/church,
+/obj/effect/decal/edge{
+	dir = 1;
+	color = "#522f26"
+	},
+/turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/merchant)
 "xST" = (
 /obj/structure/fluff/railing/corner{
@@ -72176,11 +71701,6 @@
 /obj/structure/flora/grass/crawlvines,
 /turf/open/floor/ruinedwood/turned,
 /area/outdoors/rmh_field/west)
-"xUY" = (
-/obj/structure/rack/shelf/biggest,
-/obj/structure/carpet/purple,
-/turf/open/floor/blocks/stonered/tiny,
-/area/indoors/town/rmh/merchant)
 "xUZ" = (
 /obj/effect/decal/alizeria/decals/wooddecal8,
 /obj/effect/decal/cleanable/dirt/dust,
@@ -72404,10 +71924,6 @@
 "xZG" = (
 /turf/open/floor/grass/cold/winter,
 /area/outdoors/exposed/rmh/chapel)
-"xZK" = (
-/obj/structure/fluff/fibermat/square,
-/turf/open/floor/tile/tilerg,
-/area/indoors/town/rmh/tavern)
 "xZM" = (
 /obj/structure/fluff/railing/border/north,
 /obj/structure/flowerpot{
@@ -72629,8 +72145,15 @@
 /turf/open/floor/cobble,
 /area/indoors/town/rmh/garrison)
 "ycK" = (
-/obj/structure/carpet/purple,
-/turf/open/floor/blocks/stonered,
+/obj/structure/table/wood/reinf_long{
+	dir = 4;
+	icon_state = "tablewood_reinf_m"
+	},
+/obj/effect/decal/edge{
+	dir = 2;
+	color = "#522f26"
+	},
+/turf/open/floor/blocks/stonered/tiny,
 /area/indoors/town/rmh/merchant)
 "ycY" = (
 /obj/structure/fluff/railing/corner{
@@ -73030,6 +72553,9 @@
 	},
 /turf/open/floor/cobblerock,
 /area/indoors/town/rmh/farm/ambar)
+"ylO" = (
+/turf/closed/wall/mineral/craftstone,
+/area/under/town/rmh/basement/townhall/erp)
 "ylY" = (
 /turf/closed/wall/mineral/decostone/cand,
 /area/under/town/rmh/sewer)
@@ -73305,15 +72831,15 @@ gLU
 gLU
 gLU
 gLU
-gLU
-gLU
-gLU
-gLU
-gLU
-gLU
-gLU
-gLU
-gLU
+ylO
+ylO
+ylO
+ylO
+ylO
+ylO
+ylO
+ylO
+ylO
 gLU
 gLU
 gLU
@@ -73562,15 +73088,15 @@ aqZ
 aqZ
 aqZ
 aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-gLU
+ylO
+koE
+okc
+nxB
+xqo
+ody
+kDd
+jsC
+ylO
 gLU
 gLU
 vgE
@@ -73819,15 +73345,15 @@ aqZ
 aqZ
 aqZ
 aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-gLU
+ylO
+bBC
+xtX
+mAv
+kDW
+kDW
+wwV
+vXu
+ylO
 gLU
 gLU
 vgE
@@ -74076,15 +73602,15 @@ aqZ
 aqZ
 aqZ
 aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-gLU
+ylO
+oZN
+xtX
+tBJ
+tyZ
+kDW
+hnk
+vCN
+ylO
 gLU
 gLU
 vgE
@@ -74333,15 +73859,15 @@ aqZ
 aqZ
 aqZ
 aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-gLU
+ylO
+qak
+pjT
+sdP
+kDW
+sdP
+wei
+uXR
+ylO
 gLU
 gLU
 vgE
@@ -74590,15 +74116,15 @@ aqZ
 aqZ
 aqZ
 aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-gLU
+ylO
+vMm
+vMm
+ylO
+ogx
+ylO
+vMm
+vMm
+ylO
 gLU
 gLU
 vgE
@@ -74847,15 +74373,15 @@ aqZ
 aqZ
 aqZ
 aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-gLU
+ylO
+iRl
+iRl
+vMm
+deR
+lwq
+lwq
+hkc
+ylO
 gLU
 gLU
 vgE
@@ -75104,15 +74630,15 @@ aqZ
 aqZ
 aqZ
 aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-gLU
+kvn
+uRw
+oQw
+oQw
+vEf
+dbT
+nHr
+cxf
+ylO
 gLU
 gLU
 vgE
@@ -75361,15 +74887,15 @@ aqZ
 aqZ
 aqZ
 aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-gLU
+kvn
+iRl
+sDd
+vMm
+euQ
+eHT
+ylO
+rGw
+ylO
 gLU
 gLU
 vgE
@@ -75618,15 +75144,15 @@ aqZ
 aqZ
 aqZ
 aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-aqZ
-gLU
+kvn
+kvn
+ylO
+ylO
+ylO
+ylO
+ylO
+ylO
+ylO
 gLU
 gLU
 vgE
@@ -76065,7 +75591,7 @@ dfA
 agd
 agd
 agd
-agd
+qCr
 agd
 agd
 agd
@@ -77064,7 +76590,7 @@ agd
 agd
 agd
 agd
-agd
+qCr
 agd
 agd
 agd
@@ -78151,7 +77677,7 @@ dfA
 agd
 agd
 agd
-agd
+qCr
 agd
 dfA
 dfA
@@ -78553,7 +78079,7 @@ nlZ
 ggu
 qDe
 fyI
-fZm
+agE
 qDe
 ggu
 rJr
@@ -78899,7 +78425,7 @@ agd
 agd
 agd
 agd
-agd
+qCr
 agd
 dfA
 dfA
@@ -79132,7 +78658,7 @@ dfA
 dfA
 dfA
 dfA
-agd
+qCr
 agd
 agd
 agd
@@ -79403,7 +78929,7 @@ agd
 agd
 agd
 agd
-agd
+qCr
 agd
 agd
 agd
@@ -79666,11 +79192,11 @@ agd
 agd
 agd
 agd
-agd
-agd
-dfA
-dfA
-dfA
+xPh
+xPh
+fzm
+fzm
+fzm
 agd
 agd
 agd
@@ -79920,27 +79446,27 @@ agd
 agd
 agd
 agd
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
+fzm
+fzm
+uHa
+duB
+xPh
+xPh
+xPh
+fzm
+fzm
+fzm
+xPh
+agd
+agd
+agd
+agd
 dfA
 dfA
 dfA
 agd
 agd
-agd
-agd
-agd
-dfA
-dfA
-dfA
-agd
-agd
-agd
+qCr
 agd
 agd
 dfA
@@ -80167,6 +79693,7 @@ dfA
 dfA
 dfA
 agd
+qCr
 agd
 agd
 agd
@@ -80176,19 +79703,18 @@ agd
 agd
 agd
 agd
-agd
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
+fzm
+fzm
+duB
+duB
+duB
+xPh
+xPh
+xPh
+xPh
+xPh
+xPh
+xPh
 agd
 agd
 agd
@@ -80434,17 +79960,17 @@ dfA
 dfA
 agd
 agd
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
+fzm
+duB
+duB
+lOs
+lOs
+lOs
+lOs
+xPh
+duB
+xPh
+xPh
 dfA
 dfA
 dfA
@@ -80691,18 +80217,18 @@ dfA
 dfA
 agd
 agd
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
+xPh
+xPh
+lOs
+lOs
+lOs
+lOs
+lOs
+duB
+duB
+xPh
+fzm
+fzm
 dfA
 dfA
 dfA
@@ -80948,18 +80474,18 @@ dfA
 dfA
 agd
 agd
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
+xPh
+xPh
+lOs
+lOs
+lOs
+lOs
+duB
+duB
+xPh
+xPh
+xPh
+fzm
 dfA
 dfA
 dfA
@@ -81205,19 +80731,19 @@ dfA
 dfA
 agd
 agd
-agd
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
+duB
+xPh
+duB
+lOs
+lOs
+lOs
+duB
+duB
+xPh
+xPh
+duB
+fzm
+fzm
 dfA
 dfA
 dfA
@@ -81460,21 +80986,21 @@ dfA
 dfA
 dfA
 agd
+qCr
 agd
-agd
-agd
-agd
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
+duB
+duB
+duB
+duB
+xPh
+duB
+duB
+xPh
+xPh
+duB
+duB
+fzm
+fzm
 dfA
 dfA
 dfA
@@ -81720,17 +81246,17 @@ agd
 agd
 agd
 agd
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
+duB
+duB
+duB
+xPh
+xPh
+xPh
+duB
+uHa
+duB
+fzm
+fzm
 dfA
 dfA
 dfA
@@ -81977,16 +81503,16 @@ agd
 agd
 agd
 agd
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
+fzm
+fzm
+fzm
+duB
+duB
+xPh
+xPh
+duB
+fzm
+fzm
 dfA
 dfA
 dfA
@@ -82234,15 +81760,15 @@ dfA
 agd
 agd
 agd
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
+fzm
+fzm
+fzm
+duB
+duB
+xPh
+fzm
+fzm
+fzm
 dfA
 dfA
 dfA
@@ -82491,12 +82017,12 @@ dfA
 agd
 agd
 agd
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
+fzm
+xPh
+duB
+duB
+xPh
+xPh
 dfA
 dfA
 dfA
@@ -82729,23 +82255,7 @@ dfA
 dfA
 dfA
 dfA
-agd
-agd
-agd
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-dfA
-agd
+qCr
 agd
 agd
 dfA
@@ -82753,6 +82263,22 @@ dfA
 dfA
 dfA
 dfA
+dfA
+dfA
+dfA
+dfA
+dfA
+dfA
+dfA
+dfA
+agd
+agd
+agd
+xPh
+xPh
+xPh
+xPh
+xPh
 dfA
 dfA
 dfA
@@ -82924,11 +82450,11 @@ jOk
 cRf
 cRf
 cRf
-cRf
-cRf
-jOk
-jOk
-sTf
+ylO
+ylO
+kvn
+kvn
+iSA
 fpw
 oMw
 nuk
@@ -83005,9 +82531,9 @@ dfA
 agd
 agd
 agd
-dfA
-dfA
-dfA
+xPh
+xPh
+xPh
 dfA
 dfA
 dfA
@@ -83177,15 +82703,15 @@ czc
 wmr
 jOk
 gvp
-jsC
-jsC
+nJL
+nJL
 vcl
 qib
 vmt
-cRf
-jOk
-cRf
-mTv
+ylO
+twj
+hyn
+vYK
 rla
 hDn
 wJg
@@ -83434,16 +82960,16 @@ jzy
 jOk
 jOk
 luU
-kDd
-jsC
+nJL
+nJL
 pxH
 wac
-vcl
+ylO
 jFE
 gVX
 qWL
-cRf
-oQw
+ylO
+rla
 suh
 rbS
 wjj
@@ -83690,18 +83216,18 @@ xhT
 dXk
 jOk
 cRf
-jsC
-jsC
-jsC
+nJL
+nJL
+nJL
 vcl
 fJV
-vcl
-qWL
-ody
+ylO
+rnx
+xMI
 bXw
-cRf
+ylO
 mTv
-bBC
+sTf
 sTf
 nuk
 aBt
@@ -83952,12 +83478,12 @@ vcl
 vcl
 rZP
 hhP
-vcl
-qWL
-qWL
-qWL
-jOk
-mAv
+ylO
+uMA
+dSa
+fzb
+kvn
+nJL
 nJL
 sTf
 sTf
@@ -84204,17 +83730,17 @@ gYX
 kbw
 jOk
 jOk
-jsC
-jsC
-jsC
+nJL
+nJL
+nJL
 vcl
 hhP
 grM
-pxH
+bZE
+ylO
+ylO
+kvn
 cRf
-cRf
-jOk
-pjT
 cRf
 ccE
 nlZ
@@ -84462,8 +83988,8 @@ cRf
 cRf
 jOk
 nRZ
-tyZ
-jsC
+nJL
+nJL
 pxH
 pPx
 hhP
@@ -84718,9 +84244,9 @@ dPv
 oYd
 sDo
 jOk
-jsC
-jsC
-jsC
+nJL
+nJL
+nJL
 vcl
 nAN
 jCb
@@ -84779,7 +84305,7 @@ agd
 agd
 agd
 agd
-agd
+qCr
 dfA
 dfA
 dfA
@@ -85826,7 +85352,7 @@ dfA
 dfA
 agd
 agd
-agd
+qCr
 agd
 dfA
 dfA
@@ -86849,7 +86375,7 @@ dfA
 dfA
 dfA
 agf
-agd
+qCr
 agd
 agd
 agd
@@ -94210,7 +93736,7 @@ jue
 hbo
 wat
 cBV
-fgw
+oxq
 vzK
 sXY
 heN
@@ -97048,7 +96574,7 @@ fXT
 kuC
 oyd
 nlZ
-bXB
+haV
 rXh
 gSo
 qwh
@@ -97305,7 +96831,7 @@ cug
 bVJ
 qlI
 nlZ
-bXB
+ujS
 rXh
 gSo
 eeV
@@ -97562,7 +97088,7 @@ ecD
 ecD
 lDt
 nlZ
-sxP
+qLH
 ygc
 gSo
 rXh
@@ -142772,7 +142298,7 @@ dfA
 dfA
 dfA
 dfA
-agy
+agf
 agf
 gLU
 gLU
@@ -144316,13 +143842,13 @@ agf
 dfA
 dfA
 dfA
-ieV
-ieV
-ieV
-ieV
-ieV
-ieV
-ieV
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
 gLU
 igA
 igA
@@ -144573,15 +144099,15 @@ dfA
 gLU
 gLU
 gLU
-ieV
-fjN
-oJb
-fpJ
-oJb
-alh
-ieV
-ieV
-ieV
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
 ieV
 meB
 dTk
@@ -144830,19 +144356,19 @@ dfA
 gLU
 gLU
 gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
 ieV
-qLH
-fqa
-nGE
-msj
-aBh
-ieV
-kJv
-jNP
-fVy
 uAV
 giq
-qEX
+vHt
 guI
 epF
 kIX
@@ -145087,18 +144613,18 @@ dfA
 gLU
 gLU
 gLU
-ieV
-mWo
-qnQ
-pqT
-pqT
-ieV
-ieV
-axi
-miS
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
 ieV
 hdh
-rsR
+giq
 ify
 dmX
 pqT
@@ -145344,19 +144870,19 @@ gLU
 gLU
 gLU
 gLU
-ieV
-jpu
-sfm
-pqT
-lSz
-jFT
-tyI
-xZK
-jNP
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
 ieV
 rxA
 cSn
-cmS
+rvG
 oAg
 eVa
 mOV
@@ -145601,18 +145127,18 @@ gLU
 gLU
 gLU
 gLU
-ieV
-mRs
-qnQ
-iRu
-qRz
-ieV
-jNP
-pHW
-bgc
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
 ieV
 xky
-rsR
+giq
 bwR
 msx
 lND
@@ -145862,12 +145388,12 @@ ump
 ump
 ump
 ump
+gLU
+gLU
+gLU
+gLU
+gLU
 ieV
-ieV
-fVy
-ieV
-ieV
-axi
 thV
 giq
 vHt
@@ -146120,7 +145646,7 @@ dpi
 iBP
 uYH
 ldH
-llu
+lyL
 mOG
 gLU
 gLU
@@ -146377,7 +145903,7 @@ iRW
 kLM
 wwy
 mOG
-lGo
+mOG
 jHp
 mOG
 mOG
@@ -149207,13 +148733,13 @@ mOG
 eUR
 jHp
 hVx
-eMr
+ldg
 tAj
 qJn
 vTu
-eMr
 nVC
 hdF
+cGm
 tSs
 wYB
 wYB
@@ -149464,13 +148990,13 @@ eUR
 eUR
 jHp
 hVx
-ldg
+eMr
 bJh
 jhh
 tWK
-eMr
 nVC
 dvg
+jHw
 qtd
 cvz
 hSF
@@ -149721,13 +149247,13 @@ eUR
 jHp
 lyL
 hVx
-ldg
-vVk
-jhh
+qpk
+lvi
+llu
 gYx
-eMr
 nVC
 vPR
+eXq
 cRC
 nuy
 gYE
@@ -149979,13 +149505,13 @@ jHp
 uEL
 jRA
 eMr
-lvi
+nCF
 hdp
-jHw
-eMr
+nCF
 nVC
 nVC
-mPO
+nQb
+peB
 caY
 nVC
 nVC
@@ -150236,14 +149762,14 @@ eUR
 jHp
 lyL
 qpk
-nCF
-nCF
-nCF
-qpk
-dHs
 nVC
-nVC
-nVC
+vVk
+dXN
+dXN
+dXN
+fvJ
+aQY
+axi
 nVC
 ttb
 hVx
@@ -150493,15 +150019,15 @@ eUR
 jHp
 aim
 gLU
-gLU
-gLU
-dHs
-hVx
-hVx
-aim
-uEL
-uEL
-aim
+nVC
+oTt
+nGE
+qnQ
+qnQ
+qnQ
+nGE
+mRs
+nVC
 hVx
 hVx
 dIT
@@ -150750,15 +150276,15 @@ eUR
 eUR
 uEL
 lyL
-gLU
-gLU
-gLU
-jRA
-lyL
-hVx
-hVx
-aim
-hVx
+nVC
+nVC
+nVC
+nVC
+nVC
+nVC
+nVC
+nVC
+nVC
 lyL
 lyL
 uEL
@@ -151279,7 +150805,7 @@ eUR
 hVx
 eUR
 aoQ
-inT
+qEV
 slf
 slf
 mOG
@@ -156933,8 +156459,8 @@ nuX
 jAH
 jAH
 koR
-haV
-oLl
+tBD
+aMb
 aMb
 sCa
 lCZ
@@ -157181,17 +156707,17 @@ lUq
 jUg
 syw
 bja
-nBO
+xME
 pta
-lpH
+dwe
 njO
 jzs
 wRK
 vTa
 nTM
-jAH
-hVx
-atT
+nlw
+tBD
+aMb
 aMb
 fBJ
 sJm
@@ -157438,17 +156964,17 @@ tso
 pKE
 mOG
 mOG
-mbJ
-bhG
+xME
+vfS
 dZe
 wbX
-ycK
-qZQ
-dZe
-qlB
-jAH
-vsr
-dQb
+dwp
+mhr
+mhr
+dwp
+koR
+fjN
+iZD
 urL
 iZD
 iDf
@@ -157695,17 +157221,17 @@ syw
 mOG
 fUx
 mOG
-nBO
-vfS
-qZQ
+xME
+gpo
+lSz
 ycK
-xUY
-iXd
-qZQ
-baT
-jAH
-qBs
-sZv
+dwp
+dwp
+dwp
+dwp
+pTW
+mOG
+gSb
 fqS
 gSb
 jYU
@@ -157951,18 +157477,18 @@ gpu
 mOG
 mOG
 jCy
-nWP
+mOG
 koR
 jLY
+qZQ
+fRJ
 uoO
-sLK
-uoO
-sLK
-uoO
+dwp
 mhr
-koR
-pJz
-hTb
+mhr
+alh
+hAr
+mev
 aMb
 aMb
 sDP
@@ -158213,19 +157739,19 @@ koR
 cej
 fZc
 rvE
-koR
+jNP
 dwp
-dwp
+mhr
 erd
 smb
-mOG
+lGo
 hAr
 mev
 aMb
 jYU
 gWE
 wgt
-bAa
+aER
 oOc
 bRo
 oPR
@@ -158465,14 +157991,14 @@ mOG
 mOG
 pyh
 cXz
-xME
+nBO
 cBJ
-xJf
+vfS
+tyI
 iqZ
-iqZ
-gsl
+lpH
 xJf
-xJf
+lpH
 taf
 cgD
 bDZ
@@ -158722,13 +158248,13 @@ tBD
 aMb
 iKr
 hVx
-xME
+smb
 lyO
 xSR
 baY
-baY
-xSR
-ssu
+qEX
+hpV
+qEX
 ssu
 uer
 cgD
@@ -158979,14 +158505,14 @@ rxe
 rli
 iKr
 vsr
-xME
+nBO
 uvX
 qgU
-cmW
+sLK
 ism
 acE
-oXI
-aQY
+ism
+sLK
 pJK
 cgD
 dHs
@@ -159240,11 +158766,11 @@ smb
 koR
 ahj
 sWI
-cGm
+sWI
 smb
-oqp
+sWI
+sWI
 ahj
-gpo
 smb
 gLU
 mWK
@@ -159494,7 +159020,7 @@ mOG
 jiO
 gLU
 gAq
-rMV
+wqY
 dRj
 dRj
 mmd
@@ -160010,7 +159536,7 @@ uAv
 kvU
 tlF
 oGZ
-bmB
+kuT
 kuT
 kuT
 kuT
@@ -160246,7 +159772,7 @@ poO
 poO
 poO
 poO
-tPn
+xjV
 poO
 poO
 nKU
@@ -160269,7 +159795,7 @@ gAq
 gAq
 gAq
 dRj
-kuT
+rmb
 kuT
 gAq
 gAq
@@ -160777,12 +160303,12 @@ hFf
 qmk
 uUl
 gLU
+gLU
+gLU
+gLU
+gLU
 cgD
-wRx
-hll
-wRx
-cgD
-wqY
+rMV
 dRj
 kuT
 gAq
@@ -161033,14 +160559,14 @@ qeY
 syw
 qmk
 wnN
-cgD
-smb
-qCP
-jvt
-dRj
+gLU
+gLU
+vUY
+gLU
+gLU
 smb
 wRx
-dRj
+rsR
 kuT
 dRj
 kvU
@@ -161289,14 +160815,14 @@ xTd
 iSM
 rVl
 waw
-mOG
+bFC
 bLe
-pTW
 jhA
-qge
-rnl
-gxm
-hll
+dYZ
+qRz
+gLU
+gLU
+wRx
 kuT
 kuT
 glA
@@ -161547,12 +161073,12 @@ vUY
 bWX
 jjM
 mOG
-cDX
-aVA
-frS
-dcq
-qSv
-fRJ
+bFC
+bFC
+aZW
+aZW
+bFC
+mOG
 ahj
 kuT
 kBg
@@ -161803,15 +161329,15 @@ orR
 gLU
 gLU
 mOG
-mOG
-bLe
-lHC
-iov
-lix
-wzE
+fUx
 uXJ
-hll
-kBg
+lHC
+lHC
+lix
+bFC
+uXJ
+cgD
+cFP
 oaS
 jXK
 gAq
@@ -162061,12 +161587,12 @@ gLU
 gLU
 syC
 xzi
-cgD
-smb
-jvt
-oTt
-wiU
-smb
+gLU
+dhX
+syw
+syw
+aZW
+gLU
 cgD
 kvU
 xxt
@@ -162319,11 +161845,11 @@ gLU
 gLU
 gLU
 gLU
-wRx
-wRx
+vUY
+syw
 hll
-cgD
-cgD
+mOG
+vUY
 gLU
 gLU
 gLU
@@ -162577,12 +162103,12 @@ gLU
 gLU
 gLU
 gLU
-gLU
-gLU
-gLU
-gLU
-gLU
-gLU
+dQb
+bFC
+aBh
+bLe
+syw
+syw
 gLU
 gLU
 gLU
@@ -162835,13 +162361,13 @@ gLU
 gLU
 gLU
 gLU
-gLU
-gLU
-gLU
-gLU
-gLU
-gLU
-gLU
+lix
+bFC
+uXJ
+syw
+kWK
+oGm
+eUx
 gLU
 gLU
 gLU
@@ -163093,9 +162619,9 @@ gLU
 gLU
 gLU
 gLU
-gLU
-gLU
-gLU
+lHC
+dhX
+syw
 gLU
 gLU
 gLU
@@ -163351,7 +162877,7 @@ gLU
 gLU
 gLU
 gLU
-gLU
+vUY
 gLU
 gLU
 gLU
@@ -210109,15 +209635,15 @@ gLU
 gLU
 gLU
 gLU
-xvg
-xvg
-nCF
-nCF
-axi
-xvg
-xvg
-xvg
-axi
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
 qpk
 nCF
 nCF
@@ -210366,15 +209892,15 @@ gLU
 gLU
 gLU
 gLU
-xvg
-ouh
-bcl
-rmb
-nVC
-rXc
-pYE
-dwe
-xvg
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
 gnq
 onN
 wwo
@@ -210623,15 +210149,15 @@ gLU
 gLU
 gLU
 gLU
-xvg
-tfT
-bTx
-ubV
-nVC
-hwE
-hpV
-feu
-xvg
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
 nCF
 guS
 rmA
@@ -210880,15 +210406,15 @@ gLU
 gLU
 gLU
 gLU
-xvg
-dYZ
-fOV
-pqT
-emD
-pqT
-pqT
-xhO
-axi
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
 nCF
 sJx
 rAM
@@ -211137,15 +210663,15 @@ gLU
 gLU
 gLU
 gLU
-xvg
-jSA
-pqT
-pqT
-nVC
-mgR
-pqT
-peB
-xvg
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
 qpk
 nCF
 nCF
@@ -211394,15 +210920,15 @@ gLU
 gLU
 gLU
 gLU
-xvg
-dhX
-hmN
-xNG
-nVC
-xjV
-pqT
-pKi
-xvg
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
+gLU
 eMr
 siO
 nCP
@@ -211656,10 +211182,10 @@ gVl
 ump
 ump
 jmm
-gnq
-cFP
-gnq
-axi
+gLU
+gLU
+gLU
+gLU
 eMr
 tut
 ddM
@@ -215007,10 +214533,10 @@ pKB
 pFh
 aln
 abx
-bkG
-wVp
-wVp
 oCV
+gsX
+gsX
+plE
 nCF
 wCB
 bqT
@@ -215264,9 +214790,9 @@ qKw
 bLR
 fNP
 qpk
-dkm
-oSf
-hmD
+bkG
+wVp
+wVp
 dRz
 eMr
 xlZ
@@ -215521,9 +215047,9 @@ fwp
 pKD
 mFo
 eMr
-irC
-pqT
-eMr
+dkm
+oSf
+hmD
 gTD
 qpk
 eMr
@@ -215535,11 +215061,11 @@ yiQ
 lzI
 lzI
 lzI
-dxH
-pen
-pen
-pen
-dxH
+flL
+sca
+sca
+sca
+flL
 lzI
 lzI
 lzI
@@ -215778,9 +215304,9 @@ iPZ
 rgD
 eXX
 eMr
-qpk
-guv
-qpk
+irC
+pqT
+eMr
 uGZ
 uGZ
 uGZ
@@ -215792,20 +215318,20 @@ yiQ
 lzI
 lzI
 lzI
-pen
-yem
+sca
+wwt
 kdB
 pKI
-pen
-pen
-pen
-pen
-saO
-dxH
-aAX
+sca
+sca
+sca
+sca
+fYN
+flL
+kJo
 aAY
-aAX
-dxH
+kJo
+flL
 kRl
 lzI
 xZX
@@ -216035,10 +215561,10 @@ eMr
 xKb
 eMr
 qpk
-lzI
-lzI
-lzI
-lzI
+qpk
+guv
+qpk
+uGZ
 lzI
 lzI
 lzI
@@ -216049,20 +215575,20 @@ lzI
 xxD
 vCV
 hBD
-dxH
-sNf
-vsv
-sNf
-xRC
+flL
+xgI
+nTo
+xgI
+nMy
 wkj
 tRv
 aBn
-dxH
+flL
 hgv
 tDS
 dzn
 chY
-pen
+sca
 qUc
 lzI
 gLU
@@ -216289,13 +215815,13 @@ lzI
 gLU
 gLU
 gLU
-lzI
-lzI
-lzI
-lzI
-lzI
-lzI
-lzI
+uGZ
+uGZ
+uGZ
+uGZ
+uGZ
+uGZ
+uGZ
 lzI
 lzI
 lzI
@@ -216308,9 +215834,9 @@ gqR
 iQG
 idm
 oHt
-jCV
+sjN
 kCd
-dxH
+flL
 aBw
 trq
 ozE
@@ -216319,7 +215845,7 @@ cJP
 cJP
 uHr
 vcI
-pen
+sca
 mcJ
 lzI
 gLU
@@ -216571,12 +216097,12 @@ sEe
 oyn
 cDA
 kHU
-dxH
+flL
 plF
 qLh
 iaQ
 cPm
-dxH
+flL
 bsa
 lzI
 gLU
@@ -216830,8 +216356,8 @@ oFQ
 qMo
 wOr
 eRG
-tQZ
-tQZ
+gac
+gac
 lPw
 yiQ
 rAg
@@ -217077,7 +216603,7 @@ lzI
 lzI
 nBb
 iQG
-dxH
+flL
 wSH
 aoy
 bNg
@@ -217086,9 +216612,9 @@ vhO
 bpL
 mld
 kOo
-cGl
-tQZ
-tQZ
+sSM
+gac
+gac
 lPw
 yiQ
 yiQ
@@ -217340,12 +216866,12 @@ aoy
 pBH
 asy
 koJ
-irj
+xHq
 pke
 fZW
 fpM
-tQZ
-tQZ
+gac
+gac
 lPw
 yiQ
 rJz
@@ -217599,7 +217125,7 @@ tFx
 cPf
 trq
 eul
-dxH
+flL
 pqh
 fMj
 pbW
@@ -217852,7 +217378,7 @@ uHK
 fsQ
 aoy
 aoy
-dxH
+flL
 aBx
 trq
 trq
@@ -217861,7 +217387,7 @@ qna
 cJP
 dnd
 rGK
-pen
+sca
 qUc
 lzI
 lzI
@@ -218105,20 +217631,20 @@ lzI
 lzI
 uKz
 sWV
-dxH
+flL
 aBv
 ogM
 dTQ
-xRC
+nMy
 jyF
 iQc
 aVa
-dxH
+flL
 hgv
 tDS
-vpg
+iTX
 gXO
-pen
+sca
 mcJ
 lzI
 lzI
@@ -218362,20 +217888,20 @@ lzI
 lzI
 lzI
 mgY
-pen
+sca
 azX
 hvf
 wJC
-sNf
-sNf
-sNf
-sNf
-saO
-dxH
-aAX
+xgI
+xgI
+xgI
+xgI
+fYN
+flL
+kJo
 aAZ
-aAX
-dxH
+kJo
+flL
 kRl
 lzI
 lzI
@@ -218619,11 +218145,11 @@ lzI
 lzI
 lzI
 mgY
-dxH
+flL
 lPw
 nSG
 lPw
-dxH
+flL
 mgY
 mgY
 mgY
@@ -225801,9 +225327,9 @@ gLU
 gLU
 gLU
 koR
-bLe
-aZW
-bLe
+hOi
+hOi
+hOi
 koR
 hOi
 hOi
@@ -226058,9 +225584,9 @@ gLU
 gLU
 gLU
 gLU
-xBK
-xBK
-kpg
+gLU
+gLU
+gLU
 gLU
 gLU
 gLU
@@ -226315,9 +225841,9 @@ gLU
 gLU
 gLU
 gLU
-sUv
-oxq
-dXN
+gLU
+gLU
+gLU
 gLU
 gLU
 gLU
@@ -226571,11 +226097,11 @@ gLU
 gLU
 gLU
 gLU
-lzI
-lzI
-lzI
-qzy
-oxq
+gLU
+gLU
+gLU
+gLU
+gLU
 gLU
 gLU
 gLU
@@ -226827,11 +226353,11 @@ gLU
 gLU
 gLU
 gLU
-lzI
-lzI
-lzI
-lzI
-lzI
+gLU
+gLU
+gLU
+gLU
+gLU
 gLU
 gLU
 gLU
@@ -227084,11 +226610,11 @@ gLU
 gLU
 gLU
 gLU
-lzI
-lzI
-lzI
-lzI
-lzI
+gLU
+gLU
+gLU
+gLU
+gLU
 gLU
 gLU
 gLU
@@ -227342,8 +226868,8 @@ gLU
 gLU
 gLU
 gLU
-lzI
-lzI
+gLU
+gLU
 gLU
 gLU
 gLU
@@ -229169,8 +228695,8 @@ qGt
 ieQ
 ieQ
 ieQ
-qGt
-qGt
+nVm
+nVm
 ieQ
 ieQ
 axr
@@ -229424,9 +228950,9 @@ qGt
 qGt
 ieQ
 ieQ
-qGt
-qGt
-qGt
+nVm
+nVm
+nVm
 ieQ
 ieQ
 ieQ
@@ -229926,7 +229452,7 @@ arC
 sXw
 sXw
 sXw
-qGt
+nVm
 qGt
 qGt
 ieQ
@@ -230183,7 +229709,7 @@ wIR
 apE
 avh
 sXw
-qGt
+nVm
 qGt
 qGt
 ieQ
@@ -230440,8 +229966,8 @@ wIR
 wIR
 akr
 axr
-qGt
-qGt
+nVm
+nVm
 qGt
 ieQ
 jZk
@@ -230696,9 +230222,9 @@ wIR
 wIR
 wIR
 akr
-qGt
-qGt
-qGt
+nVm
+nVm
+nVm
 qGt
 ieQ
 axr
@@ -230953,9 +230479,9 @@ wIR
 wIR
 wIR
 sXw
+nVm
 qGt
-qGt
-qGt
+nVm
 qGt
 ieQ
 ieQ
@@ -231216,11 +230742,11 @@ qGt
 qGt
 qGt
 ieQ
-qGt
-qGt
-qGt
-qGt
-qGt
+nVm
+nVm
+nVm
+nVm
+nVm
 ieQ
 ieQ
 aoC
@@ -231244,7 +230770,7 @@ ieQ
 qGt
 qGt
 qGt
-qGt
+nVm
 sXw
 sXw
 sXw
@@ -231473,9 +230999,9 @@ qGt
 qGt
 qGt
 qGt
-qGt
-qGt
-qGt
+nVm
+nVm
+nVm
 qGt
 qGt
 qGt
@@ -231501,9 +231027,9 @@ qGt
 qGt
 qGt
 qGt
-qGt
-qGt
-qGt
+nVm
+nVm
+nVm
 ieQ
 ieQ
 ieQ
@@ -231756,13 +231282,13 @@ qGt
 qGt
 qGt
 qGt
-qGt
-qGt
-qGt
-qGt
-qGt
-qGt
-qGt
+nVm
+nVm
+nVm
+nVm
+nVm
+nVm
+nVm
 qGt
 ieQ
 ieQ
@@ -232017,9 +231543,9 @@ sXw
 avU
 ieQ
 ieQ
-qGt
-qGt
-qGt
+nVm
+nVm
+nVm
 qGt
 qGt
 ieQ
@@ -232487,8 +232013,8 @@ aoe
 ieQ
 ieQ
 ieQ
-sXw
-sXw
+avK
+avK
 ieQ
 ieQ
 ieQ
@@ -232744,15 +232270,15 @@ art
 sXw
 ieQ
 ieQ
-akr
-sXw
-sXw
-axr
-sXw
-akr
-sXw
-axr
+aIC
+aIC
 qGt
+axr
+sXw
+akr
+sXw
+axr
+nVm
 qGt
 qGt
 qGt
@@ -233001,16 +232527,16 @@ art
 ieQ
 ieQ
 ieQ
-sXw
-aoe
-aoe
+aIU
+aIT
+qGt
 akr
 sXw
 akr
 sXw
 sXw
-qGt
-qGt
+nVm
+nVm
 qGt
 qGt
 eyk
@@ -233267,7 +232793,7 @@ wIR
 wIR
 apL
 art
-qGt
+nVm
 qGt
 qGt
 avj
@@ -233524,8 +233050,8 @@ wIR
 wIR
 wIR
 art
-qGt
-qGt
+nVm
+nVm
 qGt
 axs
 rzz
@@ -233781,8 +233307,8 @@ wIR
 wIR
 wIR
 arP
-qGt
-qGt
+nVm
+nVm
 qGt
 axt
 aeQ
@@ -234038,8 +233564,8 @@ wIR
 wIR
 wIR
 arO
-qGt
-qGt
+nVm
+nVm
 qGt
 eyk
 njr
@@ -234282,7 +233808,7 @@ wIR
 wIR
 wIR
 wIR
-jBG
+aIV
 ieQ
 ieQ
 qGt
@@ -234295,9 +233821,9 @@ wIR
 wIR
 wIR
 arl
-qGt
-qGt
-qGt
+nVm
+nVm
+nVm
 fIp
 fIp
 njr
@@ -234553,7 +234079,7 @@ wIR
 wIR
 arl
 qGt
-qGt
+nVm
 qGt
 fIp
 auB
@@ -234810,7 +234336,7 @@ wIR
 wIR
 sXw
 qGt
-qGt
+nVm
 qGt
 fIp
 auL
@@ -235067,7 +234593,7 @@ ieQ
 anZ
 jZk
 qGt
-qGt
+nVm
 qGt
 fIp
 auL
@@ -236352,9 +235878,9 @@ akr
 akr
 atm
 anK
-qGt
-qGt
-qGt
+nVm
+nVm
+nVm
 qGt
 fIp
 fIp
@@ -236609,10 +236135,10 @@ aoe
 akr
 sXw
 arl
-qGt
-qGt
-qGt
-qGt
+nVm
+nVm
+nVm
+nVm
 qGt
 luq
 avd
@@ -236866,10 +236392,10 @@ akr
 aoe
 avh
 sXw
-sXw
-qGt
-qGt
-qGt
+nVm
+nVm
+nVm
+nVm
 qGt
 arx
 vko
@@ -237126,8 +236652,8 @@ sXw
 ieQ
 ieQ
 ieQ
-qGt
-qGt
+nVm
+nVm
 avQ
 avP
 auk
@@ -237383,12 +236909,12 @@ ieQ
 ieQ
 ieQ
 ieQ
+nVm
+nVm
 qGt
 qGt
-qGt
-qGt
-qGt
-qGt
+nVm
+nVm
 auY
 okf
 aeQ
@@ -237641,12 +237167,12 @@ ieQ
 ieQ
 ieQ
 ieQ
+nVm
 qGt
-qGt
-qGt
-qGt
-qGt
-qGt
+nVm
+nVm
+nVm
+nVm
 axL
 vko
 auk
@@ -237900,11 +237426,11 @@ ieQ
 axr
 avq
 arl
-qGt
-qGt
-qGt
-qGt
-qGt
+nVm
+nVm
+nVm
+nVm
+nVm
 sXw
 jZk
 avq
@@ -238159,10 +237685,10 @@ axw
 arl
 qGt
 qGt
-qGt
-qGt
-qGt
-qGt
+nVm
+nVm
+nVm
+nVm
 avq
 sXw
 avq
@@ -238418,8 +237944,8 @@ art
 qGt
 qGt
 qGt
-qGt
-qGt
+nVm
+nVm
 ieQ
 ieQ
 ieQ
@@ -239447,8 +238973,8 @@ sXw
 sXw
 ajN
 anK
-qGt
-qGt
+nVm
+nVm
 qGt
 qGt
 sXw
@@ -239705,8 +239231,8 @@ sXw
 axv
 ars
 axK
-qGt
-qGt
+nVm
+nVm
 qGt
 art
 jZk
@@ -239962,8 +239488,8 @@ akr
 aoe
 aoe
 arl
-qGt
-qGt
+nVm
+nVm
 qGt
 art
 art
@@ -240220,7 +239746,7 @@ aoe
 sXw
 axu
 ajN
-qGt
+nVm
 qGt
 sXw
 avq
@@ -274890,7 +274416,7 @@ eFx
 nqW
 kWC
 igA
-aEv
+lyL
 lyL
 jHp
 mOG
@@ -275147,7 +274673,7 @@ wyS
 bNR
 nHx
 nBT
-obE
+lyL
 jHp
 mOG
 mOG
@@ -281059,7 +280585,7 @@ hVx
 hVx
 dHs
 lyL
-lyL
+hVx
 eMr
 gTD
 eMr
@@ -281071,11 +280597,11 @@ tKq
 tKq
 gLU
 gLU
-dxH
-pen
-pen
-pen
-dxH
+ddw
+gxk
+gxk
+gxk
+ddw
 voN
 voN
 voN
@@ -281314,9 +280840,9 @@ lyL
 lyL
 hVx
 lyL
+lyL
 jRA
-hVx
-jRA
+lyL
 lzI
 lzI
 lzI
@@ -281328,11 +280854,11 @@ gLU
 gLU
 gLU
 gLU
-pen
+gxk
 hKx
-tQZ
+qtB
 pVl
-xRC
+qwA
 yem
 lqc
 uBg
@@ -281571,9 +281097,9 @@ lyL
 nBS
 nBS
 scC
-lzI
-lzI
-lzI
+jRA
+hVx
+jRA
 lzI
 lzI
 lzI
@@ -281585,11 +281111,11 @@ gLU
 tKq
 tKq
 tKq
-pen
+gxk
 rrR
 ofC
 aBD
-xRC
+qwA
 nmd
 eVY
 fry
@@ -281841,12 +281367,12 @@ lzI
 gLU
 gLU
 tKq
-dxH
-pen
+ddw
+gxk
 glk
 lzg
 hpH
-xRC
+qwA
 nmd
 jXB
 oXt
@@ -282099,12 +281625,12 @@ lzI
 lzI
 lzI
 itd
-dxH
+ddw
 cAz
 cWU
 qhz
-dxH
-yem
+ddw
+exA
 hPt
 vHe
 xRC
@@ -282361,7 +281887,7 @@ oqz
 rZV
 rZV
 aBy
-xRC
+qwA
 wfZ
 oXt
 sNf
@@ -282875,7 +282401,7 @@ mFc
 bzD
 vCX
 kQp
-xRC
+qwA
 wfZ
 jvS
 sNf
@@ -283126,13 +282652,13 @@ lzI
 lzI
 lzI
 lzI
-gvQ
-dxH
+hpA
+ddw
 iUe
 ken
 lHO
-dxH
-yem
+ddw
+exA
 pyK
 dvn
 xRC
@@ -283383,12 +282909,12 @@ lzI
 lzI
 lzI
 lzI
-dxH
-xRC
+ddw
+qwA
 iPd
 nPj
 wSt
-xRC
+qwA
 jve
 bEr
 xCZ
@@ -283641,11 +283167,11 @@ lzI
 lzI
 lzI
 lzI
-xRC
+qwA
 tVA
 mBY
 tVA
-xRC
+qwA
 sCQ
 qYw
 kAp
@@ -283898,11 +283424,11 @@ lzI
 lzI
 lzI
 vCV
-dxH
+ddw
 sKK
 kiQ
 kiQ
-dxH
+ddw
 yem
 ccq
 lqc
@@ -291852,8 +291378,8 @@ gLU
 gLU
 koR
 iwC
-aZW
 iwC
+koR
 iwC
 iwC
 koR
@@ -292107,10 +291633,10 @@ gLU
 gLU
 gLU
 gLU
-lzI
-lzI
-lzI
-lzI
+gLU
+gLU
+gLU
+gLU
 gLU
 end
 tym
@@ -292363,11 +291889,11 @@ gLU
 gLU
 gLU
 gLU
-lzI
-lzI
-lzI
-lzI
-lzI
+gLU
+gLU
+gLU
+gLU
+gLU
 gLU
 gLU
 vtm
@@ -292620,11 +292146,11 @@ gLU
 gLU
 gLU
 gLU
-lzI
-lzI
-lzI
-lzI
-lzI
+gLU
+gLU
+gLU
+gLU
+gLU
 gLU
 gLU
 tym
@@ -292878,8 +292404,8 @@ gLU
 gLU
 gLU
 gLU
-lzI
-lzI
+gLU
+gLU
 gLU
 gLU
 gLU
@@ -338882,12 +338408,12 @@ nKT
 uPf
 tLp
 uPf
-uPf
+nKT
 tLp
-gBk
-gBk
-gBk
-gBk
+lzI
+lzI
+lzI
+lzI
 lzI
 lzI
 lzI
@@ -339131,20 +338657,20 @@ lzI
 lzI
 lzI
 uPf
-cPK
+cML
+cML
+cML
+cML
+cML
+cML
+cML
+cML
 cML
 uPf
-abt
-abq
-arY
-uPf
-aBf
-wIf
-uPf
-gBk
-gBk
-gBk
-gBk
+lzI
+lzI
+lzI
+lzI
 lzI
 lzI
 lzI
@@ -339388,20 +338914,20 @@ lzI
 lzI
 lzI
 uPf
-abv
-abu
-uPf
-cPK
 cML
 cML
+cML
+cML
+cML
+cML
+cML
+cML
+cML
 uPf
-abk
-ifl
-abf
-wSf
-gBk
-gBk
-gBk
+aAp
+lzI
+lzI
+lzI
 lzI
 lzI
 lzI
@@ -339645,19 +339171,19 @@ dpL
 dpL
 dpL
 uPf
-aby
-gQj
-abg
 cML
-abr
-abp
+cML
+cML
+cML
+cML
+cML
+cML
+cML
+cML
 uPf
-abm
-ifl
-abg
-nlJ
-gBk
-gBk
+aAp
+lzI
+lzI
 lzI
 lzI
 lzI
@@ -339902,17 +339428,17 @@ lyL
 lyL
 lyL
 tLp
-uPf
-uPf
-tLp
 cML
-abs
-aBH
+cML
+cML
+cML
+cML
+cML
+cML
+cML
+cML
 uPf
-abn
-abi
-uPf
-qBY
+aAp
 lzI
 lzI
 lzI
@@ -340159,15 +339685,15 @@ lyL
 lyL
 dHs
 uPf
-cPK
 cML
 cML
 cML
-ump
-ump
-tLp
-xPr
-qLJ
+cML
+cML
+cML
+cML
+cML
+cML
 tLp
 lzI
 lzI
@@ -340416,15 +339942,15 @@ lyL
 bDZ
 dHs
 uPf
-aBK
 cML
 cML
 cML
-ump
-aBI
-abp
 cML
-dQp
+cML
+cML
+cML
+cML
+cML
 uPf
 lzI
 lzI
@@ -340673,17 +340199,17 @@ lyL
 lyL
 lyL
 uPf
-mvQ
-dQp
 cML
 cML
-uPf
-aBJ
-uem
 cML
-mvQ
+cML
+cML
+cML
+cML
+cML
+cML
 nJo
-qke
+lzI
 lzI
 lzI
 lzI
@@ -340930,19 +340456,19 @@ lyL
 lyL
 lyL
 uPf
-kGZ
 cML
 cML
-gQj
+cML
+cML
+cML
+cML
+cML
+cML
+cML
 uPf
-cML
-cML
-dQp
-mvQ
-uPf
-mjF
 lzI
 lzI
+qdd
 qdd
 sjc
 yiQ
@@ -341192,18 +340718,18 @@ uPf
 ubz
 uPf
 uPf
-cob
 cML
 cML
-gQj
-ubz
-mjF
+cML
+cML
+uPf
 lzI
 lzI
+qdd
 qGU
 sjc
-pmW
-pmW
+yiQ
+yiQ
 lzI
 lzI
 lzI
@@ -341454,9 +340980,9 @@ pdz
 bmW
 uPf
 tLp
-wkS
 lzI
-lHE
+lzI
+qdd
 qGU
 sjc
 yiQ
@@ -341705,7 +341231,7 @@ izi
 jHp
 kll
 bDT
-gBk
+lzI
 lzI
 lzI
 lzI
@@ -341715,7 +341241,7 @@ lzI
 lzI
 qdd
 qdd
-luP
+sjc
 yiQ
 yiQ
 lzI
@@ -341971,10 +341497,10 @@ lzI
 lzI
 lzI
 qdd
-lHE
+qdd
 sjc
 yiQ
-pmW
+yiQ
 lzI
 lzI
 lzI
@@ -342228,9 +341754,9 @@ lzI
 lzI
 lzI
 qdd
-lHE
+qdd
 sjc
-pmW
+yiQ
 yiQ
 lzI
 lzI
@@ -344024,14 +343550,14 @@ lzI
 lzI
 lzI
 lzI
-gnq
-gnq
-inv
-gnq
-gnq
-gnq
-nCF
-qpk
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
 lzI
 lzI
 lzI
@@ -344280,15 +343806,15 @@ lzI
 lzI
 lzI
 qdd
-lHE
-eMr
-iDz
-pdB
-cZl
-eMr
-jDu
-pTK
-eMr
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
 lzI
 lzI
 lzI
@@ -344538,14 +344064,14 @@ lzI
 lzI
 qdd
 qdd
-eMr
-dQI
-oFn
-pdB
-eMr
-uur
-tRU
-eNj
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
 lzI
 lzI
 lzI
@@ -344793,16 +344319,16 @@ lzI
 lzI
 lzI
 lzI
-lHE
 qdd
-nCF
-qpk
-hmF
-uyF
-eMr
-tMm
-gFp
-gnq
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
 lzI
 lzI
 lzI
@@ -345053,13 +344579,13 @@ lzI
 qdd
 qdd
 qdd
-eMr
-nCF
-eSD
-qpk
-rlr
-nCF
-gnq
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
 lzI
 lzI
 lzI
@@ -345308,15 +344834,15 @@ lzI
 lzI
 lzI
 qdd
-lHE
-lHE
-kQj
-bmJ
-dgm
-rvU
-ozP
-bUE
-rCT
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
 lzI
 lzI
 lzI
@@ -345566,14 +345092,14 @@ lzI
 lzI
 qdd
 qdd
-lHE
-jYz
-bmJ
-bmJ
-pmV
-ssh
-cIy
-eMr
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
 lzI
 lzI
 lzI
@@ -345821,16 +345347,16 @@ lzI
 lzI
 lzI
 lzI
-lHE
 qdd
 qdd
-eMr
-nCF
-eXT
-nCF
-qpk
-nCF
-qpk
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
 lzI
 lzI
 lzI
@@ -346007,10 +345533,10 @@ etm
 etm
 etm
 etm
-etm
-etm
-etm
-etm
+jmy
+jmy
+jmy
+jmy
 etm
 etm
 etm
@@ -346079,13 +345605,13 @@ lzI
 lzI
 lzI
 qdd
-qpk
-nCF
-qpk
-cdg
-hMk
-hMk
-eMr
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
 lGF
 lGF
 fza
@@ -346336,13 +345862,13 @@ lzI
 lzI
 lzI
 qdd
-eMr
-pfG
-rkR
-fKj
-gqM
-jfd
-eMr
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
 lGF
 xBK
 fza
@@ -346593,13 +346119,13 @@ lzI
 lzI
 lzI
 lzI
-eMr
-vIT
-oZc
-ogo
-vIT
-wJp
-eMr
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
 iIR
 gLU
 tKq
@@ -346850,13 +346376,13 @@ lzI
 lzI
 lzI
 lzI
-qpk
-nCF
-gnq
-uoU
-gnq
-nCF
-qpk
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
+qdd
 uNS
 gLU
 tKq
@@ -354034,7 +353560,7 @@ pAV
 koR
 lTL
 nuX
-gjc
+atT
 mtK
 kOZ
 nuX
@@ -354295,7 +353821,7 @@ lzV
 wtg
 dmg
 oDE
-uxi
+arH
 nlw
 lzI
 lzI
@@ -357643,10 +357169,10 @@ gLU
 gLU
 gLU
 gLU
-lzI
-lzI
-lzI
-lzI
+gLU
+gLU
+gLU
+gLU
 tym
 lzI
 lzI
@@ -357899,11 +357425,11 @@ gLU
 gLU
 gLU
 gLU
-lzI
-lzI
-lzI
-lzI
-lzI
+gLU
+gLU
+gLU
+gLU
+gLU
 gLU
 tym
 lzI
@@ -358156,11 +357682,11 @@ gLU
 gLU
 gLU
 gLU
-lzI
-lzI
-lzI
-lzI
-lzI
+gLU
+gLU
+gLU
+gLU
+gLU
 gLU
 gLU
 lzI
@@ -358414,8 +357940,8 @@ gLU
 gLU
 gLU
 gLU
-lzI
-lzI
+gLU
+gLU
 gLU
 gLU
 gLU
