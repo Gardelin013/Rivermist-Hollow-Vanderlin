@@ -2,8 +2,8 @@
 /obj/structure/fluff/littlebanners
 	name = "hanging little banners"
 	desc = ""
-	icon = 'modular_rmh/icons/obj/decor.dmi'
-	icon_state = "hangingbanners_wr"
+	icon = 'modular_rmh/icons/obj/little_banners.dmi'
+	icon_state = "red-white"
 	density = FALSE
 	anchored = TRUE
 	layer = ABOVE_MOB_LAYER
@@ -16,21 +16,24 @@
 	destroy_sound = 'sound/combat/hits/onwood/destroyfurniture.ogg'
 	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg','sound/combat/hits/onwood/woodimpact (2).ogg')
 
+	holiday_icon_states = list(
+		DECOR_HOLIDAY_WINTER = "new-year",
+	)
 
 /obj/structure/fluff/littlebanners/greenblue
-	icon_state = "hangingbanners_gb"
+	icon_state = "green-blue"
 
 /obj/structure/fluff/littlebanners/greenred
-	icon_state = "hangingbanners_gr"
+	icon_state = "green-red"
 
 /obj/structure/fluff/littlebanners/bluewhite
-	icon_state = "hangingbanners_bw"
+	icon_state = "blue-white"
 
 /obj/structure/fluff/littlebanners/greenwhite
-	icon_state = "hangingbanners_gw"
+	icon_state = "green-white"
 
 /obj/structure/fluff/littlebanners/bluered
-	icon_state = "hangingbanners_br"
+	icon_state = "blue-red"
 
 /obj/structure/fluff/littlebanners/MouseDrop(over_object, src_location, over_location)
 	. = ..()

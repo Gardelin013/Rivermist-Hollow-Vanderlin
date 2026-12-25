@@ -25,6 +25,9 @@
 	/// Where hiders go, for messages: "in", "under" or "behind".
 	var/hide_preposition = "in"
 
+	/// A dictionary of sprite names used for specific holidays.
+	VAR_PROTECTED/list/holiday_icon_states = list()
+
 /obj/structure/Initialize()
 	. = ..()
 	if(smoothing_flags & (SMOOTH_BITMASK|SMOOTH_BITMASK_CARDINALS))
@@ -35,6 +38,9 @@
 			lordcolor()
 		else
 			RegisterSignal(SSdcs, COMSIG_LORD_COLORS_SET, TYPE_PROC_REF(/obj/structure, lordcolor))
+
+	setup_holiday_sprite()
+
 	if(redstone_id)
 		GLOB.redstone_objs += src
 		. = INITIALIZE_HINT_LATELOAD
@@ -250,3 +256,15 @@
 		crumpled_mob.Stun(1)
 		crumpled_mob.AdjustKnockdown(levels * 20)
 		crumpled_mob.take_overall_damage(impact_damage, damage_type = BCLASS_BLUNT)
+
+/// Getter for obtaining the name of the sprite for a particular holiday.
+/// Returns the value corresponding to the key from `holiday_icon_states` or nothing.
+/obj/structure/proc/get_holiday_sprite()
+	PROTECTED_PROC(TRUE)
+	return src.holiday_icon_states[SSseason.get_active_holiday().id]
+
+/// Proceed to apply the holiday sprite to the structure.
+/// If there is no sprite, the standard one remains, or the one overridden in the descendants.
+/obj/structure/proc/setup_holiday_sprite()
+	PROTECTED_PROC(TRUE)
+	src.icon_state = src.get_holiday_sprite() || src.icon_state
