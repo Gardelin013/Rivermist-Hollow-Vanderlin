@@ -3,7 +3,7 @@
 
 /obj/machinery/tanningrack
 	name = "drying rack"
-	desc = "A drying rack for the preparation of food or curing of hides into leather, it can be moved with the help of a wooden stake."
+	desc = "A drying rack for preparing food or curing hides into leather. A smithing hammer or a wooden stake can loosen its fasteners."
 	icon = 'icons/roguetown/misc/structure.dmi'
 	icon_state = "dryrack"
 	var/obj/item/natural/hide/hide
@@ -30,8 +30,6 @@
 	if(length(drying_herbs))
 		. += span_notice("[length(drying_herbs)] herb bundle[length(drying_herbs) == 1 ? " is" : "s are"] spread across the rack. The [drying_condition] governs their drying.")
 		. += drying_status_text()
-	if(!anchored)
-		. += span_warning("It is unanchored and able to be moved.")
 
 /obj/machinery/tanningrack/attack_hand(mob/user, list/modifiers)
 	if(hide)
@@ -109,17 +107,11 @@
 					result.mark_city_trade_origin()
 			return
 		else
-			to_chat(user, span_warning("I need to anchor this down with a wooden stake before I can work this hide."))
+			to_chat(user, span_warning("I need to secure the rack with a smithing hammer or a wooden stake before I can work this hide."))
 			return
 	if(istype(I, /obj/item/grown/log/tree/stake))
-		if(anchored)
-			anchored = FALSE
-			to_chat(user, span_warning("The [src] can now be moved."))
-		else
-			anchored = TRUE
-			to_chat(user, span_warning("You anchor [src]."))
-		playsound(src,pick('sound/foley/woodclimb.ogg'), 100, TRUE)
-		return
+		// RMH EDIT - keep the original stake interaction on drying racks.
+		return set_furniture_anchor(user, !anchored)
 	. = ..()
 
 /obj/machinery/tanningrack/process()

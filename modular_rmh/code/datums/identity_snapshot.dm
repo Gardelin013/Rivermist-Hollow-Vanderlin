@@ -100,7 +100,7 @@
 	appearance_features = list()
 	for(var/obj/item/bodypart/bodypart as anything in source.bodyparts)
 		for(var/datum/bodypart_feature/feature as anything in bodypart.bodypart_features)
-			if(!is_appearance_feature(feature))
+			if(!is_appearance_feature(feature) && !istype(feature, /datum/bodypart_feature/harpy_leg))
 				continue
 			var/list/feature_colors = feature.accessory_colors
 			var/list/fields = list(
@@ -137,6 +137,9 @@
 			qdel(feature)
 	for(var/list/fields as anything in appearance_features)
 		var/feature_type = fields["type"]
+		// Bird legs belong to the species: other bodies can't grow them, and a harpy never goes without.
+		if(ispath(feature_type, /datum/bodypart_feature/harpy_leg) && !isharpy(target))
+			continue
 		var/datum/bodypart_feature/feature = new feature_type()
 		feature.accessory_type = fields["accessory_type"]
 		var/list/colors = fields["accessory_colors"]

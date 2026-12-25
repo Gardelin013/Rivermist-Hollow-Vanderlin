@@ -24,7 +24,7 @@
 			organ_dna.accessory_colors = entry.accessory_colors
 		else
 			var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(entry?.accessory_type)
-			organ_dna.accessory_colors = accessory.get_default_colors(color_key_source_list_from_prefs(prefs))
+			organ_dna.accessory_colors = accessory.get_default_colors(get_color_key_sources(prefs))
 
 /datum/customizer_choice/organ/create_organ_dna(datum/customizer_entry/entry, datum/preferences/prefs)
 	var/datum/organ_dna/organ_dna = new organ_dna_type()

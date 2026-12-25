@@ -71,6 +71,7 @@ export const InputButtons = (props: InputButtonsProps) => {
     </Button>
   );
 
+  // Submit on the left, like the themed browser popups and BYOND's own input window.
   return (
     <Flex
       align="center"
@@ -79,9 +80,9 @@ export const InputButtons = (props: InputButtonsProps) => {
       justify="space-around"
     >
       {large_buttons ? (
-        <Flex.Item grow>{cancelButton}</Flex.Item>
+        <Flex.Item grow>{submitButton}</Flex.Item>
       ) : (
-        <Flex.Item>{cancelButton}</Flex.Item>
+        <Flex.Item>{submitButton}</Flex.Item>
       )}
       {!large_buttons && message && (
         <Flex.Item>
@@ -91,9 +92,9 @@ export const InputButtons = (props: InputButtonsProps) => {
         </Flex.Item>
       )}
       {large_buttons ? (
-        <Flex.Item grow>{submitButton}</Flex.Item>
+        <Flex.Item grow>{cancelButton}</Flex.Item>
       ) : (
-        <Flex.Item>{submitButton}</Flex.Item>
+        <Flex.Item>{cancelButton}</Flex.Item>
       )}
     </Flex>
   );

@@ -47,7 +47,12 @@
 		"hold_it_in" = user.is_holding_fluids_in(),
 		"reach_under_armor" = user.get_cached_erp_pref(/datum/erp_preference/boolean/allow_reach_under_armor) == TRUE,
 		"status_follows_examine" = status_follows_examine(),
+		"come_undone" = user.get_cached_come_undone(),
+		"harsh_speed" = UNDOING_SPEED_MIN,
+		"harsh_force" = UNDOING_FORCE_MIN,
 	)
+	var/datum/sex_remote_context/mage_hand/held_by = get_mage_hand_on_user()
+	data["controls"]["mage_hand_grip"] = held_by?.grip
 	data["zone_options"] = get_zone_options_ui_data()
 	data["actions"] = get_actions_ui_data()
 	data["scene_patterns"] = get_scene_patterns_ui_data()
@@ -56,6 +61,17 @@
 	data["intimacy"] = get_intimacy_ui_data()
 	data["notes"] = get_notes_ui_data()
 	return data
+
+/// Someone else's Mage Hand holding this controller's user, if any.
+/datum/sex_scene_controller/proc/get_mage_hand_on_user()
+	if(!scene || QDELETED(scene))
+		return null
+	for(var/datum/sex_remote_context/mage_hand/hand in scene.remote_contexts)
+		if(QDELETED(hand) || hand.get_target() != user || hand.get_caster() == user)
+			continue
+		if(hand.is_valid(scene))
+			return hand
+	return null
 
 /datum/sex_scene_controller/proc/sync_ui_selected_participant()
 	if(!scene || QDELETED(scene))
@@ -137,11 +153,13 @@
 	SEND_SIGNAL(user, COMSIG_SEX_GET_AROUSAL, arousal_data)
 	var/current_arousal = arousal_data["arousal"] || 0
 	var/orgasm_progress = arousal_data["orgasm_progress"] || 0
+	var/datum/component/arousal/arousal_component = user.GetComponent(/datum/component/arousal)
 	return list(
 		"arousal_pct" = arousal_display_percent(current_arousal),
 		"highly_aroused" = is_highly_aroused(current_arousal),
 		"orgasm_pct" = min(100, (orgasm_progress / PASSIVE_EJAC_THRESHOLD) * 100),
 		"pain_pct" = 0,
+		"aftermath" = arousal_component?.get_aftermath_ui_data() || list(),
 	)
 
 /datum/sex_scene_controller/proc/get_zone_options_ui_data()
@@ -277,6 +295,15 @@
 	to_chat(user, span_notice(message))
 	return TRUE
 
+/// Flips whether any climax can bring on the user's Undoing, and writes it to the character.
+/datum/sex_scene_controller/proc/toggle_come_undone()
+	var/enabled = flip_panel_pref(/datum/erp_preference/boolean/come_undone)
+	if(isnull(enabled))
+		return FALSE
+	var/message = enabled ? "I let my guard down. Any climax may leave me undone." : "I keep hold of myself. Only harsh handling can leave me undone."
+	to_chat(user, span_notice(message))
+	return TRUE
+
 /// Flips a boolean ERP pref of the user and writes it to the character; the new value, or null without prefs.
 /datum/sex_scene_controller/proc/flip_panel_pref(pref_type)
 	var/datum/preferences/prefs = user?.client?.prefs
@@ -359,6 +386,13 @@
 			human_user.view_holes()
 		return TRUE
 
+	if(action == "pull_away")
+		var/datum/sex_remote_context/mage_hand/held_by = get_mage_hand_on_user()
+		if(!held_by)
+			return FALSE
+		held_by.try_pull_away(user)
+		return TRUE
+
 	if(!sync_ui_selected_participant())
 		return FALSE
 
@@ -423,6 +457,8 @@
 			return TRUE
 		if("toggle_reach_under_armor")
 			return toggle_reach_under_armor()
+		if("toggle_come_undone")
+			return toggle_come_undone()
 		if("toggle_status_follows_examine")
 			return !isnull(flip_panel_pref(/datum/erp_preference/boolean/panel_status_follows_examine))
 		if("swap_side")

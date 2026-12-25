@@ -628,3 +628,17 @@
 	TEST_ASSERT_EQUAL(apple.recipe_quality, 2, "The harvested apple receives the soil grade.")
 	var/datum/stock/stockpile/catalog/fruit/apple/stock = allocate(/datum/stock/stockpile/catalog/fruit/apple)
 	TEST_ASSERT_EQUAL(stock.admission_units(apple), 1, "The harvest with ordinary genetics is eligible for the matching grade.")
+
+/// Catalogue tooltips travel once as static data; the rows sent with every update carry none.
+/datum/unit_test/city_trade_stock/static_tooltips/Run()
+	use_virtual_city(TRUE)
+	var/obj/structure/fake_machine/stockpile/machine = allocate(/obj/structure/fake_machine/stockpile)
+	var/mob/living/carbon/human/customer = allocate(/mob/living/carbon/human)
+	var/list/static_data = machine.ui_static_data(customer)
+	var/list/tooltips = static_data["tooltips"]
+	var/list/data = machine.ui_data(customer)
+	var/list/rows = data["items"]
+	TEST_ASSERT(length(rows), "The stockpile lists the city stock.")
+	for(var/list/row as anything in rows)
+		TEST_ASSERT_NULL(row["tooltip"], "A stock row must not repeat its tooltip in every update.")
+		TEST_ASSERT(islist(tooltips[row["ref"]]), "Every stock row finds its tooltip in the static data by its ref.")

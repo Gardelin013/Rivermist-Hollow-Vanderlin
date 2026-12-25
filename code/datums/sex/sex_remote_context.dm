@@ -129,6 +129,12 @@
 	#define MAGE_HAND_RESIST_COOLDOWN_REFUND (30 SECONDS)
 	/// Grip a fresh hand has. A successful pull-away costs 1, a critical one 2; at zero the hand is torn off.
 	#define MAGE_HAND_GRIP 4
+	/// Chance each failed pull-away adds to the next one, until one lands.
+	#define MAGE_HAND_PULL_BONUS 10
+	/// Time of intimate acts the hand keeps up per point of grip before the caster's focus frays.
+	#define MAGE_HAND_FOCUS_PER_GRIP (20 SECONDS)
+	/// Ward left when a hand the target fought ends any other way than being torn off.
+	#define MAGE_HAND_SHORT_WARD (2 MINUTES)
 
 	requires_line_of_sight = FALSE
 
@@ -145,10 +151,70 @@
 	var/next_resist_prompt_time = 0
 	/// Grip left on the target. They tear free when it runs out.
 	var/grip = MAGE_HAND_GRIP
+	/// Chance added to the next pull-away by the misses since the last one that landed.
+	var/pull_bonus = 0
+	/// The target fought the hand at least once, so its end wards them.
+	var/resisted = FALSE
+	/// Torn off by the target, who got the long ward instead.
+	var/torn_free = FALSE
+	/// Time spent on intimate acts toward the next point of grip lost.
+	var/focus_spent = 0
 
 /datum/sex_remote_context/mage_hand/Destroy(force, ...)
 	release_all_binds()
+	var/mob/living/remote_target = get_target()
+	// A fought hand that ran out, left range or faded can't be cast again at once.
+	if(resisted && !torn_free && remote_target && !QDELETED(remote_target) && remote_target != get_caster() && remote_target.stat != DEAD)
+		remote_target.apply_status_effect(/datum/status_effect/mage_hand_ward, MAGE_HAND_SHORT_WARD)
 	return ..()
+
+/datum/sex_remote_context/mage_hand/is_valid(datum/sex_scene/owning_scene)
+	. = ..()
+	if(!.)
+		return
+	if(is_mage_hand_refused(get_caster(), get_target()))
+		return FALSE
+
+/// The caster's focus frays while the hand works: grip drains with the time spent on intimate acts.
+/datum/sex_remote_context/mage_hand/check_validity()
+	if(QDELETED(src))
+		return
+	var/mob/living/caster = get_caster()
+	var/mob/living/remote_target = get_target()
+	if(caster != remote_target && is_valid(scene) && has_active_remote_action())
+		focus_spent += check_interval
+		if(focus_spent >= MAGE_HAND_FOCUS_PER_GRIP)
+			focus_spent -= MAGE_HAND_FOCUS_PER_GRIP
+			grip--
+			if(grip <= 0)
+				fade()
+				return
+			to_chat(caster, span_warning("My focus frays, and my Mage Hand's hold on [remote_target] slackens."))
+			to_chat(remote_target, span_notice("The ghostly hand's grip on me slackens."))
+	return ..()
+
+/// TRUE while an act of this scene runs through this hand.
+/datum/sex_remote_context/mage_hand/proc/has_active_remote_action()
+	if(!scene || QDELETED(scene))
+		return FALSE
+	for(var/datum/sex_action/action as anything in scene.active_actions)
+		if(action.remote_context == src)
+			return TRUE
+	return FALSE
+
+/// The caster's focus gave out before the target could tear free.
+/datum/sex_remote_context/mage_hand/proc/fade()
+	var/mob/living/caster = get_caster()
+	var/mob/living/remote_target = get_target()
+	to_chat(caster, span_warning("My focus gives out, and my Mage Hand fades from [remote_target]."))
+	to_chat(remote_target, span_notice("The ghostly hand fades away."))
+	clear_from_scene()
+
+/// The hand takes its acts with it, or a caster in arm's reach would carry them on with their own body.
+/datum/sex_remote_context/mage_hand/clear_from_scene()
+	interrupt_remote_actions()
+	if(!QDELETED(src))
+		return ..()
 
 /// The hand reaches one floor up or down; distance is measured on the target's floor.
 /datum/sex_remote_context/mage_hand/is_within_range(mob/living/caster, mob/living/remote_target)
@@ -481,10 +547,11 @@
 
 /// Builds the target-only counterplay prompt for the active Mage Hand tether.
 /datum/sex_remote_context/mage_hand/proc/build_resist_prompt()
-	var/target = get_target()
+	var/mob/living/target = get_target()
 	if(!target)
 		return
-	return span_warning("A ghostly hand is exploring you. <a href='byond://?src=[REF(src)];pull_away=1'>Pull away!</a>")
+	var/auto_link = "<a href='byond://?src=[REF(src)];auto_pull=1'>[target.wants_auto_clench() ? "Stop pulling away on my own" : "Always pull away"]</a>"
+	return span_warning("A ghostly hand is exploring me. <a href='byond://?src=[REF(src)];pull_away=1'>Pull away!</a> ([auto_link])")
 
 /// Sends the target a throttled prompt to resist the Mage Hand tether.
 /datum/sex_remote_context/mage_hand/proc/send_resist_prompt(force = FALSE)
@@ -507,34 +574,56 @@
 			continue
 		scene.stop_action(action)
 
-/// Attempts to pull the target away from the Mage Hand tether.
-/// A success knocks off whatever the hand is doing and costs it grip; only a hand out of grip lets go.
-/datum/sex_remote_context/mage_hand/proc/try_pull_away(mob/living/resisting)
-	var/mob/living/caster = get_caster()
-	if(!resisting || resisting != get_target() || resisting == caster || !is_valid(scene))
+/// TRUE when [resisting] may pull away right now. [feedback] tells them why not.
+/datum/sex_remote_context/mage_hand/proc/can_pull_away(mob/living/resisting, feedback = FALSE)
+	if(!resisting || resisting != get_target() || resisting == get_caster() || !is_valid(scene))
 		return FALSE
 	if(resisting.stat != CONSCIOUS)
 		return FALSE
 	if(world.time < next_resist_time)
-		to_chat(resisting, span_warning("I need a moment before I can pull away again."))
+		if(feedback)
+			to_chat(resisting, span_warning("I need a moment before I can pull away again."))
 		return FALSE
 	if(resisting.stamina >= resisting.maximum_stamina)
-		to_chat(resisting, span_warning("I am too exhausted to fight the ghostly hand effectively."))
+		if(feedback)
+			to_chat(resisting, span_warning("I am too exhausted to fight the ghostly hand effectively."))
 		return FALSE
+	return TRUE
 
+/// Chance to pull away: the target's body against the caster's magic, plus the misses so far.
+/datum/sex_remote_context/mage_hand/proc/get_pull_away_chance(mob/living/resisting)
+	var/mob/living/caster = get_caster()
+	var/body = get_clench_power_from_stats(resisting.get_stat_level(STATKEY_CON) || 0, resisting.get_stat_level(STATKEY_STR) || 0)
+	var/magic = 0
+	if(caster)
+		magic = (caster.get_stat_level(STATKEY_INT) || 0) + GET_MOB_SKILL_VALUE_OLD(caster, /datum/attribute/skill/magic/arcane) * 0.5
+	return clamp(get_clench_chance(body, magic) + pull_bonus, 0, 100)
+
+/// Attempts to pull the target away from the Mage Hand tether. Returns the CLENCH_RESULT_* rolled,
+/// or null when they could not try. A success knocks off whatever the hand is doing and costs it
+/// grip; only a hand out of grip lets go. Every miss makes the next pull likelier.
+/datum/sex_remote_context/mage_hand/proc/try_pull_away(mob/living/resisting, feedback = TRUE)
+	if(!can_pull_away(resisting, feedback))
+		return null
+	var/mob/living/caster = get_caster()
+	resisted = TRUE
 	next_resist_time = world.time + MAGE_HAND_RESIST_COOLDOWN
 	resisting.adjust_stamina(max(1, resisting.maximum_stamina * MAGE_HAND_RESIST_STAMINA_FRACTION))
-	var/result = roll_clench(resisting, caster)
+	var/result = resolve_clench_roll(rand(1, 100), get_pull_away_chance(resisting))
 	if(result == CLENCH_RESULT_FAIL)
-		to_chat(resisting, span_warning("I struggle against the ghostly hand, but it keeps its hold."))
-		send_resist_prompt(TRUE)
-		return TRUE
+		pull_bonus += MAGE_HAND_PULL_BONUS
+		to_chat(resisting, span_warning("I struggle against the ghostly hand, but it keeps its hold. It is starting to give."))
+		// Automatic pulls would bury chat under fresh links.
+		if(feedback)
+			send_resist_prompt(TRUE)
+		return result
 
+	pull_bonus = 0
 	interrupt_remote_actions()
 	grip -= (result == CLENCH_RESULT_STOP) ? 2 : 1
 	if(grip <= 0)
 		tear_free(resisting)
-		return TRUE
+		return result
 
 	if(result == CLENCH_RESULT_STOP)
 		resisting.visible_message(
@@ -553,7 +642,7 @@
 	if(caster)
 		to_chat(caster, span_warning("[resisting] knocks my Mage Hand away[grip == 1 ? ", and my hold on [resisting.p_them()] is about to give" : ", and my hold weakens"]."))
 	send_resist_prompt(TRUE)
-	return TRUE
+	return result
 
 /// Ends the tether for good: the target is warded against Mage Hand for a while and the caster gets some cooldown back.
 /datum/sex_remote_context/mage_hand/proc/tear_free(mob/living/resisting)
@@ -562,6 +651,7 @@
 	if(mage_hand)
 		mage_hand.next_use_time = max(world.time, mage_hand.next_use_time - MAGE_HAND_RESIST_COOLDOWN_REFUND)
 		mage_hand.build_all_button_icons()
+	torn_free = TRUE
 	resisting.apply_status_effect(/datum/status_effect/mage_hand_ward)
 	resisting.visible_message(
 		span_warning("[resisting] tears free of the ghostly hand!"),
@@ -575,12 +665,21 @@
 	. = ..()
 	if(href_list["pull_away"])
 		try_pull_away(usr)
+	else if(href_list["auto_pull"])
+		var/mob/living/clicker = usr
+		if(!istype(clicker) || clicker != get_target() || clicker == get_caster())
+			return
+		clicker.auto_clench_override = !clicker.wants_auto_clench()
+		to_chat(clicker, span_notice("[clicker.auto_clench_override ? "I will pull away whenever I am in a fighting stance." : "I will only pull away when I choose to."]"))
 
 #undef MAGE_HAND_RESIST_PROMPT_INTERVAL
 #undef MAGE_HAND_RESIST_COOLDOWN
 #undef MAGE_HAND_RESIST_STAMINA_FRACTION
 #undef MAGE_HAND_RESIST_COOLDOWN_REFUND
 #undef MAGE_HAND_GRIP
+#undef MAGE_HAND_PULL_BONUS
+#undef MAGE_HAND_FOCUS_PER_GRIP
+#undef MAGE_HAND_SHORT_WARD
 
 /// Puts a binder in the caster's hand if they aren't already holding one.
 /datum/sex_remote_context/mage_hand/proc/ensure_binder(mob/living/caster)
@@ -614,4 +713,4 @@
 			continue
 		if(context.get_caster() != caster)
 			continue
-		qdel(context)
+		context.clear_from_scene()

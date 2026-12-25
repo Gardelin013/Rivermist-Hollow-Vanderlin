@@ -104,6 +104,8 @@ type OrganData = {
   resource_dependent?: boolean;
   egg_stage?: number;
   is_egg_layer?: boolean;
+  /** Most eggs are plain shells: the womb picture uses the clean shell set. */
+  shell_eggs?: boolean;
   hatchling_count?: number;
   hatchlings?: HatchlingData[];
   next_egg_seconds?: number;
@@ -195,7 +197,7 @@ type BirthsData = {
 type StatusData = {
   births: BirthsData;
   show_art: boolean;
-  nutriment: number;
+  fed_pct: number;
   holding_in: boolean;
   holes: HoleData[];
   womb: WombData;
@@ -435,11 +437,14 @@ const wombPicture = (womb: NonNullable<WombData>): string[] => {
     return [`hole_womb_preg_${clampStep(2 + share * 4, 6) || 1}.png`];
   }
   const passengers = womb.organ.egg_count + (womb.organ.hatchling_count || 0);
+  const set = womb.organ.shell_eggs ? 'hole_womb_shell' : 'hole_womb';
   if (passengers > 5) {
-    return [`hole_womb_stuffed_${Math.min(5, Math.floor((passengers - 6) / 2) + 1)}.png`];
+    return [
+      `${set}_stuffed_${Math.min(5, Math.floor((passengers - 6) / 2) + 1)}.png`,
+    ];
   }
   if (passengers > 0) {
-    return [`hole_womb_eggs_${passengers}.png`];
+    return [`${set}_eggs_${passengers}.png`];
   }
   const fill = fillFraction(womb.fill);
   if (fill <= 0) {
@@ -515,7 +520,7 @@ export const HoleStatusView = (props: { locale: HoleStatusLocale }) => {
     womb = null,
     stomach = null,
     ovipositor = null,
-    nutriment = 0,
+    fed_pct = 0,
     holding_in = false,
     labour = null,
     show_art = false,
@@ -619,7 +624,7 @@ export const HoleStatusView = (props: { locale: HoleStatusLocale }) => {
                   <WombBlock
                     act={act}
                     womb={womb}
-                    nutriment={nutriment}
+                    fedPct={fed_pct}
                     showArt={show_art}
                     locale={locale}
                   />
@@ -748,7 +753,7 @@ export const HoleStatusView = (props: { locale: HoleStatusLocale }) => {
               >
                 <OrganSummary
                   organ={ovipositor}
-                  nutriment={nutriment}
+                  fedPct={fed_pct}
                   locale={locale}
                 />
                 <EggActions act={act} organ={ovipositor} locale={locale} />
@@ -1027,11 +1032,11 @@ const ItemLines = (props: {
 const WombBlock = (props: {
   act: any;
   womb: NonNullable<WombData>;
-  nutriment: number;
+  fedPct: number;
   showArt: boolean;
   locale: HoleStatusLocale;
 }) => {
-  const { act, womb, nutriment, showArt, locale } = props;
+  const { act, womb, fedPct, showArt, locale } = props;
   const organ = womb.organ;
   return (
     <Section title={locale.cards.womb} mt={1}>
@@ -1068,7 +1073,7 @@ const WombBlock = (props: {
       </WithPicture>
       {organ.is_egg_layer && (
         <Box mt={1}>
-          <OrganSummary organ={organ} nutriment={nutriment} locale={locale} />
+          <OrganSummary organ={organ} fedPct={fedPct} locale={locale} />
         </Box>
       )}
       <EggActions act={act} organ={organ} locale={locale} />
@@ -1226,10 +1231,10 @@ const ParentsList = (props: { eggs: EggData[]; locale: HoleStatusLocale }) => {
 
 const OrganSummary = (props: {
   organ: OrganData;
-  nutriment: number;
+  fedPct: number;
   locale: HoleStatusLocale;
 }) => {
-  const { organ, nutriment, locale } = props;
+  const { organ, fedPct, locale } = props;
   const isOvi = organ.id === 'ovipositor';
   const isWomb = organ.id === 'womb';
   const cap = organ.egg_capacity || 0;
@@ -1275,7 +1280,7 @@ const OrganSummary = (props: {
         {locale.labels.nutrients}
         {': '}
         <Box inline bold>
-          {nutriment} u
+          {fedPct}%
         </Box>
         {' | '}
         {locale.labels.interval}
@@ -1490,7 +1495,7 @@ const SettingsPanel = (props: {
         <Box inline color="label" ml={1}>
           {locale.labels.nutrientCost}
           {': '}
-          {settings.nutrient_cost ?? 0} u
+          {settings.nutrient_cost ?? 0}%
         </Box>
       </SettingRow>
     </>

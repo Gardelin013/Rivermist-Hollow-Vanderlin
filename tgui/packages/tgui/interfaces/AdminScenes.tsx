@@ -65,6 +65,8 @@ type Data = {
   search_query: string;
   search_results: CatalogResult[];
   status?: string | null;
+  trigger_mode?: string;
+  trigger_key?: string | null;
   here?: [number, number, number] | null;
 };
 
@@ -202,7 +204,7 @@ const SpawnEditor = (props: { step: Step; index: number }) => {
   const { step, index } = props;
   const [picking, setPicking] = useState(false);
   const [query, setQuery] = useState('');
-  const items: SpawnItem[] = step.items || [];
+  const items: SpawnItem[] = Array.isArray(step.items) ? step.items : [];
   const editItem = (item: number, field: string, value: any) =>
     act('edit_item', { index: index + 1, item: item + 1, field, value });
 
@@ -824,12 +826,14 @@ const StepEditor = (props: { step: Step; index: number; count: number }) => {
 export const AdminScenes = () => {
   const { act, data } = useBackend<Data>();
   const { scenes = [], selected, triggers = [], runs = [] } = data;
+  const steps = Array.isArray(selected?.steps) ? selected.steps : [];
+  const [compact, setCompact] = useState(false);
   const [showShared, setShowShared] = useState(true);
   const listed = scenes.filter((scene) => scene.mine || !scene.owner || showShared);
   const readOnly = !!selected && !data.can_edit;
   const [delay, setDelay] = useState(0);
   const [radius, setRadius] = useState(2);
-  const [mode, setMode] = useState('once');
+  const mode = data.trigger_mode ?? 'once';
   const [cooldown, setCooldown] = useState(60);
   // "Each player" counts its pause per player; 0 = once for every player.
   const [eachCooldown, setEachCooldown] = useState(0);
@@ -837,9 +841,75 @@ export const AdminScenes = () => {
   const [who, setWho] = useState('players');
   const [captureRadius, setCaptureRadius] = useState(3);
   const [deleteArmed, setDeleteArmed] = useState(false);
+  const compactToggle = (
+    <Button.Checkbox checked={compact} onClick={() => setCompact(!compact)}>
+      Compact
+    </Button.Checkbox>
+  );
+  const sceneList = (
+    <div className="Scenes__list">
+      {listed.map((scene) => (
+        <div
+          key={scene.id}
+          className={`Scenes__item${selected?.id === scene.id ? ' Scenes__item--on' : ''}`}
+          onClick={() => {
+            setDeleteArmed(false);
+            act('select', { id: scene.id });
+          }}
+        >
+          {!!scene.shared && (
+            <Tooltip
+              content={scene.mine ? 'Shared with all admins' : `Shared by ${scene.owner || 'an old save'}`}
+            >
+              <Icon name="users" className="Scenes__sharedIcon" />
+            </Tooltip>
+          )}
+          <span className="Scenes__itemName">{scene.name}</span>
+          {!compact && !scene.mine && !!scene.owner && (
+            <span className="Scenes__owner">{scene.owner}</span>
+          )}
+          {!compact && <span className="Scenes__count">{scene.steps}</span>}
+        </div>
+      ))}
+      {listed.length === 0 && (
+        <div className="Scenes__hint">
+          {compact ? 'No scenes.' : 'No scenes yet. Press New to make one.'}
+        </div>
+      )}
+    </div>
+  );
+  const placeTrigger = (
+    <Button
+      icon="crosshairs"
+      disabled={!steps.length}
+      onClick={() =>
+        act('place_trigger', {
+          radius,
+          cooldown: mode === 'each' ? eachCooldown : cooldown,
+          delay: triggerDelay,
+          who: mode === 'each' ? 'players' : who,
+        })
+      }
+    >
+      {compact ? 'Place trigger here' : 'Place trigger'}
+    </Button>
+  );
+
+  if (compact) {
+    return (
+      <Window title="Scenes" width={254} height={245} theme="vanderlin" buttons={compactToggle}>
+        <Window.Content>
+          <div className="Scenes Scenes--compact">
+            {sceneList}
+            {placeTrigger}
+          </div>
+        </Window.Content>
+      </Window>
+    );
+  }
 
   return (
-    <Window title="Scenes" width={1040} height={760} theme="vanderlin">
+    <Window title="Scenes" width={1040} height={760} theme="vanderlin" buttons={compactToggle}>
       <Window.Content>
         <div className="Scenes">
           <div className="Scenes__side">
@@ -857,32 +927,7 @@ export const AdminScenes = () => {
                 New
               </Button>
             </div>
-            <div className="Scenes__list">
-              {listed.map((scene) => (
-                <div
-                  key={scene.id}
-                  className={`Scenes__item${selected?.id === scene.id ? ' Scenes__item--on' : ''}`}
-                  onClick={() => {
-                    setDeleteArmed(false);
-                    act('select', { id: scene.id });
-                  }}
-                >
-                  {!!scene.shared && (
-                    <Tooltip
-                      content={scene.mine ? 'Shared with all admins' : `Shared by ${scene.owner || 'an old save'}`}
-                    >
-                      <Icon name="users" className="Scenes__sharedIcon" />
-                    </Tooltip>
-                  )}
-                  <span className="Scenes__itemName">{scene.name}</span>
-                  {!scene.mine && !!scene.owner && <span className="Scenes__owner">{scene.owner}</span>}
-                  <span className="Scenes__count">{scene.steps}</span>
-                </div>
-              ))}
-              {listed.length === 0 && (
-                <div className="Scenes__hint">No scenes yet. Press New to make one.</div>
-              )}
-            </div>
+            {sceneList}
 
             <div className="Scenes__sideHead">
               <Icon name="crosshairs" /> Triggers
@@ -893,7 +938,7 @@ export const AdminScenes = () => {
                   <div>
                     <b>{trigger.scene}</b>
                     <div className="Scenes__dim">
-                      {trigger.where} · r{trigger.radius} ·{' '}
+                      {trigger.where} · r{trigger.radius} ·
                       {trigger.mode === 'each'
                         ? `each player${trigger.cooldown ? `, every ${trigger.cooldown}s` : ', once'} · ${trigger.players} players`
                         : trigger.mode}{' '}
@@ -1017,10 +1062,10 @@ export const AdminScenes = () => {
                   </div>
                 )}
                 <div className={`Scenes__steps${readOnly ? ' Scenes__steps--locked' : ''}`}>
-                  {selected.steps.map((step, index) => (
-                    <StepEditor key={index} step={step} index={index} count={selected.steps.length} />
+                  {steps.map((step, index) => (
+                    <StepEditor key={index} step={step} index={index} count={steps.length} />
                   ))}
-                  {selected.steps.length === 0 && (
+                  {steps.length === 0 && (
                     <div className="Scenes__hint">No steps yet: add some below.</div>
                   )}
                 </div>
@@ -1032,7 +1077,7 @@ export const AdminScenes = () => {
                       key={id}
                       icon={icon}
                       tooltip={tip}
-                      disabled={readOnly || selected.steps.length >= data.max_steps}
+                      disabled={readOnly || steps.length >= data.max_steps}
                       onClick={() => act('add_step', { type: id })}
                     >
                       {label}
@@ -1042,7 +1087,7 @@ export const AdminScenes = () => {
                     <Button
                       icon="object-group"
                       tooltip="Copy everything around you (objects and NPCs) into a new spawn group. Build it with build mode first."
-                      disabled={readOnly || selected.steps.length >= data.max_steps}
+                      disabled={readOnly || steps.length >= data.max_steps}
                       onClick={() => act('capture', { radius: captureRadius })}
                     >
                       Capture around me
@@ -1060,7 +1105,7 @@ export const AdminScenes = () => {
                       <Button
                         icon="play"
                         color="good"
-                        disabled={!selected.steps.length}
+                        disabled={!steps.length}
                         onClick={() => act('run_here', { delay })}
                       >
                         {delay ? `Run in ${delay} s` : 'Run now'}
@@ -1075,14 +1120,14 @@ export const AdminScenes = () => {
                   <div className="Scenes__runBlock">
                     <div className="Scenes__runHead">
                       Place a trigger where you are
-                      <Tooltip content="An invisible marker (only admins and ghosts see it). When someone comes within the radius, the scene runs from the marker. Teleports draw a line from it to their point B.">
+                      <Tooltip content="The scene runs from this marker. Teleports draw a line from the marker to their point B.">
                         <Icon name="question-circle" ml={0.5} />
                       </Tooltip>
                     </div>
                     <div className="Scenes__field">
                       <span>Radius</span>
                       <Num value={radius} min={0} max={10} unit="t" onChange={setRadius} />
-                      {mode !== 'each' && (
+                      {mode !== 'each' && mode !== 'key' && (
                         <Choice
                           value={who}
                           options={[
@@ -1100,8 +1145,9 @@ export const AdminScenes = () => {
                           ['once', 'Once'],
                           ['repeat', 'Repeat'],
                           ['each', 'Each player'],
+                          ['key', data.trigger_key ? `Keybind (${data.trigger_key})` : 'Keybind'],
                         ]}
-                        onPick={setMode}
+                        onPick={(mode) => act('set_trigger_mode', { mode })}
                       />
                       {mode === 'repeat' && (
                         <>
@@ -1123,8 +1169,12 @@ export const AdminScenes = () => {
                           />
                         </>
                       )}
-                      <span>delay</span>
-                      <Num value={triggerDelay} min={0} max={3600} unit="s" width="52px" onChange={setTriggerDelay} />
+                      {mode !== 'key' && (
+                        <>
+                          <span>delay</span>
+                          <Num value={triggerDelay} min={0} max={3600} unit="s" width="52px" onChange={setTriggerDelay} />
+                        </>
+                      )}
                     </div>
                     {mode === 'each' && (
                       <div className="Scenes__dim">
@@ -1133,21 +1183,7 @@ export const AdminScenes = () => {
                         "In trigger" reach only that player; other targets work as usual.
                       </div>
                     )}
-                    <Button
-                      icon="crosshairs"
-                      disabled={!selected.steps.length}
-                      onClick={() =>
-                        act('place_trigger', {
-                          radius,
-                          mode,
-                          cooldown: mode === 'each' ? eachCooldown : cooldown,
-                          delay: triggerDelay,
-                          who: mode === 'each' ? 'players' : who,
-                        })
-                      }
-                    >
-                      Place trigger
-                    </Button>
+                    {placeTrigger}
                   </div>
                 </div>
               </>

@@ -15,24 +15,21 @@
 	var/last_pain = 0
 	///our multiplier
 	var/arousal_multiplier = 1
-	/// Our charge gauge
-	var/charge = SEX_MAX_CHARGE
 	/// Last ejaculation time
 	var/last_ejaculation_time = 0
 	/// Last climax count reset time
 	var/last_climax_reset_time = 0
 	/// Our edging charge
 	var/edging_charge = 0
+	/// The part of the edging charge built up since the last climax.
+	var/unrelieved_edging = 0
+	COOLDOWN_DECLARE(overstimulation_cooldown)
 	/// 60% arousal loss after each orgasm
 	var/arousal_falloff_coeff = 0.4
 	/// Level of pleasure resistance
 	var/resistance_to_pleasure = RESIST_NONE
 	/// Recent orgasm count
 	var/recent_orgasm_count = 0
-	/// How much recent orgasms have strained the body. Built by quick/intense climaxes, not ordinary ones.
-	var/orgasm_strain = 0
-	/// Last time orgasm strain naturally decayed
-	var/last_orgasm_strain_decay_time = 0
 	/// Are we edged by partner
 	var/is_edged = FALSE
 	/// Last time high arousal auto-flicked the mob's ears
@@ -46,6 +43,7 @@
 
 /datum/component/arousal/Destroy(force)
 	QDEL_NULL(active_spurts)
+	clear_aftermath()
 	var/mob/living/user = parent
 	if(near_climax_edge_level && istype(user))
 		user.clear_fullscreen(FULLSCREEN_NEAR_CLIMAX)
@@ -81,6 +79,7 @@
 	RegisterSignal(parent, COMSIG_SEX_SET_ORGASM_PROG, PROC_REF(set_orgasm_prog))
 	RegisterSignal(parent, COMSIG_SEX_EDGED_BY_OTHER_STATE, PROC_REF(set_edging_state))
 	RegisterSignal(parent, COMSIG_SEX_ORGASM, PROC_REF(manual_orgasm))
+	RegisterSignal(parent, COMSIG_LIVING_POST_FULLY_HEAL, PROC_REF(on_fully_healed))
 	if(isliving(parent) && !ishuman(parent))
 		var/mob/living/living_parent = parent
 		living_parent.give_genitals()
@@ -103,16 +102,17 @@
 	UnregisterSignal(parent, COMSIG_SEX_ADJUST_ORGASM_PROG)
 	UnregisterSignal(parent, COMSIG_SEX_SET_ORGASM_PROG)
 	UnregisterSignal(parent, COMSIG_SEX_ORGASM)
+	UnregisterSignal(parent, COMSIG_LIVING_POST_FULLY_HEAL)
 
-/datum/component/arousal/process()
-	handle_charge()
+/datum/component/arousal/process(seconds_per_tick)
+	handle_aftermath(seconds_per_tick)
 	handle_aroousal_cooling()
 	handle_orgasm_count()
-	handle_orgasm_strain()
 	handle_statuses()
 	handle_passive_orgasm()
 	handle_orgasm_cooling()
 	handle_ear_flick()
+	handle_body_warmth() //RMH EDITED
 
 /// High arousal makes flickable ears twitch on a fixed interval.
 /datum/component/arousal/proc/handle_ear_flick()
@@ -134,19 +134,6 @@
 	if(last_climax_reset_time + ORGASM_RESET_TIME < world.time)
 		recent_orgasm_count -= 1
 		last_climax_reset_time = world.time
-
-/datum/component/arousal/proc/handle_orgasm_strain()
-	if(orgasm_strain <= 0)
-		last_orgasm_strain_decay_time = 0
-		return
-	if(!last_orgasm_strain_decay_time)
-		last_orgasm_strain_decay_time = world.time
-		return
-	var/elapsed_intervals = FLOOR((world.time - last_orgasm_strain_decay_time) / ORGASM_STRAIN_DECAY_INTERVAL, 1)
-	if(elapsed_intervals <= 0)
-		return
-	orgasm_strain = max(0, orgasm_strain - elapsed_intervals * ORGASM_STRAIN_DECAY_AMOUNT)
-	last_orgasm_strain_decay_time += elapsed_intervals * ORGASM_STRAIN_DECAY_INTERVAL
 
 /datum/component/arousal/proc/handle_orgasm_cooling()
 	if(last_orgasm_prog_increase_time >= world.time - 8 SECONDS)
@@ -198,7 +185,7 @@
 		return
 	if(arousal < 60)
 		return
-	adjust_orgasm_prog(parent, CLAMP(arousal / 120, 1, 2))
+	adjust_orgasm_prog(parent, CLAMP(arousal / 120, 1, 2) * get_build_up_multiplier())
 
 /datum/component/arousal/proc/set_edging_state()
 	is_edged = TRUE
@@ -209,7 +196,7 @@
 	var/cooldown = ORGASM_COOLDOWN_TIME * (isliving(living_parent) ? living_parent.get_climax_cooldown_multiplier() : 1)
 	if(cooldown <= 0)
 		return TRUE
-	if(last_ejaculation_time + cooldown - clamp(edging_charge, 0, max(cooldown - 10, 0)) >= world.time)
+	if(last_ejaculation_time + cooldown - get_climax_wait_cut(cooldown) >= world.time)
 		return FALSE
 	return TRUE
 
@@ -284,7 +271,6 @@
 		"last_ejaculation_time" = last_ejaculation_time,
 		"is_spent" = is_spent(),
 		"edging" = edging_charge,
-		"orgasm_strain" = orgasm_strain,
 		"resistance_to_pleasure" = resistance_to_pleasure,
 		"orgasm_progress" = orgasm_progress
 	)
@@ -293,7 +279,9 @@
 	set_edging(source, edging_charge + amount)
 
 /datum/component/arousal/proc/set_edging(datum/source, amount)
-	edging_charge = clamp(amount, 0, MAX_EDGING)
+	var/new_charge = clamp(amount, 0, MAX_EDGING)
+	unrelieved_edging = clamp(unrelieved_edging + new_charge - edging_charge, 0, new_charge)
+	edging_charge = new_charge
 
 /// action_performer is whatever drove this - a mob, or a structure/item like a horse, table or whip.
 /datum/component/arousal/proc/receive_generic_sex_action(datum/source, mob/living/action_target, arousal_amt, pain_amt, orgasm_prog_amt, atom/action_performer)
@@ -306,81 +294,26 @@
 		arousal_amt = 0
 		pain_amt = 0
 		orgasm_prog_amt = 0
-	var/applied_resist = RESIST_NONE
 	var/applied_force = SEX_FORCE_MID
 	var/applied_speed = SEX_SPEED_MID
 	// Generic sources have no force/speed controls, so they run at the mid step rather than unscaled.
 	pain_amt = get_scaled_pain(pain_amt, applied_force, applied_speed)
 
-	var/isnymph = FALSE
-	if(HAS_TRAIT(user, TRAIT_NYMPHO_CURSE) || user.has_quirk(/datum/quirk/negative/addiction/lovefiend))
-		isnymph = TRUE
+	act_is_harsh = !!find_undoing_sources(s_action, user, action_target, action_performer || user)
+	// These sources name no organ, so the whole body answers.
+	var/sensitivity = get_sensitivity()
+	var/aftermath_multiplier = get_aftermath_multiplier()
+	arousal_amt *= aftermath_multiplier * sensitivity
+	// Tiredness also delays the climax; the other aftereffects do not hasten it.
+	orgasm_prog_amt *= min(aftermath_multiplier, 1) * sensitivity
 
-	if(user.has_status_effect(/datum/status_effect/debuff/orgasmbroken))
-		if(isnymph)
-			arousal_amt *= 1.5
-		else
-			arousal_amt *= 1.25
-		var/lovermessage = pick("This feels too good!", "I must never stop!", "I want MORE!", "I need this!")
-		if(prob(15))
-			to_chat(user, span_love(lovermessage))
-
-	else if(user.has_status_effect(/datum/status_effect/debuff/cumbrained))
-		var/lovermessage
-		if(!isnymph)
-			arousal_amt *= 0.75
-			lovermessage = pick("My mind is going blank!", "I'm too spent!", "This is too much!")
-		else
-			lovermessage = pick("This feels too good!", "I must never stop!", "I want MORE!", "I need this!", "I LOVE this!")
-		if(prob(15))
-			to_chat(user, span_love(lovermessage))
-
-
-	else if(user.has_status_effect(/datum/status_effect/debuff/loinspent))
-		refresh_aching()
-		var/lovermessage
-		if(!isnymph)
-			arousal_amt *= 0.9
-			lovermessage = pick("This is starting to feel unpleasant...", "Maybe I should rest soon...", "My loins are starting to chafe a bit.")
-		else
-			lovermessage = pick("This is starting to feel interesting.", "We're getting there...", "I love this feeling.")
-		if(prob(15))
-			to_chat(user, span_love(lovermessage))
-
-	if(user.has_status_effect(/datum/status_effect/edging_overstimulation))
-		arousal_amt *= 1.5
-		if(prob(15))
-			var/stimmessage
-			stimmessage = pick("I'm too sensitive!", "There's too much pleasure!")
-			to_chat(user, span_love(stimmessage))
-
-	if(arousal > 35 && applied_resist > RESIST_NONE)
-		var/resmessage
-		if(user.has_status_effect(/datum/status_effect/debuff/cumbrained))
-			if(prob(15))
-				resmessage = pick("I can't hold in the pleasure!", "My mind is blank, I can't concentrate on not cumming!")
-				to_chat(user, span_love(resmessage))
-		else
-			arousal_amt *= get_resist_multiplier(applied_resist)
-			orgasm_prog_amt *= get_resist_multiplier(applied_resist)
-			if(prob(5))
-				resmessage = pick("I focus on holding in the pleasure.", "I concentrate on trying not to cum...")
-				to_chat(user, span_love(resmessage))
-
-	if(arousal > AROUSAL_EDGING_THRESHOLD)
+	if(arousal > AROUSAL_EDGING_THRESHOLD && !is_recovering())
 		adjust_edging(source, arousal_amt / 3)
-
-	if(is_spent() || is_manhood_overstimulated())
-		arousal_amt *= 0.8
-		refresh_aching()
-		if(prob(5))
-			var/spentmessage = pick("I need to let my loins rest!", "I came too much too quickly!")
-			to_chat(user, span_warn(spentmessage))
 
 	if(!arousal_frozen)
 		adjust_arousal(source, arousal_amt)
 
-	orgasm_prog_amt *= CLAMP(arousal / 60, 0.3, 2)
+	orgasm_prog_amt *= CLAMP(arousal / 60, 0.3, 2) * get_build_up_multiplier()
 	adjust_orgasm_prog(parent, orgasm_prog_amt)
 
 	damage_from_pain(pain_amt)
@@ -411,45 +344,15 @@
 	user.heal_wounds(sexhealrand)
 	user.heal_overall_damage(sexhealrand, sexhealrand/2, updating_health = TRUE)
 
-	var/isnymph = FALSE
-	if(HAS_TRAIT(user, TRAIT_NYMPHO_CURSE) || user.has_quirk(/datum/quirk/negative/addiction/lovefiend))
-		isnymph = TRUE
-	if(user.has_status_effect(/datum/status_effect/debuff/orgasmbroken))
-		if(isnymph)
-			arousal_amt *= 1.5
-		else
-			arousal_amt *= 1.25
-		var/lovermessage = pick("This feels too good!", "I must never stop!", "I want MORE!", "I need this!")
-		if(prob(15))
-			to_chat(user, span_love(lovermessage))
-	else if(user.has_status_effect(/datum/status_effect/debuff/cumbrained))
-		var/lovermessage
-		if(!isnymph)
-			arousal_amt *= 0.75
-			lovermessage = pick("My mind is going blank!", "I'm too spent!", "This is too much!")
-		else
-			lovermessage = pick("This feels too good!", "I must never stop!", "I want MORE!", "I need this!", "I LOVE this!")
-		if(prob(15))
-			to_chat(user, span_love(lovermessage))
-	else if(user.has_status_effect(/datum/status_effect/debuff/loinspent))
-		refresh_aching()
-		var/lovermessage
-		if(!isnymph)
-			arousal_amt *= 0.9
-			lovermessage = pick("This is starting to feel unpleasant...", "Maybe I should rest soon...", "My loins are starting to chafe a bit.")
-		else
-			lovermessage = pick("This is starting to feel interesting.", "We're getting there...", "I love this feeling.")
-		if(prob(15))
-			to_chat(user, span_love(lovermessage))
-	if(user.has_status_effect(/datum/status_effect/edging_overstimulation))
-		arousal_amt *= 1.5
-		if(prob(15))
-			var/stimmessage
-			stimmessage = pick("I'm too sensitive!", "There's too much pleasure!")
-			to_chat(user, span_love(stimmessage))
+	act_is_harsh = !!find_undoing_sources(s_action, action_initiator, action_target, action_performer)
+	var/sensitivity = get_sensitivity(s_action)
+	var/aftermath_multiplier = get_aftermath_multiplier()
+	arousal_amt *= aftermath_multiplier * sensitivity
+	// Tiredness also delays the climax; the other aftereffects do not hasten it.
+	orgasm_prog_amt *= min(aftermath_multiplier, 1) * sensitivity
 	if(arousal > 35 && applied_resist > RESIST_NONE)
 		var/resmessage
-		if(user.has_status_effect(/datum/status_effect/debuff/cumbrained))
+		if(!can_hold_back())
 			if(prob(15))
 				resmessage = pick("I can't hold in the pleasure!", "My mind is blank, I can't concentrate on not cumming!")
 				to_chat(user, span_love(resmessage))
@@ -459,7 +362,7 @@
 			if(prob(5))
 				resmessage = pick("I focus on holding in the pleasure.", "I concentrate on trying not to cum...")
 				to_chat(user, span_love(resmessage))
-	if(arousal > AROUSAL_EDGING_THRESHOLD)
+	if(arousal > AROUSAL_EDGING_THRESHOLD && !is_recovering())
 		adjust_edging(source, arousal_amt / 3)
 	if(is_edged)
 		if(arousal <= 120)
@@ -471,17 +374,10 @@
 		if(prob(15))
 			var/edgemessage = pick("They are not letting me cum!", "Please, let me cum!", "I need to cum already!")
 			to_chat(user, span_love(edgemessage))
-	if(is_spent() || is_manhood_overstimulated())
-		arousal_amt *= 0.8
-		refresh_aching()
-		if(prob(5))
-			var/spentmessage = pick("I need to let my loins rest!", "I came too much too quickly!")
-			to_chat(user, span_warn(spentmessage))
-
 	if(!arousal_frozen)
 		adjust_arousal(source, arousal_amt)
 
-	orgasm_prog_amt *= CLAMP(arousal / 60, 0.3, 2)
+	orgasm_prog_amt *= CLAMP(arousal / 60, 0.3, 2) * get_build_up_multiplier()
 	adjust_orgasm_prog(parent, orgasm_prog_amt)
 
 	damage_from_pain(pain_amt)
@@ -498,7 +394,7 @@
 /datum/component/arousal/proc/try_ejaculate(datum/sex_action/s_action, mob/living/action_initiator, mob/living/action_target, giving = FALSE, atom/action_performer)
 	if(orgasm_progress < PASSIVE_EJAC_THRESHOLD)
 		return
-	if(!can_climax())
+	if(!can_climax() || is_recovering())
 		return
 	ejaculate(s_action, action_initiator, action_target, giving, action_performer)
 
@@ -796,46 +692,6 @@
 	else
 		recipient.apply_status_effect(/datum/status_effect/facial/internal)
 
-/datum/component/arousal/proc/add_orgasm_strain(mob/living/user)
-	// RMH EDIT - lust-fed beings never strain from climaxing
-	if(!user || HAS_TRAIT(user, TRAIT_LUSTFUL_STAMINA))
-		return
-	var/strain_to_add = 0
-	if(last_ejaculation_time)
-		var/time_since_last = world.time - last_ejaculation_time
-		if(time_since_last <= 45 SECONDS)
-			strain_to_add += 20
-		else if(time_since_last <= 2 MINUTES)
-			strain_to_add += 14
-		else if(time_since_last <= 4 MINUTES)
-			strain_to_add += 8
-		else if(time_since_last <= 6 MINUTES)
-			strain_to_add += 4
-
-	switch(edging_charge)
-		if(30 to 50)
-			strain_to_add += 4
-		if(51 to 70)
-			strain_to_add += 8
-		if(71 to INFINITY)
-			strain_to_add += 14
-
-	switch(arousal)
-		if(160 to 239)
-			strain_to_add += 4
-		if(240 to INFINITY)
-			strain_to_add += 8
-
-	if(charge <= CHARGE_FOR_CLIMAX)
-		strain_to_add += 10
-	if(user.has_status_effect(/datum/status_effect/edging_overstimulation))
-		strain_to_add += 8
-	if(strain_to_add <= 0)
-		return
-
-	orgasm_strain = clamp(orgasm_strain + strain_to_add, 0, ORGASM_STRAIN_MAX)
-	last_orgasm_strain_decay_time = world.time
-
 /datum/component/arousal/proc/after_ejaculation(intimate = FALSE, mob/living/user, mob/living/target, datum/sex_action/action, mob/living/action_initiator, mob/living/action_target, atom/action_performer)
 	switch(edging_charge)
 		if(10 to 20)
@@ -845,21 +701,23 @@
 		if(51 to MAX_EDGING)
 			to_chat(user, span_love("Finally finally finally!"))
 
-	add_orgasm_strain(user)
+	apply_aftermath(action, action_initiator, action_target, action_performer)
+	warm_after_climax(user) //RMH EDITED
 
 	// A worn strapon is no penis, so its wearer follows the edging rules for a vagina.
 	if(user.has_real_penis())
 		if(is_spent())
 			to_chat(user, span_warn("This is really starting to hurt my dick!"))
-			user.apply_status_effect(/datum/status_effect/edged_penis_cooldown)
 			set_edging(parent, edging_charge * 0.40)
 		else
 			set_edging(parent, 0)
 
 	else
 		set_edging(parent, edging_charge * 0.70)
+	unrelieved_edging = 0
+	user.remove_status_effect(/datum/status_effect/edging_overstimulation)
 
-	set_arousal(parent, arousal * (arousal_falloff_coeff + edging_charge / MAX_EDGING))
+	set_arousal(parent, arousal * get_kept_arousal_share())
 	set_orgasm_prog(parent, 0)
 	// The trailing intimate flag marks a climax inside or in the mouth; older handlers ignore it.
 	SEND_SIGNAL(user, COMSIG_SEX_CLIMAX, action, action_initiator, action_target, action_performer, intimate)
@@ -876,10 +734,6 @@
 			user.emote("sexmoanhvy", forced = TRUE)
 
 	user.try_ear_flick()
-
-	// RMH EDIT - lust-fed beings never run dry, so they are never spent
-	if(!HAS_TRAIT(user, TRAIT_LUSTFUL_STAMINA))
-		charge = max(0, charge - CHARGE_FOR_CLIMAX)
 
 	is_edged = FALSE
 
@@ -910,41 +764,6 @@
 		target.adjust_triumphs(1)
 		user.add_stress(/datum/stress_event/cummax)
 		to_chat(target, span_love("Our loving is a true TRIUMPH!"))
-
-/datum/component/arousal/proc/set_charge(parent, amount)
-	var/empty = (charge < CHARGE_FOR_CLIMAX)
-	charge = clamp(amount, 0, SEX_MAX_CHARGE)
-	var/after_empty = (charge < CHARGE_FOR_CLIMAX)
-	if(empty && !after_empty)
-		to_chat(parent, span_notice("I feel like I'm not so spent anymore"))
-	if(!empty && after_empty)
-		to_chat(parent, span_notice("I'm spent!"))
-
-/datum/component/arousal/proc/adjust_charge(parent, amount)
-	set_charge(parent, charge + amount)
-
-/datum/component/arousal/proc/handle_charge()
-	var/mob/living/user = parent
-	adjust_charge(parent, ARO_LOSS_COEFFICIENT * CHARGE_RECHARGE_RATE)
-	if(is_spent())
-		if(arousal > 60)
-			if(!MOBTIMER_FINISHED(user, "sex_charge_msg", rand(20,40)SECONDS))
-				return
-			MOBTIMER_SET(user, "sex_charge_msg")
-			to_chat(parent, span_warning("I've came too much recently."))
-			return
-		adjust_arousal(parent, -1 * ARO_LOSS_COEFFICIENT * SPENT_AROUSAL_RATE)
-
-/datum/component/arousal/proc/is_spent()
-	if(charge < CHARGE_FOR_CLIMAX)
-		return TRUE
-	return FALSE
-
-/datum/component/arousal/proc/is_manhood_overstimulated()
-	var/mob/living/user = parent
-	if(user.has_status_effect(/datum/status_effect/edged_penis_cooldown))
-		return TRUE
-	return FALSE
 
 /*/datum/component/arousal/proc/update_blueballs()
 	var/mob/living/user = parent
@@ -1228,61 +1047,20 @@
 				return 1.2
 	return 0.8
 
+/// Statuses of the arousal itself; the aftermath ladders look after their own.
 /datum/component/arousal/proc/handle_statuses()
 	var/mob/living/user = parent
-	var/nymph_mod = 0
-	if(HAS_TRAIT(user, TRAIT_NYMPHO_CURSE) || user.has_quirk(/datum/quirk/negative/addiction/lovefiend))
-		nymph_mod = ORGASM_STRAIN_NYMPH_THRESHOLD_MOD
-
-	if(user.has_status_effect(/datum/status_effect/debuff/loinspent))
-		if(orgasm_strain <= LOW_ORGASM_STRAIN_LOSS + nymph_mod)
-			user.remove_status_effect(/datum/status_effect/debuff/loinspent)
-	else
-		if(orgasm_strain >= LOW_ORGASM_STRAIN_GAIN + nymph_mod)
-			user.apply_status_effect(/datum/status_effect/debuff/loinspent)
-
-	if(user.has_status_effect(/datum/status_effect/debuff/cumbrained))
-		if(orgasm_strain <= MED_ORGASM_STRAIN_LOSS + nymph_mod)
-			user.remove_status_effect(/datum/status_effect/debuff/cumbrained)
-	else
-		if(orgasm_strain >= MED_ORGASM_STRAIN_GAIN + nymph_mod)
-			user.apply_status_effect(/datum/status_effect/debuff/cumbrained)
-
-	if(user.has_status_effect(/datum/status_effect/debuff/orgasmbroken))
-		if(orgasm_strain <= HIGH_ORGASM_STRAIN_LOSS + nymph_mod)
-			user.remove_status_effect(/datum/status_effect/debuff/orgasmbroken)
-	else
-		if(orgasm_strain >= HIGH_ORGASM_STRAIN_GAIN + nymph_mod)
-			user.apply_status_effect(/datum/status_effect/debuff/orgasmbroken)
-
-	if(user.has_status_effect(/datum/status_effect/debuff/nympho_addiction))
-		if(orgasm_strain <= OVER_THE_TOP_ORGASM_STRAIN_LOSS + nymph_mod)
-			user.remove_status_effect(/datum/status_effect/debuff/nympho_addiction)
-	else
-		if(orgasm_strain >= OVER_THE_TOP_ORGASM_STRAIN_GAIN + nymph_mod)
-			user.apply_status_effect(/datum/status_effect/debuff/nympho_addiction)
-
 	// RMH EDIT - lust-fed beings suffer no edging aches
 	if(HAS_TRAIT(user, TRAIT_LUSTFUL_STAMINA))
 		user.remove_status_effect(/datum/status_effect/blue_balls)
 		user.remove_status_effect(/datum/status_effect/blue_bean)
 	else
 		if(user.has_real_penis())
-			if(user.has_status_effect(/datum/status_effect/blue_balls))
-				if(edging_charge <= 20)
-					user.remove_status_effect(/datum/status_effect/blue_balls)
-			else
-				if(edging_charge >= 35)
-					user.apply_status_effect(/datum/status_effect/blue_balls)
+			update_unrelieved_ache(/datum/status_effect/blue_balls)
 		if(user.has_vagina())
-			if(user.has_status_effect(/datum/status_effect/blue_bean))
-				if(edging_charge <= 20)
-					user.remove_status_effect(/datum/status_effect/blue_bean)
-			else
-				if(edging_charge >= 35)
-					user.apply_status_effect(/datum/status_effect/blue_bean)
-		if(edging_charge > 75 && MOBTIMER_FINISHED(user, "edging_overstimulation", 5 MINUTES)) //this isn't how mob timers work
-			MOBTIMER_SET(user, "edging_overstimulation")
+			update_unrelieved_ache(/datum/status_effect/blue_bean)
+		if(unrelieved_edging > UNRELIEVED_OVERSTIMULATED && COOLDOWN_FINISHED(src, overstimulation_cooldown))
+			COOLDOWN_START(src, overstimulation_cooldown, OVERSTIMULATION_COOLDOWN)
 			user.apply_status_effect(/datum/status_effect/edging_overstimulation)
 
 	if(orgasm_progress > 85)
@@ -1291,6 +1069,14 @@
 	else
 		user.remove_status_effect(/datum/status_effect/close_to_orgasm)
 
+/// Being wound up aches until a climax relieves it or the arousal dies down.
+/datum/component/arousal/proc/update_unrelieved_ache(ache_type)
+	var/mob/living/user = parent
+	if(user.has_status_effect(ache_type))
+		if(!unrelieved_edging || edging_charge <= UNRELIEVED_ACHE_END)
+			user.remove_status_effect(ache_type)
+	else if(unrelieved_edging >= UNRELIEVED_ACHE_START)
+		user.apply_status_effect(ache_type)
 
 /datum/component/arousal/proc/hole_before_insert_handle(datum/source, obj/item/item, hole_id, mob/living/inserter)
 	//var/mob/living/user = parent

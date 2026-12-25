@@ -85,7 +85,7 @@
 		"Faceless"
 	)
 
-	var/choice = input(H, "Choose your training focus", "Assassin Path") in styles
+	var/choice = browser_input_list(H, "Choose your training focus", "Assassin Path", styles) || pick(styles)
 
 	switch(choice)
 		if("Knife Specialist")

@@ -7,7 +7,7 @@
 /proc/foot_covering_info(mob/living/feet_owner)
 	if(ishuman(feet_owner))
 		var/mob/living/carbon/human/human_owner = feet_owner
-		if(human_owner.shoes)
+		if(human_owner.shoes && !human_owner.shoes.leaves_feet_bare())
 			return list("desc" = "shod", "mult" = 0.5)
 		if(human_owner.legwear_socks)
 			return list("desc" = "stocking-clad", "mult" = 0.8)

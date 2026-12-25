@@ -67,7 +67,8 @@ type LoadoutPanelData = {
   cc_lang?: string;
   cc_loadout_catalog?: CatalogItem[];
   cc_loadout_roles?: string[];
-  cc_loadout_locked?: string[];
+  /** Loadout typepath -> why this character cannot pick it. */
+  cc_loadout_locked?: Record<string, PickLock>;
   /** Loadout typepath -> why this character cannot wear it. */
   cc_loadout_wear_locks?: Record<string, WearLock>;
   cc_loadout?: LoadoutState;
@@ -79,6 +80,30 @@ type Page = 'items' | 'equip' | 'stash';
 type WearLock = {
   kind: 'women' | 'men' | 'race' | 'no_race' | 'age';
   values: string[];
+};
+
+/** A pick lock: an achievement reward (values: award name, progress) or a noble item (values: roles that unlock it at High priority). */
+type PickLock = {
+  kind: 'award' | 'noble';
+  values: (string | null)[];
+};
+
+/** Puts values into a string with {name} slots. */
+const fill = (template: string, values: Record<string, number | string>) =>
+  template.replace(/\{(\w+)\}/g, (slot, name: string) =>
+    name in values ? String(values[name]) : slot,
+  );
+
+/** The pick lock as a phrase in the interface language. */
+const pickLockText = (lock: PickLock, L: CharacterCreatorStrings) => {
+  if (lock.kind === 'award') {
+    const [award, progress] = lock.values;
+    const reward = fill(L.lockAward, { award: award || '' });
+    return progress
+      ? `${reward} ${fill(L.lockAwardProgress, { progress })}`
+      : reward;
+  }
+  return fill(L.lockNobleRoles, { roles: lock.values.join(', ') });
 };
 
 /** The lock as a phrase in the interface language. */
@@ -155,6 +180,7 @@ const HANDS = ['rhand', 'lhand'];
 /** Hip slots take items only when a belt is worn. */
 const HIPS = ['beltr', 'beltl'];
 const NO_LOCKS: Record<string, WearLock> = {};
+const NO_PICK_LOCKS: Record<string, PickLock> = {};
 
 const iconBox = (item: CatalogItem | undefined, small?: boolean) => (
   <div className={`ccl-icon ${small ? 'small' : ''}`}>
@@ -226,7 +252,7 @@ export const LoadoutPanel = () => {
   );
 
   const catalog = data.cc_loadout_catalog || NO_ITEMS;
-  const lockedPaths = data.cc_loadout_locked || NO_PATHS;
+  const pickLocks = data.cc_loadout_locked || NO_PICK_LOCKS;
   const roles = data.cc_loadout_roles || NO_PATHS;
   const wearLocks = data.cc_loadout_wear_locks || NO_LOCKS;
   const loadout = data.cc_loadout;
@@ -240,9 +266,25 @@ export const LoadoutPanel = () => {
     () => new Map(catalog.map((item) => [item.typepath, item])),
     [catalog],
   );
-  const locked = useMemo(() => new Set(lockedPaths), [lockedPaths]);
   const chosen = slots.filter((slot) => slot.typepath);
   const firstEmpty = slots.find((slot) => !slot.typepath)?.slot;
+  /** Why a catalog item is greyed out, or null when it can be picked. Free items need only a slot. */
+  const blockReason = (item: CatalogItem, chosenSlot?: LoadoutSlot) => {
+    const pickLock = pickLocks[item.typepath];
+    if (pickLock) {
+      return pickLockText(pickLock, L);
+    }
+    if (chosenSlot) {
+      return null;
+    }
+    if (item.point_cost > 0 && item.point_cost > points.remaining) {
+      return fill(L.notEnoughPoints, {
+        cost: item.point_cost,
+        left: points.remaining,
+      });
+    }
+    return firstEmpty ? null : L.loadoutFull;
+  };
   const loadoutAct = (task: string, extra?: Record<string, unknown>) =>
     act('cc_loadout', { task, ...(extra || {}) });
 
@@ -401,12 +443,7 @@ export const LoadoutPanel = () => {
                 const chosenSlot = chosen.find(
                   (slot) => slot.typepath === item.typepath,
                 );
-                // Free items need only a slot, whatever the points.
-                const overPoints =
-                  item.point_cost > 0 && item.point_cost > points.remaining;
-                const blocked =
-                  locked.has(item.typepath) ||
-                  (!chosenSlot && (overPoints || !firstEmpty));
+                const blocked = blockReason(item, chosenSlot);
                 return (
                   <Tip
                     key={item.typepath}
@@ -415,12 +452,12 @@ export const LoadoutPanel = () => {
                     subtitle={L.loadoutCategories[item.category]}
                     body={
                       <>
-                        {itemTipBody(item, L)}
-                        {!chosenSlot && !firstEmpty ? (
-                          <div className="ccl-tip-line cc-muted">
-                            {L.loadoutFull}
+                        {blocked ? (
+                          <div className="ccl-tip-line ccl-tip-blocked">
+                            {blocked}
                           </div>
                         ) : null}
+                        {itemTipBody(item, L)}
                         {wearLocks[item.typepath] ? (
                           <div className="ccl-tip-line cc-muted">
                             {L.cannotWear}:{' '}
@@ -432,8 +469,7 @@ export const LoadoutPanel = () => {
                     onClick={() => {
                       if (chosenSlot) {
                         loadoutAct('clear', { slot: chosenSlot.slot });
-                      } else if (!locked.has(item.typepath) && !overPoints) {
-                        // With every slot full the server answers in chat.
+                      } else if (!blocked) {
                         loadoutAct('select', {
                           slot: firstEmpty,
                           typepath: item.typepath,

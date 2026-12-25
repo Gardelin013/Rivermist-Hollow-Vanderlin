@@ -226,6 +226,9 @@
 			COOLDOWN_START(src, move_delay, 1 SECONDS)
 			to_chat(src, span_warning("I'm restrained! I can't move!"))
 			return TRUE
+		// A compliant mob does not pull against the grip.
+		else if(mob.holds_still_in_grab())
+			return mob.auto_resist_grab(TRUE)
 		//Don't autoresist passive grabs if we're grabbing them too.
 		else if(mob_puller == mob.pulling) // START: If we are grabbing each other,
 			if(mob_puller.grab_state > mob.grab_state) // COND 1: and our grabber has a stronger grab state,

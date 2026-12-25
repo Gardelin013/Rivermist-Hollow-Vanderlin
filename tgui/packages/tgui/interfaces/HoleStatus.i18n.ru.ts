@@ -130,7 +130,7 @@ export default {
     name: 'Имя',
     description: 'Описание',
     organDescription: 'Описание органа',
-    nutrients: 'Питание',
+    nutrients: 'Сытость',
     nutrientCost: 'Затраты',
     interval: 'Интервал',
     resourceDependent: 'Зависит от ресурсов',

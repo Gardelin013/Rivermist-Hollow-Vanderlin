@@ -28,6 +28,28 @@
 		warehouse = rmh_trade_warehouse("waterdeep_merchant_main", "merchant")
 	return warehouse.resale_tax_rate
 
+/// Resolve only current market offers. Each seller must still check its own stock rules.
+/proc/rmh_trade_import_pack(row_id)
+	if(!istext(row_id) || length(row_id) > 80 || findtext(row_id, "merchant_import:") != 1)
+		return null
+	var/pack_ref = copytext(row_id, length("merchant_import:") + 1)
+	var/datum/supply_pack/pack = locate(pack_ref)
+	if(!istype(pack) || QDELETED(pack) || pack_ref != REF(pack))
+		return null
+	var/datum/world_faction/faction = SSmerchant.active_faction
+	if(!faction || faction.faction_supply_packs[pack.type] != pack)
+		return null
+	return pack
+
+/// Only the requesting window needs these icons. Do not re-send every viewer's catalog.
+/proc/rmh_trade_send_import_preview(datum/tgui/ui, datum/supply_pack/pack)
+	if(!ui || ui.user != usr || !ui.user.can_read(ui.src_object, TRUE))
+		return
+	ui.send_update(list("import_preview" = list(
+		"id" = "merchant_import:[REF(pack)]",
+		"items" = rmh_trade_pack_tooltips(pack.contains),
+	)))
+
 /obj/structure/fake_machine/merchantvend/proc/get_trade_catalog(can_read, datum/rmh_trade_warehouse/warehouse)
 	var/list/categories = list()
 	var/list/rows = list()
@@ -54,7 +76,6 @@
 			"source_kind" = "merchant_import",
 			"category_id" = "pack:[pack_category]",
 			"name" = can_read ? pack.name : stars(pack.name),
-			"tooltip_items" = can_read ? rmh_trade_pack_tooltips(pack.contains) : null,
 			"qty" = length(pack.contains),
 			"price" = full_price,
 			"price_tariff" = quote["price_tariff"],
@@ -107,9 +128,8 @@
 	sale_in_progress = FALSE
 
 /obj/structure/fake_machine/merchantvend/proc/buy_import(mob/living/carbon/human/customer, row_id, expected_revision, expected_price)
-	var/pack_ref = copytext(row_id, length("merchant_import:") + 1)
-	var/datum/supply_pack/pack = locate(pack_ref)
-	if(!istype(pack) || !pack_in_stock(pack) || get_market_pack(pack) != pack)
+	var/datum/supply_pack/pack = rmh_trade_import_pack(row_id)
+	if(!pack || !pack_in_stock(pack))
 		to_chat(customer, span_warning("That offer is no longer available."))
 		return FALSE
 
@@ -136,7 +156,7 @@
 	var/delivered = FALSE
 	try
 		staging = new(destination)
-		if(!QDELETED(staging) && prepare_import_pack(pack, faction, staging, prepared) && can_trade(customer) && get_turf(customer) == destination && get_market_pack(pack) == pack && pack_in_stock(pack))
+		if(!QDELETED(staging) && rmh_trade_prepare_import_pack(pack, faction, staging, prepared) && can_trade(customer) && get_turf(customer) == destination && get_market_pack(pack) == pack && pack_in_stock(pack))
 			var/list/current_quote = get_pack_quote(pack, get_resale_tax_rate(get_merchant_warehouse()))
 			if(current_quote["price_revision"] == expected_revision)
 				delivered = rmh_trade_deliver_prepared(prepared, destination)
@@ -155,7 +175,8 @@
 	playsound(src, 'sound/misc/beep.ogg', 100, FALSE, -1)
 	return TRUE
 
-/obj/structure/fake_machine/merchantvend/proc/prepare_import_pack(datum/supply_pack/pack, datum/world_faction/faction, obj/effect/abstract/rmh_trade_staging/staging, list/prepared)
+/// Creates the goods of a pack in the staging area, with the quality the faction is known for.
+/proc/rmh_trade_prepare_import_pack(datum/supply_pack/pack, datum/world_faction/faction, obj/effect/abstract/rmh_trade_staging/staging, list/prepared)
 	for(var/spawn_type in pack.contains)
 		if(!ispath(spawn_type, /atom/movable))
 			return FALSE

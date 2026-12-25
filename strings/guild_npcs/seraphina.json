@@ -1,0 +1,68 @@
+{
+	"en": {
+		"name": "Seraphina Vale",
+		"title": "Curator & Traveler",
+		"desc": "A slender half-elf woman with pale skin, long silver-blonde hair, dark green traveling attire, and a small silver crescent pendant of Selune.",
+		"strengths": "Pays well for books (20-34a), music (1.25x), and enchanted items (1.3x).",
+		"weaknesses": "Drawn to books, notes, and musical instruments.",
+		"likes": "Books, maps, music, quiet polite buyers.",
+		"dislikes": "Pushy people (cannot apologize), drunks, loud crowds.",
+		"favored": "Half-elves, elves, drow, half-drow, tieberians.",
+		"disliked": "Half-orcs, lizardfolk.",
+		"gift_hint": "A book or musical instrument boosts charm checks (+3)."
+	},
+	"ru": {
+		"name": "Серафина Вэйл",
+		"title": "Хранительница редкостей",
+		"desc": "Стройная полуэльфийка с бледной кожей и серебристо-русыми волосами в тёмно-зелёной дорожной одежде. На шее поблёскивает серебряный кулон-полумесяц.",
+		"strengths": "Хорошо берёт книги (20-34а), инструменты (1.25x) и зачарованное (1.3x).",
+		"weaknesses": "Слаба к книгам, запискам и музыкальным инструментам.",
+		"likes": "Книги, карты, музыка, вежливые тихие покупатели.",
+		"dislikes": "Навязчивость (нельзя извиниться), пьяные, шумные компании.",
+		"favored": "Полуэльфы, эльфы, дроу, полудроу, тифлинги.",
+		"disliked": "Полуорки, людоящеры.",
+		"gift_hint": "Книга или муз. инструмент повышают шанс лести (+3)."
+	},
+	"lines": {
+		"greeting": {
+			"mood": "idle",
+			"en": ["Good day. Take your time looking over the list.", "Welcome. Let me know if you're buying or leaving books to appraise.", "Hello. Quiet day so far."],
+			"ru": ["Добрый день. Не торопитесь, посмотрите список.", "Добро пожаловать. Если ищете что-то или принесли книги - говорите.", "Здравствуйте. Сегодня на удивление тихо."]
+		},
+		"buyback_accept": {
+			"mood": "idle",
+			"en": ["I'll put this in storage and bring your coin."],
+			"ru": ["Уберу в ящик и принесу плату."]
+		},
+		"buyback_done": {
+			"mood": "happy",
+			"en": ["All put away. Here is your payment.", "Here you are. Thank you for bringing it by."],
+			"ru": ["Всё уложено. Вот ваша плата.", "Держите. Спасибо, что занесли."]
+		},
+		"haggle_win": {
+			"mood": "happy",
+			"en": ["You have a fair argument. I can lower it slightly.", "Agreed, then. I'll adjust the figure."],
+			"ru": ["В ваших словах есть резон. Снижу немного.", "Хорошо, договорились. Поправлю сумму."]
+		},
+		"haggle_fail": {
+			"mood": "annoyed",
+			"en": ["Please don't push the matter. I'd rather raise the price than argue.", "I'm afraid that won't work. My terms stand higher now."],
+			"ru": ["Прошу, не настаивайте. Мне проще поднять цену, чем спорить.", "Боюсь, так не выйдет. Теперь мои условия строже."]
+		},
+		"ambient_counter": {
+			"mood": "idle",
+			"en": ["*touches the silver crescent at her throat*", "*smooths a folded page corner*", "*looks briefly toward the window*"],
+			"ru": ["*касается серебряного полумесяца на шее*", "*разглаживает загнутый уголок страницы*", "*коротко смотрит в окно*", "Хм-м-м...", "М-да... тихо."]
+		},
+		"ambient_rest": {
+			"mood": "idle",
+			"en": ["*hums quietly under her breath*", "It should be clear tonight.", "Hmm..."],
+			"ru": ["*тихо напевает себе под нос*", "К вечеру должно проясниться.", "Пу-пу-пу... тихий день."]
+		},
+		"ambient_sleep": {
+			"mood": "idle",
+			"en": ["*breathes quietly*", "...past the river...", "*turns over silently*"],
+			"ru": ["*ровно дышит во сне*", "...за рекой...", "*тихо переворачивается*"]
+		}
+	}
+}

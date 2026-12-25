@@ -374,6 +374,12 @@
     transform 120ms ease;
 }
 
+.AttributeMenu__statSeal {
+  background: radial-gradient(circle, #674631, #281912 75%);
+  border-color: #79512a;
+  box-shadow: inset 0 0 0 1px #e0b877;
+}
+
 .AttributeMenu__sealNodeMedallion > span {
   display: block;
   flex: 0 0 auto;

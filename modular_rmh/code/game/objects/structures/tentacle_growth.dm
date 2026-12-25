@@ -286,6 +286,9 @@ GLOBAL_LIST_EMPTY(tentacle_colony_cores)
 	playsound(src, "plantcross", 60, FALSE, -1)
 	living_mob.SetKnockdown(2 SECONDS)
 
+/obj/structure/tentacle_growth/snare/mob_touched_down(mob/living/landed)
+	Crossed(landed)
+
 /**
  * The sole active spreader for a tentacle colony.
  *

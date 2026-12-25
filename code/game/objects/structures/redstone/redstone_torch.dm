@@ -19,7 +19,7 @@
 	schedule_network_update()
 
 /obj/structure/redstone/torch/get_source_power()
-	return inverted ? 0 : base_power
+	return (!anchored || inverted) ? 0 : base_power
 
 /obj/structure/redstone/torch/get_effective_power()
 	return get_source_power()

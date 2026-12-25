@@ -5,6 +5,9 @@
 	abstract_type = /datum/preference/text
 
 /datum/preference/text/deserialize(input, datum/preferences/prefs)
+	// Clearing a field writes null; copytext() keeps it null and is_valid() would refuse it.
+	if(isnull(input))
+		return ""
 	return should_strip_html ? STRIP_HTML_SIMPLE(input, maximum_value_length) : copytext(input, 1, maximum_value_length)
 
 /datum/preference/text/create_default_value(datum/preferences/prefs)

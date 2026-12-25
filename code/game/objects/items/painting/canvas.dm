@@ -298,6 +298,8 @@
 	var/list/painter_states = list()
 	/// cells one continuous stroke may lay down before the brush lifts
 	var/max_ink = 50
+	/// a mouse event after this much silence, away from the last cell, starts a new stroke
+	var/stroke_timeout = 0.5 SECONDS
 
 /atom/movable/screen/canvas/Destroy()
 	host = null
@@ -317,7 +319,7 @@
 /atom/movable/screen/canvas/proc/get_painter_state(mob/user)
 	var/list/state = painter_states[user]
 	if(!state)
-		state = list("drawing" = FALSE, "erasing" = FALSE, "shading" = FALSE, "last_x" = null, "last_y" = null, "ink" = 0)
+		state = list("drawing" = FALSE, "erasing" = FALSE, "shading" = FALSE, "last_x" = null, "last_y" = null, "last_seen" = 0, "ink" = 0)
 		painter_states[user] = state
 	return state
 
@@ -358,6 +360,7 @@
 	var/is_left_click = !is_right_click && !is_middle_click
 
 	var/list/state = get_painter_state(usr)
+	state["last_seen"] = world.time
 
 	if(is_ctrl && is_left_click)
 		var/picked_color = host.modified_areas["[x],[y]"]
@@ -538,12 +541,17 @@
 	state["last_y"] = null
 
 /atom/movable/screen/canvas/proc/handle_paint_move(mob/user, params)
+	var/list/state = painter_states[user]
+	if(!state || !state["drawing"])
+		return
+	// BYOND sends no MouseExited when the cursor leaves the map for a popup or another window,
+	// so a long silence is the only sign the cursor may have been elsewhere
+	var/stale = world.time - state["last_seen"] > stroke_timeout
+	state["last_seen"] = world.time
 	if(world.cpu > 90)
 		return
 	if(!can_paint(user))
-		return
-	var/list/state = painter_states[user]
-	if(!state || !state["drawing"])
+		reset_stroke(user)
 		return
 
 	var/list/modifiers = params2list(params)
@@ -555,13 +563,16 @@
 	x = clamp(FLOOR(x / host.canvas_divider_x, 1), 0, host.canvas_size_x - 1)
 	y = clamp(FLOOR(y / host.canvas_divider_y, 1), 0, host.canvas_size_y - 1)
 
+	// the brush may come back to hand anywhere on the canvas, so the old stroke ends here
 	var/obj/item/paint_brush/brush = user.get_active_held_item()
 	if(!istype(brush))
+		reset_stroke(user)
 		return
 
 	var/is_erasing = state["erasing"]
 	var/current_color = brush.current_color
 	if(!is_erasing && !current_color)
+		reset_stroke(user)
 		return
 
 	if(state["shading"])
@@ -574,6 +585,9 @@
 	var/dirty = FALSE
 	var/last_x = state["last_x"]
 	var/last_y = state["last_y"]
+	// a pause next to the last cell still joins up, a jump after one starts afresh
+	if(stale && !isnull(last_x) && max(abs(x - last_x), abs(y - last_y)) > 1)
+		last_x = null
 	if(!isnull(last_x) && !isnull(last_y) && (last_x != x || last_y != y))
 		dirty = draw_line(last_x, last_y, x, y, current_color, is_erasing, brush.brush_size, user)
 	else

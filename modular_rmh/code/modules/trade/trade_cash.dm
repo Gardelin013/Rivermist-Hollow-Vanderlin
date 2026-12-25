@@ -1,7 +1,7 @@
-/// Create all denominations before delivery so a caller can roll back its cash reservation on failure.
-/proc/rmh_trade_dispense_coins(amount, turf/destination)
-	if(QDELETED(destination) || destination.density || !isnum(amount) || amount <= 0 || amount >= INFINITY || floor(amount) != amount)
-		return FALSE
+/// Prepare exact change in nullspace. A bank withdrawal can request just one denomination.
+/proc/rmh_trade_prepare_coins(amount, only_denomination = null)
+	if(!isnum(amount) || amount <= 0 || amount >= INFINITY || floor(amount) != amount)
+		return null
 
 	var/static/list/denominations = list(
 		/obj/item/coin/platinum,
@@ -13,6 +13,8 @@
 	var/list/coins = list()
 	var/remaining = amount
 	for(var/obj/item/coin/coin_type as anything in denominations)
+		if(only_denomination && coin_type != only_denomination)
+			continue
 		var/coin_price = initial(coin_type.sellprice)
 		var/quantity = floor(remaining / coin_price)
 		if(!quantity)
@@ -21,12 +23,20 @@
 		if(QDELETED(stack) || stack.get_real_price() != quantity * coin_price)
 			qdel(stack)
 			QDEL_LIST(coins)
-			return FALSE
+			return null
 		coins += stack
 		remaining -= quantity * coin_price
 
 	if(remaining)
 		QDEL_LIST(coins)
+		return null
+	return coins
+
+/proc/rmh_trade_dispense_coins(amount, turf/destination)
+	if(QDELETED(destination) || destination.density)
+		return FALSE
+	var/list/coins = rmh_trade_prepare_coins(amount)
+	if(!length(coins))
 		return FALSE
 	if(!rmh_trade_deliver_prepared(coins, destination))
 		return FALSE

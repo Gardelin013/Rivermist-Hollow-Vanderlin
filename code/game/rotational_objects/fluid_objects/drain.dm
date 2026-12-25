@@ -53,6 +53,8 @@
 	// Check our turf first
 	var/turf/our_turf = get_turf(src)
 	for(var/obj/structure/water_pipe/pipe in our_turf)
+		if(!pipe.anchored)
+			continue
 		connected_pipe = pipe
 		return
 
@@ -60,6 +62,8 @@
 	for(var/direction in GLOB.cardinals)
 		var/turf/adjacent_turf = get_step(src, direction)
 		for(var/obj/structure/water_pipe/pipe in adjacent_turf)
+			if(!pipe.anchored)
+				continue
 			connected_pipe = pipe
 			return
 

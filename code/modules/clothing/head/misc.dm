@@ -412,3 +412,15 @@
 	toggle_icon_state = TRUE
 	max_integrity = 200
 
+/obj/item/clothing/head/wizhat/winter
+	name = "winter wizard hat"
+	desc = "A warm fur wizard hat."
+	icon_state = "winter_wizard_hat"
+	item_state = "winter_wizard_hat"
+	detail_tag = "_detail"
+	detail_color = "#FFFFFF"
+	salvage_result = /obj/item/natural/fur
+	salvage_result = /obj/item/natural/cloth
+	salvage_result = /obj/item/natural/fibers
+	salvage_amount = 1
+	min_cold_protection_temperature = -40

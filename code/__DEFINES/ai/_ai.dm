@@ -429,6 +429,9 @@ GLOBAL_LIST_INIT(ai_item_flags, list(
 
 #define WAVE_DEFENSE_POINT_RADIUS 5
 #define WAVE_DEFENSE_MAX_TRAVEL_DISTANCE 100
+/// Most nodes one wave participant's path search may expand. Searching everything within WAVE_DEFENSE_MAX_TRAVEL_DISTANCE
+/// for an unreachable target expands up to about twenty thousand.
+#define WAVE_DEFENSE_PATH_EXPANSIONS 3000
 /// A wave participant that chases one target this long without closing in or being hit gives up on it.
 #define WAVE_DEFENSE_CHASE_GIVE_UP (20 SECONDS)
 /// How long a given-up target is ignored.

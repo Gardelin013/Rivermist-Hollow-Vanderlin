@@ -37,7 +37,7 @@
 
 		var/feetCover = (H.wear_armor && (H.wear_armor.body_parts_covered & FEET)) || (H.wear_pants && (H.wear_pants.body_parts_covered & FEET))
 
-		if(!(flags & CALTROP_BYPASS_SHOES) && (H.shoes || feetCover))
+		if(!(flags & CALTROP_BYPASS_SHOES) && (istype(H.shoes, /obj/item/clothing/shoes) || feetCover))
 			return
 
 		if((H.movement_type & FLYING) || H.buckled)

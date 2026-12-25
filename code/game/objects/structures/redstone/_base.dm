@@ -35,7 +35,7 @@
 // ============================================
 
 /obj/structure/redstone/proc/schedule_network_update()
-	if(src in update_queue)
+	if(!anchored || (src in update_queue))
 		return
 	update_queue += src
 	if(!updating_network)
@@ -100,6 +100,8 @@
 
 		var/list/neighbors = highest.get_power_output_neighbors()
 		for(var/obj/structure/redstone/neighbor in neighbors)
+			if(!neighbor.anchored)
+				continue
 			if(neighbor.redstone_role & REDSTONE_ROLE_SOURCE)
 				neighbor.receive_source_power(highest_power, highest)
 				var/source_power = neighbor.get_source_power()
@@ -142,7 +144,7 @@
 		else
 			// Direct adjacency
 			for(var/obj/structure/S in T)
-				if(S.redstone_structure && !istype(S, /obj/structure/redstone))
+				if(S.anchored && S.redstone_structure && !istype(S, /obj/structure/redstone))
 					// Only trigger on powered/unpowered state changes (0 to non-zero or non-zero to 0)
 					var/was_powered = (S.last_redstone_power > 0)
 					var/is_powered = (power_level > 0)
@@ -184,7 +186,7 @@
 	// Process all identified turfs
 	for(var/turf/T as anything in turfs_to_check)
 		for(var/obj/structure/S in T)
-			if(S.redstone_structure && !istype(S, /obj/structure/redstone))
+			if(S.anchored && S.redstone_structure && !istype(S, /obj/structure/redstone))
 				var/was_powered = (S.last_redstone_power > 0)
 				var/is_powered = (power_level > 0)
 				if(was_powered != is_powered)
@@ -207,6 +209,8 @@
 	while(length(to_check))
 		var/obj/structure/redstone/current = to_check[1]
 		to_check -= current
+		if(!current.anchored)
+			continue
 
 		// Standard neighbor traversal
 		var/list/neighbors = current.get_network_neighbors()
@@ -272,6 +276,9 @@
 								network += potential_source
 								to_check += potential_source
 
+	for(var/obj/structure/redstone/loose in network)
+		if(!loose.anchored)
+			network -= loose
 	return network
 
 // Get neighbors this component connects to
@@ -280,7 +287,7 @@
 	for(var/direction in get_connection_directions())
 		var/turf/T = get_step(src, direction)
 		for(var/obj/structure/redstone/R in T)
-			if(can_connect_to(R, direction) && R.can_connect_to(src, REVERSE_DIR(direction)))
+			if(R.anchored && can_connect_to(R, direction) && R.can_connect_to(src, REVERSE_DIR(direction)))
 				neighbors += R
 	return neighbors
 
@@ -290,7 +297,7 @@
 	for(var/direction in get_output_directions())
 		var/turf/T = get_step(src, direction)
 		for(var/obj/structure/redstone/R in T)
-			if(R.can_receive_from(src, REVERSE_DIR(direction)))
+			if(R.anchored && R.can_receive_from(src, REVERSE_DIR(direction)))
 				neighbors += R
 
 		// Check for wall power (powering torches through solid blocks)
@@ -423,7 +430,7 @@
 
 /proc/trigger_redstone_at(turf/T, power_level, mob/user)
 	for(var/obj/structure/redstone/component in T)
-		if(component.can_connect_wires)
+		if(component.anchored && component.can_connect_wires)
 			// Temporarily act as a source
 			component.power_level = max(component.power_level, power_level)
 			component.schedule_network_update()

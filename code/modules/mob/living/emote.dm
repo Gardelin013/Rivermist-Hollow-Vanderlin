@@ -610,6 +610,7 @@
 			H.cursed_freak_out()
 			return
 		H.add_stress(/datum/stress_event/hug)
+		H.receive_aftercare(user)
 		playsound(target, pick('sound/vo/hug.ogg'), 100, FALSE, -1)
 
 		if(user.mind)

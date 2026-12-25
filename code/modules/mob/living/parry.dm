@@ -19,18 +19,23 @@
 	var/stun_penalty = 0
 	if(incapacitated())
 		stun_penalty = 4
-	if(cmode && (client || d_intent == INTENT_PARRY))
+	if(cmode && (d_intent == INTENT_PARRY))
 		modifier += 2
 	return floor(max(0, 3 + GET_MOB_SKILL_VALUE(src, skill_used)/2 + modifier - stun_penalty - parrying_penalty))
+
+/// Rolls a parry or dodge on [score]. Against a dual-wielder it rolls twice and keeps the worse, unless the defender dual-wields too.
+/mob/living/proc/defense_diceroll(score, mob/living/attacker)
+	. = diceroll(score, context = DICE_CONTEXT_PHYSICAL)
+	if(attacker?.dual_wielding_check() && !dual_wielding_check())
+		. = min(., diceroll(score, context = DICE_CONTEXT_PHYSICAL))
 
 /**
  * Attempt to parry an attack
  * @param datum/intent/intenty The intent used for the attack
  * @param mob/living/user The attacker
- * @param prob2defend Base probability of defense
  * @return TRUE if parry successful, FALSE otherwise
  */
-/mob/living/proc/attempt_parry(datum/intent/intenty, mob/living/user, prob2defend)
+/mob/living/proc/attempt_parry(datum/intent/intenty, mob/living/user)
 	if(HAS_TRAIT(src, TRAIT_ROTFINGERS))
 		return FALSE
 	if(intenty && !intenty.canparry)
@@ -64,11 +69,9 @@
 	var/skill_type = weapon_parry ? used_weapon.associated_skill : /datum/attribute/skill/combat/unarmed
 	var/parry_modifier = weapon_modifier
 
-	// Protection from Evil and Good - bonus against matching creature types and vampires
+	// Protection from Evil and Good: a failed parry against matching creature types and vampires is rolled again.
 	var/datum/status_effect/buff/protection_evil_good/ward = has_status_effect(/datum/status_effect/buff/protection_evil_good)
 	var/protection_disadvantage = ward?.is_warded_against(user)
-	if(protection_disadvantage)
-		prob2defend += 15
 
 	if(body_position == LYING_DOWN)
 		parry_modifier -= 2
@@ -99,22 +102,12 @@
 			text += " Divine protection! Attacker has disadvantage!"
 		to_chat(src, span_info("[text]"))
 
-	// Check if parry is successful
-	var/parry_status = TRUE
-	if(!prob(prob2defend))
-		parry_status = FALSE
-	if(attacker_dualwielding && !defender_dualwielding) // 2 times if dualwielding
-		if(!prob(prob2defend))
-			parry_status = FALSE
-	// Protection from Evil and Good: if first roll failed, get a second chance
-	if(!parry_status && protection_disadvantage)
-		if(prob(prob2defend))
-			parry_status = TRUE
+	var/roll_result = defense_diceroll(parry_score, user)
+	if(roll_result <= DICE_FAILURE && protection_disadvantage)
+		roll_result = diceroll(parry_score, context = DICE_CONTEXT_PHYSICAL)
+		if(roll_result >= DICE_SUCCESS)
 			to_chat(src, ward.get_ward_message(user))
 			src.visible_message(ward.get_ward_message_visible(user), ignored_mobs = list(src))
-
-	var/effective_score = parry_score
-	var/roll_result = diceroll(effective_score, context = DICE_CONTEXT_PHYSICAL)
 
 	// Show attacker feedback
 	if(user.client?.prefs.read_preference(/datum/preference/toggle/showrolls) && attacker_dualwielding)

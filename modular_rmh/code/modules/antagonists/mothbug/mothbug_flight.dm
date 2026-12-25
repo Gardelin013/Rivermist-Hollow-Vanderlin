@@ -1,6 +1,6 @@
 /mob/living/simple_animal/mothbug
 	var/flying = FALSE
-	/// Lets people below stab upward at a mothbug flying over open space.
+	/// Shows people below where we are, and lets them stab upward.
 	var/obj/effect/flyer_shadow/flight_shadow
 
 /datum/action/cooldown/mothbug/take_wing
@@ -70,6 +70,7 @@
 	add_movespeed_modifier(MOVESPEED_ID_MOTHBUG_FLIGHT, multiplicative_slowdown = MOTHBUG_FLIGHT_SPEED - speed)
 	RegisterSignal(src, COMSIG_MOVABLE_MOVED, PROC_REF(on_flight_moved))
 	RegisterSignal(src, COMSIG_MOB_APPLY_DAMAGE, PROC_REF(on_flight_damaged))
+	flight_shadow = new(null, src)
 	playsound(src, 'sound/mobs/wingflap.ogg', 50, FALSE)
 	to_chat(src, span_notice("I take to the air."))
 	update_take_wing_button()
@@ -79,11 +80,9 @@
 		set_currently_z_moving(CURRENTLY_Z_ASCENDING)
 		zMove(UP, above, ZMOVE_FLIGHT_FLAGS)
 
-/// Lands gently, dropping a level first when hovering over open space.
+/// Lands gently on whatever ground lies below.
 /mob/living/simple_animal/mothbug/proc/land_mothbug()
-	var/turf/here = get_turf(src)
-	if(isturf(loc) && isopenspace(here) && can_z_move(DOWN, here, null, ZMOVE_FLIGHT_FLAGS))
-		zMove(DOWN, GET_TURF_BELOW(here), ZMOVE_FLIGHT_FLAGS)
+	fly_down_to_ground()
 	to_chat(src, span_notice("I settle back to the ground."))
 	end_mothbug_flight()
 
@@ -116,23 +115,11 @@
 	if(!isturf(loc))
 		end_mothbug_flight()
 		return
-	update_flight_shadow()
-
-/mob/living/simple_animal/mothbug/proc/update_flight_shadow()
-	var/turf/here = get_turf(src)
-	var/turf/below = GET_TURF_BELOW(here)
-	if(!below || !istransparentturf(here))
-		QDEL_NULL(flight_shadow)
-		return
-	if(QDELETED(flight_shadow))
-		flight_shadow = new(below, src)
-	else
-		flight_shadow.forceMove(below)
+	provoke_guards_below()
 
 /mob/living/simple_animal/mothbug/proc/on_flight_damaged(datum/source, damage, damagetype, def_zone)
 	SIGNAL_HANDLER
 	if(damagetype != BRUTE && damagetype != BURN)
 		return
 	if(prob(damage / 4))
-		fall_mothbug()
-		Knockdown(2 SECONDS)
+		knock_out_of_air()

@@ -88,7 +88,7 @@
 			var/cost = get_oviposition_nutrient_cost(ovipositor.ovi_egg_type, ovipositor.egg_scale, ovipositor.egg_traits, get_clutch_size())
 			if(!consume_oviposition_nutrients(carrier, cost))
 				if(prob(5))
-					to_chat(carrier, span_warning("My ovipositor aches faintly - I need more nutrition to form eggs."))
+					to_chat(carrier, span_warning("My ovipositor aches faintly - I need to eat for my body to form eggs."))
 				egg_stage = 1
 				COOLDOWN_START(src, egg_timer, get_egg_stage_time())
 				return
@@ -109,9 +109,7 @@
 	stage_time *= ovipositor.egg_stage_time_multiplier
 
 	if(ovipositor.resource_dependent_yield && carrier)
-		var/nutriment = carrier.get_reagent_amount(/datum/reagent/consumable/nutriment)
-		var/speed_multiplier = 1.5 - clamp(nutriment / 10, 0, 1)
-		stage_time *= speed_multiplier
+		stage_time *= 1.5 - get_oviposition_fed_ratio(carrier)
 
 	return max(30 SECONDS, round(stage_time))
 
@@ -126,14 +124,11 @@
 		base = get_resource_adjusted_clutch(carrier, base)
 	return base
 
-/// Scales a base clutch size by the carrier's internal nutriment. Full nutrition = full clutch.
+/// Scales a base clutch size by how well fed the carrier is: one egg when hungry, the full clutch when well fed.
 /proc/get_resource_adjusted_clutch(mob/living/carrier, base_clutch)
 	if(!carrier || base_clutch <= 0)
 		return max(1, base_clutch)
-	var/nutriment = carrier.get_reagent_amount(/datum/reagent/consumable/nutriment)
-	// 0 nutriment = 1 egg minimum, 5+ nutriment = full clutch, linear scale between
-	var/ratio = clamp(nutriment / 5, 0, 1)
-	return max(1, round(base_clutch * ratio))
+	return max(1, round(base_clutch * get_oviposition_fed_ratio(carrier)))
 
 /datum/component/ovipositor/proc/get_max_stored_eggs()
 	var/obj/item/organ/genitals/penis/ovipositor/ovipositor = parent

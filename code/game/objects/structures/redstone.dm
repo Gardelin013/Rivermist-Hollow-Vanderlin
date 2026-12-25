@@ -88,19 +88,22 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 	var/toggled = FALSE
 
 /obj/structure/lever/attack_hand(mob/user)
+	var/used_time = 0
 	if(isliving(user))
 		var/mob/living/L = user
-		L.changeNext_move(CLICK_CD_MELEE)
-		var/used_time = 10 SECONDS - (GET_MOB_ATTRIBUTE_VALUE(L, STAT_STRENGTH) * 1 SECONDS)
-		user.visible_message("<span class='warning'>[user] pulls the lever.</span>")
-		user.log_message("pulled the lever with redstone id \"[redstone_id]\"", LOG_GAME)
-		if(do_after(user, used_time))
-			for(var/obj/structure/structure in redstone_attached)
-				INVOKE_ASYNC(structure, PROC_REF(redstone_triggered), user)
-			trigger_wire_network(user)
-			toggled = !toggled
-			icon_state = "leverfloor[toggled]"
-			playsound(src, 'sound/foley/lever.ogg', 100, extrarange = 3)
+		used_time = 10 SECONDS - (GET_MOB_ATTRIBUTE_VALUE(L, STAT_STRENGTH) * 1 SECONDS)
+	else if(!admin_ghost_has_hands(user))
+		return
+	user.changeNext_move(CLICK_CD_MELEE)
+	user.visible_message("<span class='warning'>[user] pulls the lever.</span>")
+	user.log_message("pulled the lever with redstone id \"[redstone_id]\"", LOG_GAME)
+	if(do_after(user, used_time))
+		for(var/obj/structure/structure in redstone_attached)
+			INVOKE_ASYNC(structure, PROC_REF(redstone_triggered), user)
+		trigger_wire_network(user)
+		toggled = !toggled
+		icon_state = "leverfloor[toggled]"
+		playsound(src, 'sound/foley/lever.ogg', 100, extrarange = 3)
 
 /obj/structure/lever/onkick(mob/user)
 	if(isliving(user))
@@ -308,7 +311,7 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 	if(user.used_intent.type == INTENT_HARM)
 		playsound(src, 'sound/combat/hits/punch/punch (1).ogg', 100, FALSE, -1)
 		triggerplate()
-		anchored = !anchored
+		set_anchored(!anchored) // RMH EDIT - release GRAB and its slowdown when secured by hand.
 
 /obj/structure/activator
 	name = "activator"

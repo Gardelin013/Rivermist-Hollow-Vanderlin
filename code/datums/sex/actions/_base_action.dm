@@ -335,7 +335,8 @@
 
 		if(should_auto_clench())
 			try_clench(action_target)
-			if(stop_requested)
+			// Pulling away from a Mage Hand ends the act outright.
+			if(stop_requested || !is_runtime_active())
 				break
 
 		var/current_do_time = do_time / get_speed_multiplier()
@@ -434,8 +435,8 @@
 
 /// Mutes the pair under a secret remote context; returns the muted mobs for the end call.
 /datum/sex_action/proc/begin_remote_visible_message_suppression()
-	var/datum/sex_remote_context/suppressing_context = get_valid_remote_context()
-	if(!suppressing_context || suppressing_context.allows_visible_messages)
+	// A context that lapsed mid-act still mutes the act's last lines, which would name its user.
+	if(QDELETED(remote_context) || remote_context.allows_visible_messages)
 		return null
 	var/list/muted = list()
 	if(action_user)

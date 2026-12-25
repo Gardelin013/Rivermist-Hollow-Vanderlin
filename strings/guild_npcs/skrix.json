@@ -1,0 +1,68 @@
+{
+	"en": {
+		"name": "Skrix Copperfang",
+		"title": "Guild Shiny-Counter",
+		"desc": "An energetic copper-scaled kobold wearing a slightly oversized guild jacket, a monocle, and a jingling coin pouch. He darts to the stockroom at impressive speed.",
+		"strengths": "Fastest runner on the counter; pays extra for jewelry (1.25x).",
+		"weaknesses": "Easily charmed by rings, amulets, and polished brass.",
+		"likes": "Clean coins, rings, amulets, fair counts.",
+		"dislikes": "Arrogant nobles (charm penalty), heavy plain tools.",
+		"favored": "Kobolds, dragonborn, halflings, lizardfolk.",
+		"disliked": "Elves, harpies.",
+		"gift_hint": "A ring or amulet boosts charm checks (+4)."
+	},
+	"ru": {
+		"name": "Скрикс Медный Клык",
+		"title": "Гильдейский счетовод-кобольд",
+		"desc": "Юркий медно-рыжий кобольд в чуть великоватом гильдейском камзоле, с моноклем и звенящим кошелем. Носится на склад быстрее любого человека.",
+		"strengths": "Самый быстрый на складе; дороже берёт украшения (1.25x).",
+		"weaknesses": "Слаб к кольцам, амулетам и начищенной латуни.",
+		"likes": "Чистые монеты, кольца, амулеты, точный счёт.",
+		"dislikes": "Высокомерная знать (штраф к лести), грубые инструменты.",
+		"favored": "Кобольды, драконорождённые, полурослики, людоящеры.",
+		"disliked": "Эльфы, гарпии.",
+		"gift_hint": "Кольцо или амулет повышают шанс лести (+4)."
+	},
+	"lines": {
+		"greeting": {
+			"mood": "happy",
+			"en": ["Good day. Point at what you need, I'm quick with the crates.", "Hello. Coin on the desk first, please - easier to keep count.", "Oh, a customer. Give me a second to adjust the monocle."],
+			"ru": ["Добрый день. Показывай в списке, я быстро сбегаю.", "Здравствуй. Монеты лучше сразу на край стола, так удобнее считать.", "А, посетитель. Секунду, монокль поправлю."]
+		},
+		"buyback_accept": {
+			"mood": "idle",
+			"en": ["I'll carry this to the crate and bring your coin right back."],
+			"ru": ["Сейчас отнесу это в ящик и сразу вернусь с оплатой."]
+		},
+		"buyback_done": {
+			"mood": "happy",
+			"en": ["Packed away. Here's your coin, counted twice.", "Done. That should be exact."],
+			"ru": ["Убрал. Вот монеты, пересчитал дважды.", "Готово. Всё должно быть ровно."]
+		},
+		"haggle_win": {
+			"mood": "happy",
+			"en": ["Alright, you make sense. A little less then.", "Fine, fine. I can lower it a bit."],
+			"ru": ["Ладно, в этом есть смысл. Чуть скину.", "Хорошо. Могу немного уступить."]
+		},
+		"haggle_fail": {
+			"mood": "annoyed",
+			"en": ["No, the numbers don't work like that. Price goes up.", "I counted twice. That's too low - price is higher now."],
+			"ru": ["Нет, так счёт не сходится. Теперь дороже.", "Я пересчитал дважды. Это мало - придётся накинуть сверху."]
+		},
+		"ambient_counter": {
+			"mood": "idle",
+			"en": ["*wipes his monocle with his cuff*", "*stacks two coins neatly by edge*", "*checks a loose button on his jacket*"],
+			"ru": ["*протирает монокль манжетой*", "*ровняет две монеты ребром к ребру*", "*проверяет пуговицу на камзоле*", "Пу-пу-пу...", "М-да... хм-м..."]
+		},
+		"ambient_rest": {
+			"mood": "idle",
+			"en": ["*taps his coin pouch absentmindedly*", "Clean brass almost passes for gold in bad light.", "Hmm... slow shift."],
+			"ru": ["*рассеянно похлопывает по кошелю*", "В полумраке чистая латунь почти как золото.", "М-да... пока тихо."]
+		},
+		"ambient_sleep": {
+			"mood": "idle",
+			"en": ["*mutters softly in his sleep*", "...three coppers short...", "*curls up quietly*"],
+			"ru": ["*тихо бормочет во сне*", "...трёх медяков не хватает...", "*сворачивается поудобнее*"]
+		}
+	}
+}

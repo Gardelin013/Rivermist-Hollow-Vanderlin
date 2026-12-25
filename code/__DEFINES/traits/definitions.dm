@@ -59,6 +59,14 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_AI_MOVEMENT_HALTED "ai_movement_halted"
 /// Prevents throwing items.
 #define TRAIT_NO_THROWING "no_throwing"
+/// Carried by a flight, so moving fast is no work for the legs.
+#define TRAIT_ON_THE_WING "on_the_wing"
+/// Holding themselves up in the air: stamina does not come back.
+#define TRAIT_FLIGHT_STRAIN "flight_strain"
+/// The feet hold and strike in place of the hands.
+#define TRAIT_TALON_GRIP "talon_grip"
+/// Hanging still in the air on spread wings; stamina comes back at half pace
+#define TRAIT_RESTING_ALOFT "resting_aloft"
 /// Abstract condition that prevents movement if being pulled and might be resisted against. Handcuffs and straight jackets, basically.
 #define TRAIT_RESTRAINED "restrained"
 /// Generically incapacitated, cannot interact
@@ -409,7 +417,6 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_MEDIUMARMOR "Mail Training"
 #define TRAIT_HEAVYARMOR "Plate Training"
 #define TRAIT_DODGEEXPERT "Fast Reflexes"
-#define TRAIT_DODGE_THROUGH_MOBS "Flowing Footwork"
 #define TRAIT_UNDODGING	"Inflexible"
 #define TRAIT_UNPARRYING "Graceless"
 #define TRAIT_DECEIVING_MEEKNESS "Deceiving Meekness"

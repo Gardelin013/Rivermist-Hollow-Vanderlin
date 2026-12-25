@@ -171,7 +171,7 @@ GLOBAL_DATUM_INIT(openspace_reflection_dimmer_one_for_all, /atom/movable/openspa
 
 /// Climbs down through this hole to the turf below.
 /turf/open/openspace/proc/try_climb_down(mob/living/climber)
-	if(climber.stat != CONSCIOUS)
+	if(climber.stat != CONSCIOUS || (climber.movement_type & FLYING))
 		return
 	var/turf/target = GET_TURF_BELOW(src)
 	if(!target)
@@ -197,6 +197,8 @@ GLOBAL_DATUM_INIT(openspace_reflection_dimmer_one_for_all, /atom/movable/openspa
 	if(DOING_INTERACTION_WITH_TARGET(climber, src))
 		return TRUE
 	if(!isturf(oldloc) || climber.loc != oldloc)
+		return FALSE
+	if(climber.movement_type & FLYING)
 		return FALSE
 	if(!climber.should_auto_climb(get_dir(oldloc, src)))
 		return FALSE

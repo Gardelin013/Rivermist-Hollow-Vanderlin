@@ -4,6 +4,7 @@
 #define BREAST_SIZED_SLOT_SHIRT "shirt"
 #define BREAST_SIZED_SLOT_ARMOR "armor"
 #define BREAST_SIZED_SLOT_CLOAK "cloak"
+#define BREAST_SIZED_SLOT_BELT "belt"
 
 /// Chest slots that can hold a breast-sized garment, bottom to top.
 GLOBAL_LIST_INIT(breast_sized_slots, list(
@@ -11,6 +12,7 @@ GLOBAL_LIST_INIT(breast_sized_slots, list(
 	BREAST_SIZED_SLOT_SHIRT,
 	BREAST_SIZED_SLOT_ARMOR,
 	BREAST_SIZED_SLOT_CLOAK,
+	BREAST_SIZED_SLOT_BELT,
 ))
 
 /obj/item
@@ -134,6 +136,8 @@ GLOBAL_LIST_INIT(breast_sized_slots, list(
 			return wear_armor
 		if(BREAST_SIZED_SLOT_CLOAK)
 			return cloak?.alternate_worn_layer == TABARD_LAYER ? cloak : null
+		if(BREAST_SIZED_SLOT_BELT)
+			return belt?.breast_sized_icon ? belt : null
 	return null
 
 /// OFFSET_* key the worn overlay of a chest slot is shifted by.
@@ -147,6 +151,8 @@ GLOBAL_LIST_INIT(breast_sized_slots, list(
 			return OFFSET_ARMOR
 		if(BREAST_SIZED_SLOT_CLOAK)
 			return OFFSET_CLOAK
+		if(BREAST_SIZED_SLOT_BELT)
+			return OFFSET_BELT
 	return null
 
 /// Slot name to worn sized garment, bottom to top.
@@ -181,6 +187,9 @@ GLOBAL_LIST_INIT(breast_sized_slots, list(
 
 /// Rebuilds the worn sprites of sized garments; all_sheets also takes ones without a state for the current size.
 /mob/living/carbon/human/proc/update_breast_sized_worn(all_sheets = FALSE)
+	// The belt has its own update path, independent of the shirt/armor cascade.
+	if(belt?.breast_sized_icon && (all_sheets || belt.uses_breast_sized_layers(src)))
+		update_inv_belt()
 	var/obj/item/worn_bra = get_chest_slot_item(BREAST_SIZED_SLOT_BRA)
 	if(worn_bra?.breast_sized_icon && (all_sheets || worn_bra.uses_breast_sized_layers(src)))
 		update_inv_undie_top()
@@ -263,3 +272,4 @@ GLOBAL_LIST_INIT(breast_sized_slots, list(
 #undef BREAST_SIZED_SLOT_SHIRT
 #undef BREAST_SIZED_SLOT_ARMOR
 #undef BREAST_SIZED_SLOT_CLOAK
+#undef BREAST_SIZED_SLOT_BELT

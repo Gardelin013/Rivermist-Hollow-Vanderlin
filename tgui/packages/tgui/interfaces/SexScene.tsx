@@ -53,6 +53,17 @@ type ControlsData = {
   hold_it_in: Booleanish;
   reach_under_armor: Booleanish;
   status_follows_examine: Booleanish;
+  come_undone: Booleanish;
+  harsh_speed: number;
+  harsh_force: number;
+  mage_hand_grip?: number | null;
+};
+
+type AftermathBar = {
+  name: string;
+  tip?: string | null;
+  pct: number;
+  harsh: Booleanish;
 };
 
 type ArousalData = {
@@ -60,6 +71,7 @@ type ArousalData = {
   highly_aroused?: Booleanish;
   orgasm_pct: number;
   pain_pct: number;
+  aftermath?: AftermathBar[];
 };
 
 type BellyActionEntry = {
@@ -300,9 +312,10 @@ const LevelControl = (props: {
   labels: string[];
   disabled?: boolean;
   width?: string;
+  harshFrom?: number;
   onSet: (level: number) => void;
 }) => {
-  const { value, labels, disabled, width, onSet } = props;
+  const { value, labels, disabled, width, harshFrom, onSet } = props;
   const level = Math.min(Math.max(value || 1, 1), labels.length);
   const valueWidth =
     width || `${Math.max(...labels.map((name) => name.length)) + 1}ch`;
@@ -324,6 +337,7 @@ const LevelControl = (props: {
       />
       <Box
         textAlign="center"
+        color={harshFrom && level >= harshFrom ? '#ef6f5f' : undefined}
         style={{
           width: valueWidth,
           padding: '0 4px',
@@ -407,6 +421,7 @@ const StepperRow = (props: {
   tooltip: string;
   value: number;
   labels: string[];
+  harshFrom?: number;
   onSet: (level: number) => void;
 }) => (
   <Stack align="center" mb={0.25}>
@@ -422,6 +437,7 @@ const StepperRow = (props: {
         value={props.value}
         labels={props.labels}
         width="11ch"
+        harshFrom={props.harshFrom}
         onSet={props.onSet}
       />
     </Stack.Item>
@@ -618,6 +634,17 @@ export const SexScene = () => {
             )}
             {renderBar('Orgasm', arousal.orgasm_pct, 'pink')}
             {renderBar('Pain', arousal.pain_pct, 'grey')}
+            {(arousal.aftermath ?? []).map((bar) => (
+              <Tooltip key={bar.name} content={bar.tip || bar.name}>
+                <Box>
+                  {renderBar(
+                    bar.name,
+                    bar.pct,
+                    asBool(bar.harsh) ? 'purple' : 'teal',
+                  )}
+                </Box>
+              </Tooltip>
+            ))}
           </Stack.Item>
         </Stack>
       </Section>
@@ -721,6 +748,14 @@ export const SexScene = () => {
         action: 'toggle_reach_under_armor',
       },
       {
+        label: 'Come undone',
+        on: controls.come_undone,
+        shown: true,
+        tooltip:
+          'On: any climax can leave you with harsh aftereffects (the Undoing), however tender. Off: only a harsh pace, a partner in combat mode, and monsters can.',
+        action: 'toggle_come_undone',
+      },
+      {
         label: 'Status follows examine',
         on: controls.status_follows_examine,
         shown: true,
@@ -736,16 +771,18 @@ export const SexScene = () => {
             <ControlGroup title="Pace">
               <StepperRow
                 label="Speed"
-                tooltip="How fast your actions go."
+                tooltip={`How fast your actions go. From ${levelName(SPEED_LABELS, controls.harsh_speed)} up, whoever takes it comes undone when they climax.`}
                 value={controls.speed}
                 labels={SPEED_LABELS}
+                harshFrom={controls.harsh_speed}
                 onSet={(level) => act('set_speed', { value: level })}
               />
               <StepperRow
                 label="Force"
-                tooltip="How hard your actions go. More force, more pain."
+                tooltip={`How hard your actions go. More force, more pain. From ${levelName(FORCE_LABELS, controls.harsh_force)} up, whoever takes it comes undone when they climax.`}
                 value={controls.force}
                 labels={FORCE_LABELS}
+                harshFrom={controls.harsh_force}
                 onSet={(level) => act('set_force', { value: level })}
               />
             </ControlGroup>
@@ -797,6 +834,18 @@ export const SexScene = () => {
                     onClick={() => act('swap_side')}
                   >
                     Roll over
+                  </Button>
+                ) : null}
+                {controls.mage_hand_grip ? (
+                  <Button
+                    compact
+                    fluid
+                    icon="hand"
+                    color="bad"
+                    tooltip={`Fight off the ghostly hand. Every pull that lands loosens its grip (${controls.mage_hand_grip} left); every miss makes the next one likelier. Costs stamina.`}
+                    onClick={() => act('pull_away')}
+                  >
+                    Pull away
                   </Button>
                 ) : null}
               </Box>

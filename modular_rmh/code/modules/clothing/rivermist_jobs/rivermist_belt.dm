@@ -40,7 +40,12 @@
 		/obj/item/reagent_containers/glass/bottle/healthpot,
 	)
 
+/// One row longer than a plain rope belt, so the potion it starts with fits.
+/datum/component/storage/concrete/grid/belt/cloth/adventurer
+	screen_max_rows = 4
+
 /obj/item/storage/belt/leather/rope/adventurers_subclasses
+	component_type = /datum/component/storage/concrete/grid/belt/cloth/adventurer
 	populate_contents = list(
 		/obj/item/needle/thorn,
 		/obj/item/natural/cloth,

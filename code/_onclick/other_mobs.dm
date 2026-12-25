@@ -19,7 +19,7 @@
 	var/obj/item/grabbing/arm_grab = check_arm_grabbed(active_hand_index)
 	if(arm_grab)
 		// to_chat(src, span_warning("Someone is grabbing my arm!"))
-		resist_grab()
+		auto_resist_grab()
 		return TRUE
 
 	// Special glove functions:
@@ -544,7 +544,7 @@
 		return
 
 	if(HAS_TRAIT(src, TRAIT_DEFEAT_NO_JUMP))
-		to_chat(src, span_warning("My injured leg won't let me jump."))
+		to_chat(src, span_warning("My legs won't let me jump."))
 		return
 
 	if(A == src || A == loc)
@@ -555,7 +555,7 @@
 
 	if(pulledby && pulledby != src)
 		to_chat(src, span_warning("I'm being grabbed."))
-		resist_grab()
+		auto_resist_grab()
 		return
 
 	if(IsOffBalanced())

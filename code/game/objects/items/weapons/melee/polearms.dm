@@ -131,7 +131,7 @@
 	force = DAMAGE_SPEARPLUS
 	force_wielded = DAMAGE_SPEAR_WIELD
 	throwforce = DAMAGE_SPEAR
-	wbalance = GOOD_PARRY
+	wdefense = GOOD_PARRY
 	possible_item_intents = list(SPEAR_THRUST, POLEARM_BASH) //bash is for nonlethal takedowns, only targets limbs
 	gripped_intents = list(POLEARM_THRUST, SPEAR_CUT, POLEARM_BASH)
 	max_blade_int = 150
@@ -174,7 +174,7 @@
 	force = DAMAGE_SPEAR
 	force_wielded = DAMAGE_SPEARPLUS + 2
 	throwforce = DAMAGE_SPEAR_WIELD
-	wbalance = GOOD_PARRY
+	wdefense = GOOD_PARRY
 	wlength = WLENGTH_LONG
 	minstr = 6
 
@@ -189,7 +189,7 @@
 	icon_state = "assegai_steel"
 	force = DAMAGE_SPEARPLUS
 	force_wielded = DAMAGE_SPEAR_WIELD - 3
-	wbalance = GREAT_PARRY
+	wdefense = GREAT_PARRY
 	max_blade_int = 200
 
 	gripsprite = FALSE

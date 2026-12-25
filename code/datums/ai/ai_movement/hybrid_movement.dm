@@ -6,8 +6,14 @@
 
 /datum/ai_movement/hybrid_pathing/wave_defense
 	max_path_distance = WAVE_DEFENSE_MAX_TRAVEL_DISTANCE
+	max_path_expansions = WAVE_DEFENSE_PATH_EXPANSIONS
 	path_to_closest_on_fail = TRUE
 	always_advanced = TRUE
+
+/// First wait after a search found no step toward an out-of-reach target; it doubles with each such search.
+#define HYBRID_STALLED_REPATH_DELAY (2 SECONDS)
+/// Longest wait between searches toward an out-of-reach target.
+#define HYBRID_STALLED_REPATH_DELAY_MAX (16 SECONDS)
 
 /datum/ai_movement/hybrid_pathing
 	requires_processing = TRUE
@@ -24,10 +30,14 @@
 	var/next_resolve = 0
 	var/max_basic_failures = 3 // How many consecutive basic movement failures before switching to A*
 	var/always_advanced = FALSE
-	/// Whether to approach the closest reachable turf after normal A* fails.
+	/// Most nodes one path search may expand; 0 means no cap.
+	var/max_path_expansions = 0
+	/// Every search settles for the reachable turf closest to the target when the target itself is out of reach.
 	var/path_to_closest_on_fail = FALSE
-	/// Controllers currently following a closest-approach path.
+	/// Controllers whose target is out of reach: weakref -> world.time before which they do not search again.
 	var/list/using_closest_approach = list()
+	/// Controllers whose path search sleeps right now; process() calls that start meanwhile skip them.
+	var/list/searching = list()
 
 /datum/ai_movement/hybrid_pathing/process(delta_time)
 	if(world.time >= next_resolve)
@@ -42,6 +52,8 @@
 				using_closest_approach -= weakref
 
 	for(var/datum/ai_controller/controller as anything in moving_controllers)
+		if(searching[controller])
+			continue
 		if(!(future_path_blackboard_key in controller.blackboard))
 			controller.add_blackboard_key(future_path_blackboard_key, null)
 		if(!COOLDOWN_FINISHED(controller, movement_cooldown))
@@ -155,6 +167,8 @@
 
 			var/generate_path = FALSE
 			var/list/future_path = controller.blackboard[future_path_blackboard_key]
+			// A path toward an out-of-reach target ends short of it and is walked to its end before the next search.
+			var/out_of_reach = path_to_closest_on_fail && (WEAKREF(controller) in using_closest_approach)
 
 			// Path following logic
 			if(length(controller.movement_path))
@@ -200,10 +214,10 @@
 				else
 					step_to(movable_pawn, next_step, controller.blackboard[BB_CURRENT_MIN_MOVE_DISTANCE], controller.movement_delay)
 
-				// Check if target has moved significantly from the end of our path
-				if(last_turf != get_turf(controller.current_movement_target))
+				// The path still serves while it ends within reach of the target; otherwise the target has moved away from it
+				if(!out_of_reach && !path_reaches(last_turf, end_turf, minimum_distance))
 					// If we have a pre-generated future path and it's relevant, use it
-					if(future_path && length(future_path) && future_path[length(future_path)] == get_turf(controller.current_movement_target))
+					if(future_path && length(future_path) && future_path[length(future_path)] == end_turf)
 						controller.movement_path = future_path.Copy()
 						controller.clear_blackboard_key(future_path_blackboard_key)
 						SEND_SIGNAL(controller.pawn, COMSIG_AI_PATH_SWAPPED, controller.movement_path)
@@ -243,16 +257,15 @@
 							falling_back[used_ref] = FALSE
 							controller.clear_blackboard_key(future_path_blackboard_key)
 
-				// If we're nearing the end of our path, preemptively generate the next path
+				// If we're nearing the end of a path that ends on the target itself, preemptively generate the next path
 				// Only do this if we have a valid current path and aren't already generating a future path
-				if(!generate_path && remaining_path_length <= repath_anticipation_distance && !future_path && COOLDOWN_FINISHED(controller, repath_cooldown))
+				if(!generate_path && last_turf == end_turf && remaining_path_length <= repath_anticipation_distance && !future_path && COOLDOWN_FINISHED(controller, repath_cooldown))
 					// Target doesnt exist anymore or we picked it up already
 					if(QDELETED(controller.current_movement_target) || controller.current_movement_target.loc == movable_pawn)
 						continue
 					COOLDOWN_START(controller, repath_cooldown, 1 SECONDS) // Shorter cooldown for anticipatory pathing
 					// Generate the future path and store it in the controller's blackboard
-					var/list/new_future_path = get_path_to(movable_pawn, controller.current_movement_target, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d),
-						max_path_distance + 1, max_path_distance + 1, minimum_distance, adjacent = TYPE_PROC_REF(/turf, reachable_turf_ai_safe), id=controller.get_access())
+					var/list/new_future_path = search_path(controller, minimum_distance)
 					if(QDELETED(controller.pawn)) // pathfinding can sleep, and the pawn may be gone after
 						continue
 					controller.set_blackboard_key(future_path_blackboard_key, new_future_path)
@@ -265,35 +278,12 @@
 				if(!COOLDOWN_FINISHED(controller, repath_cooldown))
 					continue
 
-				var/datum/weakref/weak_controller = WEAKREF(controller)
-				if(path_to_closest_on_fail && (weak_controller in using_closest_approach))
-					if(QDELETED(controller.current_movement_target) || controller.current_movement_target.loc == movable_pawn)
-						continue
-					COOLDOWN_START(controller, repath_cooldown, 1.5 SECONDS)
-					controller.movement_path = get_path_to_closest_approach(movable_pawn, controller.current_movement_target, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d),
-						max_path_distance + 1, max_path_distance + 1, minimum_distance, adjacent = TYPE_PROC_REF(/turf, reachable_turf_ai_safe), id=controller.get_access())
-					if(QDELETED(controller.pawn))
-						continue
-					controller.clear_blackboard_key(future_path_blackboard_key)
-					if(!length(controller.movement_path))
-						controller.CancelActions()
-					else
-						SEND_SIGNAL(controller.pawn, COMSIG_AI_PATH_GENERATED, controller.movement_path)
+				if(path_to_closest_on_fail)
+					plan_closest_approach(controller, minimum_distance)
 					continue
 
 				controller.pathing_attempts++
 				if(controller.pathing_attempts >= max_pathing_attempts)
-					if(path_to_closest_on_fail)
-						controller.movement_path = get_path_to_closest_approach(movable_pawn, controller.current_movement_target, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d),
-							max_path_distance + 1, max_path_distance + 1, minimum_distance, adjacent = TYPE_PROC_REF(/turf, reachable_turf_ai_safe), id=controller.get_access())
-						if(QDELETED(controller.pawn))
-							continue
-						controller.clear_blackboard_key(future_path_blackboard_key)
-						if(length(controller.movement_path))
-							controller.pathing_attempts = 0
-							using_closest_approach[weak_controller] = TRUE
-							SEND_SIGNAL(controller.pawn, COMSIG_AI_PATH_GENERATED, controller.movement_path)
-							continue
 					controller.CancelActions()
 					SEND_SIGNAL(controller, COMSIG_AI_PATHING_FAILED)
 					continue
@@ -301,8 +291,7 @@
 				if(QDELETED(controller.current_movement_target) || controller.current_movement_target.loc == movable_pawn)
 					continue
 				COOLDOWN_START(controller, repath_cooldown, 1.5 SECONDS) // Reduced from 2 seconds
-				controller.movement_path = get_path_to(movable_pawn, controller.current_movement_target, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d),
-					max_path_distance + 1, max_path_distance + 1, minimum_distance, adjacent = TYPE_PROC_REF(/turf, reachable_turf_ai_safe), id=controller.get_access())
+				controller.movement_path = search_path(controller, minimum_distance)
 				if(QDELETED(controller.pawn))
 					continue
 				// Only failed builds count toward giving up; chasing a moving target rebuilds often.
@@ -310,3 +299,64 @@
 					controller.pathing_attempts = 0
 				controller.clear_blackboard_key(future_path_blackboard_key) // Clear any future path as we have a fresh main path
 				SEND_SIGNAL(controller.pawn, COMSIG_AI_PATH_GENERATED, controller.movement_path)
+
+/// TRUE if a path ending on path_end brings the pawn as close to target_turf as AStar's mintargetdist asks.
+/datum/ai_movement/hybrid_pathing/proc/path_reaches(turf/path_end, turf/target_turf, minimum_distance)
+	if(!path_end || !target_turf)
+		return FALSE
+	if(path_end == target_turf)
+		return TRUE
+	return minimum_distance && path_end.z == target_turf.z && path_end.Distance3D(target_turf) <= minimum_distance
+
+/// One A* search from the controller's pawn to its movement target, within this movement's node budget. Can sleep.
+/datum/ai_movement/hybrid_pathing/proc/search_path(datum/ai_controller/controller, minimum_distance, closest_approach = FALSE)
+	searching[controller] = TRUE
+	var/list/path
+	if(closest_approach)
+		path = get_path_to_closest_approach(controller.pawn, controller.current_movement_target, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d),
+			max_path_distance + 1, max_path_distance + 1, minimum_distance, adjacent = TYPE_PROC_REF(/turf, reachable_turf_ai_safe), id = controller.get_access(), max_expansions = max_path_expansions)
+	else
+		path = get_path_to(controller.pawn, controller.current_movement_target, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d),
+			max_path_distance + 1, max_path_distance + 1, minimum_distance, adjacent = TYPE_PROC_REF(/turf, reachable_turf_ai_safe), id = controller.get_access(), max_expansions = max_path_expansions)
+	searching -= controller
+	return path
+
+/**
+ * Paths toward the controller's target, or toward the reachable turf closest to it when the target is out of reach.
+ *
+ * Such a partial path is walked to its end before the next search. Where no step brings the pawn closer, it stays,
+ * waiting longer after each fruitless search, so its behaviors can break through whatever blocks the way.
+ */
+/datum/ai_movement/hybrid_pathing/proc/plan_closest_approach(datum/ai_controller/controller, minimum_distance)
+	var/atom/movable/movable_pawn = controller.pawn
+	var/atom/target = controller.current_movement_target
+	// Target doesnt exist anymore or we picked it up already
+	if(QDELETED(target) || target.loc == movable_pawn)
+		return
+	var/datum/weakref/weak_controller = WEAKREF(controller)
+	if(using_closest_approach[weak_controller] > world.time)
+		return
+	COOLDOWN_START(controller, repath_cooldown, 1.5 SECONDS)
+	var/list/path = search_path(controller, minimum_distance, closest_approach = TRUE)
+	// The search can sleep; its result is stale if the pawn, the target or the controller's goal changed meanwhile.
+	if(QDELETED(movable_pawn) || QDELETED(target) || controller.current_movement_target != target)
+		return
+	controller.clear_blackboard_key(future_path_blackboard_key)
+	if(!length(path))
+		controller.movement_path = null
+		controller.pathing_attempts++
+		using_closest_approach[weak_controller] = world.time + min(HYBRID_STALLED_REPATH_DELAY * 2 ** (controller.pathing_attempts - 1), HYBRID_STALLED_REPATH_DELAY_MAX)
+		if(controller.pathing_attempts >= max_pathing_attempts)
+			controller.CancelActions()
+			SEND_SIGNAL(controller, COMSIG_AI_PATHING_FAILED)
+		return
+	controller.pathing_attempts = 0
+	controller.movement_path = path
+	if(path_reaches(path[length(path)], get_turf(target), minimum_distance))
+		using_closest_approach -= weak_controller
+	else
+		using_closest_approach[weak_controller] = 0
+	SEND_SIGNAL(movable_pawn, COMSIG_AI_PATH_GENERATED, path)
+
+#undef HYBRID_STALLED_REPATH_DELAY
+#undef HYBRID_STALLED_REPATH_DELAY_MAX

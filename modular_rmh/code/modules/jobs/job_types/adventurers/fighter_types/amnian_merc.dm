@@ -52,7 +52,7 @@
 	. = ..()
 
 	var/weapons = list("Zweihander", "Musket",)
-	var/weapon_choice = input(H,"CHOOSE YOUR WEAPON.", "GO EARN SOME COIN.") in weapons
+	var/weapon_choice = browser_input_list(H, "CHOOSE YOUR WEAPON.", "GO EARN SOME COIN.", weapons) || pick(weapons)
 	switch(weapon_choice)
 		if("Zweihander")
 			H.equip_to_slot_or_del(new /obj/item/weapon/sword/long/greatsword/zwei, ITEM_SLOT_BACK_R, TRUE)

@@ -434,21 +434,9 @@
 			break
 	. -= amount //if there's leftover healing, remove it from what we return
 
-/// TA-style defense-cooldown mutator: combat events push/pull the cooldown of the
-/// currently selected defensive intent. Clamped so events can't lock defense out entirely.
-/// The ceiling respects compiled baselines above DEFENSE_CD_MAX (elite NPCs ship with
-/// dodgetime 40-60 by design — buildup must never *lower* those).
-/mob/living/proc/changeNext_def(num)
-	switch(d_intent)
-		if(INTENT_DODGE)
-			dodgetime = CLAMP(num, DEFENSE_CD_MIN, max(DEFENSE_CD_MAX, initial(dodgetime)))
-		if(INTENT_PARRY)
-			setparrytime = CLAMP(num, DEFENSE_CD_MIN, max(DEFENSE_CD_MAX, initial(setparrytime)))
-
-/// Restore defense cooldowns to this mob type's compiled baseline; called on combat-mode transitions.
+/// Forgets the dodge cooldown buildup; called on combat-mode transitions.
 /mob/living/proc/reset_defense_cooldowns()
-	dodgetime = initial(dodgetime)
-	setparrytime = initial(setparrytime)
+	dodge_buildup = 0
 
 /**
  * Check if defense is possible against an attack
@@ -464,43 +452,28 @@
 		swing_state = FALSE
 		return DEFENSE_NONE
 
+	// A compliant mob lets grabs and touches land: no parry and no dodge.
+	if(is_compliant() && (istype(intenty, INTENT_GRAB) || istype(intenty, INTENT_HELP)))
+		return DEFENSE_NONE
+
 	if(!cmode || stat || (!canparry && !candodge) || user == src || HAS_TRAIT(src, TRAIT_IMMOBILIZED))
 		return DEFENSE_NONE
 	if(client && used_intent && client.charging && used_intent.tranged && !used_intent.tshield)
 		return DEFENSE_NONE
 
-	// Client-controlled mobs dodge actively. Their short grace window resolves before passive parry.
-	if(client && consume_dodge_grace(intenty, user))
-		return DEFENSE_DODGE
-	if(client && parry_suppressed)
-		return DEFENSE_NONE
-
-	var/prob2defend = user.defprob
 	var/can_dodge_see = TRUE
-	if(src && user)
-		prob2defend = 0
 
 	if(!can_see_cone(user)) //for future, if you can't see the attacker, parrying will be useless, unless you're on dodge intent. this also affect being blinded?
-		if((client || d_intent == INTENT_PARRY) && !HAS_TRAIT(src, TRAIT_BLINDFIGHTING) && !get_tempo_bonus(TEMPO_TAG_NOLOS_PARRY))
+		if(d_intent == INTENT_PARRY && !HAS_TRAIT(src, TRAIT_BLINDFIGHTING) && !get_tempo_bonus(TEMPO_TAG_NOLOS_PARRY))
 			return DEFENSE_NONE
 		if(!get_tempo_bonus(TEMPO_TAG_NOLOS_DODGE)) // high tempo: dodge without seeing the attacker
 			can_dodge_see = FALSE
-		prob2defend = max(prob2defend - 15, 0)
-
-	if(m_intent == MOVE_INTENT_RUN)
-		prob2defend = max(prob2defend - 15, 0)
-
-	// Players passively parry while combat mode is active. NPCs retain their automatic intent behavior.
-	if(client)
-		if(!canparry || HAS_TRAIT(src, TRAIT_UNPARRYING))
-			return DEFENSE_NONE
-		return attempt_parry(intenty, user, prob2defend) ? DEFENSE_PARRY : DEFENSE_NONE
 
 	switch(d_intent)
 		if(INTENT_PARRY)
 			if(HAS_TRAIT(src, TRAIT_UNPARRYING))
 				return DEFENSE_NONE
-			return attempt_parry(intenty, user, prob2defend) ? DEFENSE_PARRY : DEFENSE_NONE
+			return attempt_parry(intenty, user) ? DEFENSE_PARRY : DEFENSE_NONE
 		if(INTENT_DODGE)
 			if(HAS_TRAIT(src, TRAIT_UNDODGING))
 				return DEFENSE_NONE

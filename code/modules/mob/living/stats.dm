@@ -128,18 +128,19 @@
 
 	if(ishuman(src))
 		var/mob/living/carbon/human/H = src
-		switch(H.age)
-			if(AGE_MIDDLEAGED)
-				set_stat_modifier(STATMOD_AGE, STATKEY_END, 1)
-				set_stat_modifier(STATMOD_AGE, STATKEY_SPD, -1)
-			if(AGE_OLD)
-				set_stat_modifier(STATMOD_AGE, STATKEY_STR, -2)
-				set_stat_modifier(STATMOD_AGE, STATKEY_PER, 2)
-				set_stat_modifier(STATMOD_AGE, STATKEY_END, -1)
-				set_stat_modifier(STATMOD_AGE, STATKEY_CON, -1)
-				set_stat_modifier(STATMOD_AGE, STATKEY_INT, 2)
-				set_stat_modifier(STATMOD_AGE, STATKEY_SPD, -1)
-				set_stat_modifier(STATMOD_AGE, STATKEY_LCK, 1)
+		// Age stat modifiers are disabled: stats come from the character creator.
+		// switch(H.age)
+		// 	if(AGE_MIDDLEAGED)
+		// 		set_stat_modifier(STATMOD_AGE, STATKEY_END, 1)
+		// 		set_stat_modifier(STATMOD_AGE, STATKEY_SPD, -1)
+		// 	if(AGE_OLD)
+		// 		set_stat_modifier(STATMOD_AGE, STATKEY_STR, -2)
+		// 		set_stat_modifier(STATMOD_AGE, STATKEY_PER, 2)
+		// 		set_stat_modifier(STATMOD_AGE, STATKEY_END, -1)
+		// 		set_stat_modifier(STATMOD_AGE, STATKEY_CON, -1)
+		// 		set_stat_modifier(STATMOD_AGE, STATKEY_INT, 2)
+		// 		set_stat_modifier(STATMOD_AGE, STATKEY_SPD, -1)
+		// 		set_stat_modifier(STATMOD_AGE, STATKEY_LCK, 1)
 
 		if(HAS_TRAIT(src, TRAIT_PUNISHMENT_CURSE))
 			set_stat_modifier(STATMOD_CURSE, list(
@@ -156,20 +157,22 @@
 	has_rolled_for_stats = TRUE
 	return TRUE
 
+/// Age stat modifiers are disabled, so this does nothing. Kept for its callers.
 /mob/living/carbon/human/proc/update_age_stats(old_age, only_remove = FALSE)
-	if(has_rolled_for_stats && old_age)
-		switch(old_age)
-			if(AGE_MIDDLEAGED)
-				attributes?.subtract_sheet(/datum/attribute_holder/sheet/age/middleaged)
-			if(AGE_OLD)
-				attributes?.subtract_sheet(/datum/attribute_holder/sheet/age/old)
-	if(only_remove)
-		return
-	switch(age)
-		if(AGE_MIDDLEAGED)
-			attributes?.add_sheet(/datum/attribute_holder/sheet/age/middleaged)
-		if(AGE_OLD)
-			attributes?.add_sheet(/datum/attribute_holder/sheet/age/old)
+	return
+	// if(has_rolled_for_stats && old_age)
+	// 	switch(old_age)
+	// 		if(AGE_MIDDLEAGED)
+	// 			attributes?.subtract_sheet(/datum/attribute_holder/sheet/age/middleaged)
+	// 		if(AGE_OLD)
+	// 			attributes?.subtract_sheet(/datum/attribute_holder/sheet/age/old)
+	// if(only_remove)
+	// 	return
+	// switch(age)
+	// 	if(AGE_MIDDLEAGED)
+	// 		attributes?.add_sheet(/datum/attribute_holder/sheet/age/middleaged)
+	// 	if(AGE_OLD)
+	// 		attributes?.add_sheet(/datum/attribute_holder/sheet/age/old)
 
 
 /**

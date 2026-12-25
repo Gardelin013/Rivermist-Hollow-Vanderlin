@@ -25,8 +25,8 @@
 	Harpies have been uplifted and reconnected to divinity by Sune, having developed culture of music and song which caught the attention of such a goddess. \
 	Their songs and voices may be their own, or proud mimicking other voices they've heard with unnatural accuracy. \
 	\
-	Whilst harpies may fly, their freedom is weighed by corruption of fleshcrafting to this day. Complete open-air freedom is still foreign to them. \
-	Harpies tend to live and gather in colonies at the tops of great sequoia forests and in nearby cliffs. Due to their laden flight, they must employ use of updrafts and proximity to large objects or structures to bolster their limited range and air-dancing performances. \
+	The open sky belongs to harpies, and they climb as high as their breath will carry them. Yet the corruption of fleshcrafting weighs on their hollow bones to this day, and even the strongest must come down to rest. \
+	Harpies tend to live and gather in colonies at the tops of great sequoia forests and in nearby cliffs, and perch on rooftops, statues and branches between flights. Aloft, their arms are given over to their wings, so they carry, snatch and fight with their talons. \
 	Their serene songs and blissful music can be heard echoing far below, guiding travelers and thieves both to respite... or treasure. For as lifted into grace as they might be, these 'magpies' earn such a nickname from instinctual Mask-touched greed and love for anything that shines. \
 	Yet if one can work past that distrust and compensate them well, harpies make for unparalleled couriers. \
 	\
@@ -113,9 +113,15 @@
 
 	meat = list(/obj/item/reagent_containers/food/snacks/meat/poultry/cutlet/harpy = 1)
 
+	optional_organ_slots = list(
+		ORGAN_SLOT_TAIL,
+	)
+
 	bodypart_features = list(
 		/datum/bodypart_feature/hair/head,
 		/datum/bodypart_feature/hair/facial,
+		/datum/bodypart_feature/harpy_leg/left,
+		/datum/bodypart_feature/harpy_leg/right,
 	)
 
 	customizers = list(
@@ -125,8 +131,11 @@
 		/datum/customizer/bodypart_feature/accessory,
 		/datum/customizer/bodypart_feature/face_detail,
 		/datum/customizer/bodypart_feature/piercing,
+		/datum/customizer/bodypart_feature/harpy_legs,
 		/datum/customizer/organ/tail/harpy,
 		/datum/customizer/organ/wings/harpy,
+		/datum/customizer/organ/horns/head_wings,
+		/datum/customizer/organ/snout/harpy,
 		/datum/customizer/organ/genitals/penis/anthro,
 		/datum/customizer/organ/genitals/vagina/anthro,
 		/datum/customizer/organ/genitals/womb,
@@ -224,6 +233,13 @@
 	..()
 	foreign.AddComponent(/datum/component/abberant_eater, DIET_HARPY, TRUE, _keeps_items = FALSE)
 	foreign.grant_language(/datum/language/common)
+	RegisterSignal(foreign, COMSIG_CARBON_LIMB_REGENERATED, PROC_REF(on_limb_regenerated))
+
+/datum/species/harpy/on_species_loss(mob/living/carbon/human/former, datum/species/new_species, pref_load)
+	. = ..()
+	UnregisterSignal(former, COMSIG_CARBON_LIMB_REGENERATED)
+	if(former.shoes?.fits_talons(former, ITEM_SLOT_SHOES))
+		former.dropItemToGround(former.shoes, TRUE)
 
 /datum/species/harpy/get_skin_list()
 	return sortList(list(

@@ -103,6 +103,14 @@ SUBSYSTEM_DEF(season)
 			return SEASON_LEAVES_AUTUMN
 	return SEASON_LEAVES_GREEN
 
+/// The holiday whose decorations stand now, as a /datum/decor_holiday, or null when there is none.
+/// It follows the real date unless the config or the Set Holiday Decorations verb says otherwise.
+/datum/controller/subsystem/season/proc/get_active_holiday()
+	for(var/id in GLOB.decor_holidays)
+		if(is_decor_holiday_active(id))
+			return GLOB.decor_holidays[id]
+	return null
+
 /// Starts a sweep when the current season wants a look that is neither applied nor being applied.
 /datum/controller/subsystem/season/proc/check_season()
 	if(!initialized || look_frozen || !length(look_levels))

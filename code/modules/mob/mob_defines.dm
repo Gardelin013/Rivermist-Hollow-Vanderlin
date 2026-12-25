@@ -250,8 +250,6 @@
 	var/dodge_sound = 'sound/combat/dodge.ogg'
 	var/parry_sound = "unarmparry"
 
-	var/dodgecd = FALSE
-
 	/// TRUE while a swingdelay windup is live and uninterrupted. Cleared by disrupt-type interruption.
 	var/swing_state = FALSE
 

@@ -93,7 +93,7 @@ GLOBAL_LIST_INIT(character_creator_view_links, list(
 ))
 /// Actions that read or open things without changing the character.
 GLOBAL_LIST_INIT(character_creator_view_actions, list(
-	"job_explain", "cc_subclass_explain", "cc_export", "cc_set_lang", "cc_open_toggles",
+	"cc_open_codex", "job_explain", "cc_subclass_explain", "cc_export", "cc_set_lang", "cc_open_toggles",
 ))
 
 /datum/preferences/proc/character_creator_mark_unsaved(action, list/params)
@@ -521,12 +521,6 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 		return "weapons"
 	return "misc"
 
-/datum/preferences/proc/character_creator_loadout_categories()
-	. = list()
-	for(var/datum/loadout_item/item as anything in GLOB.loadout_items)
-		if(item.item_path)
-			.["[item.type]"] = character_creator_loadout_category(item.item_path)
-
 // ---- TGUI data ----
 
 /datum/preferences/ui_static_data(mob/user)
@@ -535,12 +529,10 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 		return
 	.["cc_origins"] = character_creator_origin_catalog()
 	.["cc_subclasses"] = character_creator_subclass_catalog()
-	.["cc_loadout_categories"] = character_creator_loadout_categories()
 	.["cc_species_groups"] = character_creator_species_groups()
 	.["cc_species_desc"] = character_creator_species_descriptions()
 	.["cc_loadout_catalog"] = character_creator_loadout_catalog()
 	.["cc_loadout_roles"] = character_creator_loadout_roles()
-	.["cc_loadout_locked"] = character_creator_loadout_locked(user)
 	.["cc_stat_rules"] = character_creator_stat_rules()
 	.["cc_culinary_options"] = culinary_creator_options()
 	.["cc_phobia_catalog"] = phobia_catalog_data()
@@ -573,6 +565,8 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 	.["cc_unsaved"] = character_creator_unsaved
 	.["cc_loadout"] = character_creator_loadout_data()
 	.["cc_loadout_wear_locks"] = character_creator_loadout_wear_locks()
+	// Per update, so raising a role to High unlocks noble items at once.
+	.["cc_loadout_locked"] = character_creator_loadout_locked(user)
 	.["cc_culinary"] = culinary_creator_data()
 
 /datum/preferences/proc/character_creator_tattoo_count()
@@ -627,6 +621,9 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 				// The doll wears the preferred subclass kit, so redraw it.
 				update_menu_data(user)
 			return TRUE
+		if("cc_open_codex")
+			open_class_codex(user, SSjob?.GetJob(params["job"]))
+			return FALSE
 		if("cc_subclass_explain")
 			var/datum/job/advclass/subclass = SSjob?.GetJobType(text2path(params["id"]))
 			if(istype(subclass) && subclass.class_setup_examine)
@@ -1472,9 +1469,9 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 		var/item_type = text2path("[slot_data["type"]]")
 		if(!ispath(item_type, /datum/loadout_item))
 			continue
-		// Same rules as picking the item by hand (nobility, one of each, points), without a chat line per item.
+		// Same rules as picking the item by hand (locks, one of each, points), without a chat line per item.
 		var/datum/loadout_item/item = new item_type
-		if((user && !item.nobility_check(user)) || (item_type in taken_types) || item.point_cost > points_left)
+		if((user && item.pick_lock(user)) || (item_type in taken_types) || item.point_cost > points_left)
 			qdel(item)
 			skipped++
 			continue
@@ -1870,12 +1867,15 @@ GLOBAL_LIST_EMPTY(character_creator_loadout_catalog)
 			roles += job.title
 	return sortList(roles)
 
-/// Loadout item typepaths this player may not pick.
+/// Loadout typepath -> why this character may not pick it: a lock kind and the values the interface words it with.
 /proc/character_creator_loadout_locked(mob/user)
 	var/list/locked = list()
 	for(var/datum/loadout_item/item as anything in GLOB.loadout_items)
-		if(item.item_path && !item.nobility_check(user))
-			locked += "[item.type]"
+		if(!item.item_path)
+			continue
+		var/list/lock = item.pick_lock(user)
+		if(lock)
+			locked["[item.type]"] = lock
 	return locked
 
 /datum/preferences/proc/character_creator_loadout_data()
@@ -1958,7 +1958,7 @@ GLOBAL_LIST_EMPTY(character_creator_loadout_catalog)
 			if(candidate.type == item_type)
 				loadout_datum = candidate
 				break
-		if(!loadout_datum?.item_path || !loadout_datum.nobility_check(character))
+		if(!loadout_datum?.item_path || loadout_datum.pick_lock(character))
 			continue
 		entry["path"] = loadout_datum.item_path
 		entry["item_name"] = loadout_datum.name

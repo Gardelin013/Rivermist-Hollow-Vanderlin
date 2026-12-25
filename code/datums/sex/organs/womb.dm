@@ -129,6 +129,9 @@
 	effective_interval *= get_oviposition_capacity_interval_multiplier(oviposition_egg_production_limit)
 	effective_interval *= sanitize_oviposition_scale(egg_scale)
 	effective_interval *= get_oviposition_trait_interval_multiplier(egg_traits)
+	// Resource-dependent: a well-fed body forms eggs up to twice as fast, a hungry one slower.
+	if(resource_dependent_yield)
+		effective_interval *= 1.5 - get_oviposition_fed_ratio(owner)
 	return max(1 MINUTES, round(effective_interval))
 
 // Slowly forms unfertilized eggs directly in the womb when the owner has the egg-layer trait.
@@ -142,17 +145,6 @@
 
 	var/egg_type = get_generated_oviposition_egg_type()
 	var/effective_interval = get_oviposition_egg_generation_interval(egg_type)
-	// Resource-dependent: nutriment speeds up egg formation (halved interval at 10+ nutriment)
-	if(resource_dependent_yield && owner)
-		var/nutriment = owner.get_reagent_amount(/datum/reagent/consumable/nutriment)
-		if(nutriment <= 0)
-			// Only warn occasionally (when timer would have fired)
-			if(next_oviposition_egg_generation && world.time >= next_oviposition_egg_generation)
-				to_chat(owner, span_warning("My [get_oviposition_location_name()] aches faintly — I need to eat for my body to form eggs."))
-				next_oviposition_egg_generation = world.time + effective_interval
-			return FALSE // No nutriment = no egg production
-		var/speed_multiplier = 1.5 - clamp(nutriment / 10, 0, 1)
-		effective_interval = round(effective_interval * speed_multiplier)
 
 	if(!next_oviposition_egg_generation)
 		next_oviposition_egg_generation = world.time + effective_interval
@@ -169,7 +161,7 @@
 	var/nutrient_cost = get_oviposition_nutrient_cost(egg_type || OVI_EGG_NORMAL, egg_scale, egg_traits, oviposition_egg_production_limit)
 	if(resource_dependent_yield && !can_pay_oviposition_nutrients(owner, nutrient_cost))
 		next_oviposition_egg_generation = world.time + effective_interval
-		to_chat(owner, span_warning("My [get_oviposition_location_name()] aches faintly — I need more nutrition to finish forming an egg."))
+		to_chat(owner, span_warning("My [get_oviposition_location_name()] aches faintly — I need to eat for my body to form eggs."))
 		return FALSE
 
 	var/obj/item/oviposition_egg/egg = new

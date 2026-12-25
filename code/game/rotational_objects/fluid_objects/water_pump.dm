@@ -61,8 +61,8 @@
 /obj/structure/water_pump/Destroy()
 	STOP_PROCESSING(SSobj, src)
 	var/turf/open/pipe_turf = get_step(src, dir)
-	var/obj/structure/water_pipe/pipe  = locate(/obj/structure/water_pipe) in pipe_turf
-	if(pipe && last_provided)
+	var/obj/structure/water_pipe/pipe = installed_water_pipe(pipe_turf)
+	if(pipe && pipe.taking_from == src)
 		pipe.remove_provider(last_provided, 0)
 	. = ..()
 
@@ -76,8 +76,8 @@
 	else
 		STOP_PROCESSING(SSobj, src)
 		var/turf/open/pipe_turf = get_step(src, dir)
-		var/obj/structure/water_pipe/pipe  = locate(/obj/structure/water_pipe) in pipe_turf
-		if(pipe && last_provided)
+		var/obj/structure/water_pipe/pipe = installed_water_pipe(pipe_turf)
+		if(pipe && pipe.taking_from == src)
 			pipe.remove_provider(last_provided, 0)
 		pumping_from = null
 		last_provided_pressure = 0
@@ -127,12 +127,12 @@
 
 	var/turf/open/pipe_turf = get_step(src, dir)
 	last_provided = pumping_from.water_reagent
-	if(!locate(/obj/structure/water_pipe) in pipe_turf)
+	var/obj/structure/water_pipe/pipe = installed_water_pipe(pipe_turf)
+	if(!pipe)
 		spray_water(pipe_turf)
 		return
 
 	stop_spray()
-	var/obj/structure/water_pipe/pipe  = locate(/obj/structure/water_pipe) in pipe_turf
 
 
 	var/new_pressure = rotations_per_minute + bonus_pressure

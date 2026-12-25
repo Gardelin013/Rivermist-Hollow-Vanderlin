@@ -9,6 +9,9 @@
   color: #2b1d12;
   // The border takes no visible room but is part of the measured box.
   border: 1px solid transparent;
+  // Width inside the padding (PAGE_SIZES in BookPage.tsx). Fixed, so that a
+  // scrollbar does not wrap the lines anew.
+  --rmh-text-width: 266px;
 
   // The parchment: a picture from read.dmi drawn at the exact page size
   // (book_assets.dm; BookPage sets --rmh-page-image), behind the text.
@@ -22,6 +25,7 @@
 
   &--scroll {
     padding: 26px 34px;
+    --rmh-text-width: 310px;
   }
 
   // Writer only: the page holds more than it can take.
@@ -38,16 +42,17 @@
 .RmhPage__body {
   position: relative;
   height: 100%;
-  overflow: hidden;
+  // The scrollbar stands in the page's right padding, beside the text.
+  margin-right: -16px;
+  overflow: hidden auto;
   font-family: 'Pterra', Georgia, serif;
   text-align: left;
-
-  .RmhPage--scrolling & {
-    overflow-y: auto;
-  }
+  scrollbar-width: thin;
+  scrollbar-color: #6d5634 transparent;
 }
 
 .RmhPage__text {
+  width: var(--rmh-text-width);
   // Contains child margins, so the measured height is the real one.
   display: flow-root;
   overflow-wrap: anywhere;

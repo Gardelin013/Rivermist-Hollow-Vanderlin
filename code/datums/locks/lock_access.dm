@@ -106,7 +106,7 @@
 	return has_access() && can_unlock
 
 /// Mob animation to animate to door
-/mob/living/proc/lock_unlock_animation(obj/door, obj/item)
+/mob/proc/lock_unlock_animation(obj/door, obj/item)
 	animate(src, time = 0.3 SECONDS, pixel_w = ((door.x - src.x) * 5), pixel_z = ((door.y - src.y) * 5), easing = SINE_EASING, flags = ANIMATION_RELATIVE|ANIMATION_PARALLEL)
 	animate(time = 0.3 SECONDS, pixel_w = ((door.x - src.x) * -5), pixel_z = ((door.y - src.y) * -5), easing = SINE_EASING, flags = ANIMATION_RELATIVE)
 	if(!item)

@@ -95,3 +95,13 @@
 	selected_forecast = new new_type()
 	qdel(old_forecast)
 	selected_forecast.set_ambient_temperature(GLOB.tod || SSnightshift.current_tod || settod())
+	stop_disallowed_weather()
+
+/// Stops a queued or running weather that the new season does not allow, such as rain once winter comes.
+/datum/controller/subsystem/ParticleWeather/proc/stop_disallowed_weather()
+	if(!runningWeather || weather_forecast_allowed(runningWeather.type))
+		return
+	if(runningWeather.running)
+		runningWeather.wind_down()
+	else
+		stopWeather()

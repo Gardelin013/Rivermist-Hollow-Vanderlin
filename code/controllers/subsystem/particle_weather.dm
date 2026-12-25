@@ -92,6 +92,10 @@ SUBSYSTEM_DEF(ParticleWeather)
 				break
 	if (!ispath(weather_datum_type, /datum/particle_weather))
 		CRASH("run_weather called with invalid weather_datum_type: [weather_datum_type || "null"]")
+	//RMH EDITED START - only a forced weather may break the season's rules
+	if(!force && !weather_forecast_allowed(weather_datum_type))
+		return
+	//RMH EDITED END
 
 	runningWeather = new weather_datum_type()
 

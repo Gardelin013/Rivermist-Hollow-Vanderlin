@@ -77,13 +77,14 @@
 	user.changeNext_move(6)
 	user.visible_message(span_warning("[user] begins ringing [src]."))
 
-	if(!do_after(user, 3 SECONDS))
+	if(!do_after(user, 3 SECONDS, src) || QDELETED(src) || on_cooldown)
 		return
 
 	src.on_cooldown = TRUE
 	user.visible_message(span_info("[user] rings [src]!"))
 	playsound(src, 'modular_rmh/sound/misc/bell_small.ogg', 100, extrarange = 5)
 	addtimer(CALLBACK(src, PROC_REF(reset_cooldown)), src.cooldown)
+	on_rung(user)
 
 	var/message
 	if(src.specific_location)
@@ -97,6 +98,10 @@
 				if(istype(H.mind.assigned_role, path))
 					to_chat(H, message)
 					break
+
+/// Called only after the ringing action finishes.
+/obj/structure/call_bell/proc/on_rung(mob/living/user)
+	return
 
 /obj/structure/call_bell/proc/reset_cooldown()
 	src.visible_message(span_notice("[src] is ready for use again."))
@@ -238,6 +243,12 @@
 		/datum/job/advclass/waterdeep_guild_assistant/shophand
 	)
 	specific_location = "Shop Front"
+
+/obj/structure/call_bell/merchant/on_rung(mob/living/user)
+	if(!ishuman(user) || !is_merchant_job(user.mind?.assigned_role))
+		return
+	for(var/mob/living/simple_animal/silverface_merchant/clerk as anything in GLOB.silverface_merchants)
+		clerk.recall_by_bell(src)
 
 //TAVERN BELLS
 

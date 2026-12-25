@@ -71,6 +71,7 @@ SUBSYSTEM_DEF(role_class_handler)
 				sorted_class_categories[ctag] = list()
 			sorted_class_categories[ctag] += class
 
+	SSjob.invalidate_class_codex()
 	//Well that about covers it really.
 
 /*

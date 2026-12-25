@@ -17,6 +17,8 @@ import {
   type CharacterCreatorStrings,
   characterCreatorStrings,
 } from './CharacterCreator.i18n';
+import { patronIcons } from './CharacterCreator.patronIcons';
+import { raceIcons } from './CharacterCreator.raceIcons';
 import { LoadoutPanel } from './CharacterCreatorLoadout';
 import {
   type PhobiaCatalog,
@@ -29,6 +31,7 @@ import {
 } from './CharacterCreatorProsthetics';
 import {
   StatEditor,
+  StatIcon,
   StatParts,
   type StatPoints,
   type StatRow,
@@ -126,23 +129,6 @@ type SmallclothesEntry = {
   value: string;
   name: string;
   color: string | null;
-};
-type LoadoutCatalogEntry = {
-  name: string;
-  desc: string;
-  point_cost: number;
-  typepath: string;
-  icon: string;
-  nobility_locked: Booleanish;
-};
-type LoadoutSlotData = {
-  slot: number;
-  item_name: string | null;
-  typepath: string | null;
-  point_cost: number;
-  custom_name: string | null;
-  custom_desc: string | null;
-  custom_hex: string | null;
 };
 type JobChoice = { value: string };
 type StatLine = { name: string; value: number };
@@ -343,10 +329,6 @@ type CreatorData = {
   speech_moans: Booleanish;
   strength_voice_pitch: Booleanish;
   moan_selection: string;
-  loadout_catalog: LoadoutCatalogEntry[];
-  loadout_slots: LoadoutSlotData[];
-  loadout_points: { total: number; spent: number; remaining: number };
-  loadout_presets: { slot: number; summary: string }[];
   body_build?: string | null;
   body_build_name?: string;
   body_build_options?: { id: string; name: string }[];
@@ -370,7 +352,6 @@ type CreatorData = {
   cc_lang?: string;
   cc_origins?: { origins: OriginEntry[]; groups: OriginGroup[] };
   cc_subclasses?: Record<string, SubclassEntry[]>;
-  cc_loadout_categories?: Record<string, string>;
   cc_culture?: string;
   cc_cultures_available?: string[];
   cc_subclass_prefs?: Record<string, string>;
@@ -680,6 +661,7 @@ export const Ornament = (props: { children?: ReactNode }) => (
 
 type TileProps = {
   name: string;
+  image?: string;
   icon?: string;
   selected?: boolean;
   inspected?: boolean;
@@ -723,7 +705,9 @@ const Tile = (props: TileProps) => {
       ) : mark ? (
         <Icon className="cc-tile-mark" name={mark} />
       ) : null}
-      {icon ? (
+      {props.image ? (
+        <img src={props.image} alt="" width={40} height={40} draggable={false} />
+      ) : icon ? (
         <Icon className="cc-tile-icon" name={icon} />
       ) : (
         <div className="cc-tile-mono">{monogram(name)}</div>
@@ -2100,9 +2084,20 @@ export const CharacterCreator = () => {
   // ---------------------------------------------------------------------------
 
   // Keyed by title so switching categories never reuses the previous window's parts.
-  const windowShell = (title: string, body: ReactNode, footer?: ReactNode) => (
+  const windowShell = (
+    title: string,
+    body: ReactNode,
+    footer?: ReactNode,
+    corner?: ReactNode,
+  ) => (
     <div className="cc-window" key={title}>
-      <div className="cc-frame-title">{title}</div>
+      <div
+        className="cc-frame-title"
+        style={corner ? { position: 'relative' } : undefined}
+      >
+        {title}
+        {corner}
+      </div>
       <div className="cc-window-body cc-scroll">{body}</div>
       {footer ? <div className="cc-window-foot">{footer}</div> : null}
     </div>
@@ -2463,6 +2458,7 @@ export const CharacterCreator = () => {
             <Tile
               key={tile.id}
               name={tile.name}
+              image={raceIcons[tile.group || tile.id]}
               selected={tile.id === currentTile}
               inspected={tile.id === inspectedTile}
               locked={!tile.available}
@@ -2531,6 +2527,7 @@ export const CharacterCreator = () => {
             <Tile
               key={entry.id}
               name={entry.name}
+              image={raceIcons[entry.id]}
               selected={entry.id === data.species_id}
               inspected={entry.id === inspected?.id}
               locked={!asBool(entry.available)}
@@ -2857,6 +2854,25 @@ export const CharacterCreator = () => {
         ) : null}
       </>,
       roleFooter,
+      <button
+        type="button"
+        className="cc-btn"
+        aria-label="CLASS CODEX"
+        title="CLASS CODEX"
+        style={{
+          position: 'absolute',
+          top: 4,
+          right: 6,
+          width: 24,
+          height: 24,
+          minWidth: 0,
+          minHeight: 0,
+          padding: 0,
+        }}
+        onClick={() => act('cc_open_codex', { job: inspectedTitle })}
+      >
+        ?
+      </button>,
     );
   };
 
@@ -3105,6 +3121,7 @@ export const CharacterCreator = () => {
             <Tile
               key={patron.id}
               name={patron.name}
+              image={patronIcons[patron.id]}
               icon="sun"
               selected={asBool(patron.selected)}
               inspected={patron.id === inspected?.id}
@@ -5431,15 +5448,7 @@ export const CharacterCreator = () => {
                 subtitle={L.ability}
                 body={<StatParts stat={stat} labels={L} />}
               >
-                {stat.icon && stat.icon_state ? (
-                  <DmIcon
-                    icon={stat.icon}
-                    icon_state={stat.icon_state}
-                    width="18px"
-                    height="18px"
-                    fallback={<span />}
-                  />
-                ) : null}
+                <StatIcon stat={stat} size={18} />
                 <div className="cc-stat-label">{stat.label}</div>
                 <div className="cc-stat-value">{stat.total}</div>
               </Tip>

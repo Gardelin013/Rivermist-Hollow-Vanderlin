@@ -242,30 +242,35 @@ GLOBAL_LIST_INIT(phobia_types, list(
 			return item
 	return null
 
-/// First scary thing in [seen], or null.
+/// First scary thing in [seen], or null. A corpse comes back only when nothing else scares.
 /datum/phobia_source/proc/find_in_view(list/seen, mob/living/carbon/human/owner)
+	var/mob/living/corpse
 	if(scans_mobs || mob_types || species_types)
 		for(var/mob/living/target in seen)
-			if(target.invisibility > owner.see_invisible)
+			if(!phobia_can_see_mob(owner, target) || !mob_scares(target, owner))
 				continue
-			if(mob_scares(target, owner))
+			if(target.stat != DEAD)
 				return target
+			corpse ||= target
 	if(obj_types)
 		for(var/obj/thing in seen)
 			if(obj_scares(thing, owner, FALSE))
 				return thing
 		if(check_gear)
 			for(var/mob/living/carbon/human/wearer in seen)
-				if(wearer == owner)
+				if(wearer == owner || !phobia_can_see_mob(owner, wearer))
 					continue
 				var/obj/item/scary_item = gear_scares(wearer, owner)
-				if(scary_item)
+				if(!scary_item)
+					continue
+				if(wearer.stat != DEAD)
 					return scary_item
+				corpse ||= wearer
 	if(turf_types)
 		for(var/turf/seen_turf in seen)
 			if(is_type_in_typecache(seen_turf, turf_types))
 				return seen_turf
-	return null
+	return corpse
 
 /// What [owner] feels from their surroundings rather than one thing in view: the private
 /// line to show, or null when nothing scares. [moved] is TRUE when they reached a new turf.
@@ -665,31 +670,8 @@ GLOBAL_LIST_INIT(phobia_types, list(
 		/obj/item/clothing/shirt/robe/pestra,
 		/obj/item/clothing/shirt/robe/priest,
 	))
-	// The profane amulet belongs to the cult.
+	// A profane amulet is no holy symbol.
 	obj_types -= typesof(/obj/item/clothing/neck/psycross/zizo)
-
-/datum/phobia_source/cultists
-	id = "cultists"
-	name = "Cultists"
-	desc = "Profane amulets, cult cloaks and the armour of Lolth's chosen. A cultist in plain clothes goes unnoticed."
-	category = PHOBIA_CATEGORY_PEOPLES
-	check_gear = TRUE
-	philia_capable = TRUE
-
-/datum/phobia_source/cultists/build_types()
-	obj_types = typecacheof(list(
-		/obj/item/clothing/armor/leather/studded/cult,
-		/obj/item/clothing/armor/plate/full/zizo,
-		/obj/item/clothing/cloak/half/shadowcloak/cult,
-		/obj/item/clothing/cloak/shadowcloak/cult,
-		/obj/item/clothing/gloves/plate/zizo,
-		/obj/item/clothing/head/helmet/heavy/zizo,
-		/obj/item/clothing/head/helmet/skullcap/cult,
-		/obj/item/clothing/head/helmet/visored/zizo,
-		/obj/item/clothing/neck/psycross/zizo,
-		/obj/item/clothing/pants/platelegs/zizo,
-		/obj/item/clothing/shoes/boots/armor/zizo,
-	))
 
 // ---- Other ----
 
@@ -707,7 +689,8 @@ GLOBAL_LIST_INIT(phobia_types, list(
 	return TRUE
 
 /datum/phobia_source/weapons/mob_scares(mob/living/target, mob/living/carbon/human/owner)
-	if(target == owner)
+	// The dead wield nothing.
+	if(target == owner || target.stat == DEAD)
 		return FALSE
 	for(var/obj/item/held in target.held_items)
 		if(is_type_in_typecache(held, obj_types))
@@ -724,7 +707,7 @@ GLOBAL_LIST_INIT(phobia_types, list(
 
 /datum/phobia_source/weapons/find_in_view(list/seen, mob/living/carbon/human/owner)
 	for(var/mob/living/target in seen)
-		if(target.invisibility > owner.see_invisible || target == owner)
+		if(target == owner || target.stat == DEAD || !phobia_can_see_mob(owner, target))
 			continue
 		for(var/obj/item/held in target.held_items)
 			if(is_type_in_typecache(held, obj_types))

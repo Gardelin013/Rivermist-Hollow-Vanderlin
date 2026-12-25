@@ -359,13 +359,11 @@
 	var/mob/living/carbon/human/priest = allocate(/mob/living/carbon/human)
 	PH_ASSERT(priest.equip_to_slot_or_del(new /obj/item/clothing/neck/psycross/silver(priest), ITEM_SLOT_NECK), "The holy symbol goes on")
 	var/datum/phobia_source/clergy = get_phobia_source("clergy")
-	var/datum/phobia_source/cultists = get_phobia_source("cultists")
 	PH_ASSERT(clergy.gear_scares(priest, fearful), "A holy symbol marks the clergy")
-	PH_ASSERT(!cultists.gear_scares(priest, fearful), "A holy symbol is not cult gear")
 	qdel(priest.wear_neck)
 	PH_ASSERT(priest.equip_to_slot_or_del(new /obj/item/clothing/neck/psycross/zizo(priest), ITEM_SLOT_NECK), "The profane amulet goes on")
-	PH_ASSERT(cultists.gear_scares(priest, fearful), "A profane amulet marks a cultist")
 	PH_ASSERT(!clergy.gear_scares(priest, fearful), "A profane amulet is not a holy symbol")
+	PH_ASSERT(!get_phobia_source("cultists"), "Cultists are not a fear until cultist mobs exist")
 
 /// Weak knees trips a runner once per scare and shares the stun lock; hesitation stops a run.
 /datum/unit_test/phobia_weak_knees_and_hesitation/Run()
@@ -390,6 +388,101 @@
 	PH_ASSERT(isnull(GLOB.phobia_reactions["stumble"]), "Stop running is gone")
 	phobia_play_emote(runner, "clutch_chest")
 	runner.remove_phobias_from("test")
+	holder = null
+
+/// Someone sneaking in the shadows, faded out or magically invisible scares no one: not by kind,
+/// gear or drawn weapon.
+/datum/unit_test/phobia_unseen_sources/Run()
+	var/mob/living/carbon/human/fearful = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/stranger = allocate(/mob/living/carbon/human)
+	var/obj/item/weapon/knife/dagger/blade = allocate(/obj/item/weapon/knife/dagger)
+	PH_ASSERT(stranger.put_in_hands(blade), "The stranger draws a dagger")
+	PH_ASSERT(stranger.equip_to_slot_or_del(new /obj/item/clothing/neck/psycross/silver(stranger), ITEM_SLOT_NECK), "The holy symbol goes on")
+	var/datum/phobia_source/kin
+	for(var/source_id in GLOB.phobia_sources)
+		var/datum/phobia_source/source = GLOB.phobia_sources[source_id]
+		if(istype(source, /datum/phobia_source/race) && source.mob_scares(stranger, fearful))
+			kin = source
+			break
+	PH_ASSERT(kin, "Some race fear covers the stranger")
+	var/datum/phobia_source/weapons = get_phobia_source("weapons")
+	var/datum/phobia_source/clergy = get_phobia_source("clergy")
+	var/list/seen = list(stranger)
+
+	PH_ASSERT_EQUAL(kin.find_in_view(seen, fearful), stranger, "A stranger in plain sight scares")
+	PH_ASSERT_EQUAL(weapons.find_in_view(seen, fearful), blade, "A dagger in plain sight scares")
+	PH_ASSERT(clergy.find_in_view(seen, fearful), "A holy symbol in plain sight scares")
+
+	stranger.rogue_sneaking = TRUE
+	PH_ASSERT(!kin.find_in_view(seen, fearful) && !weapons.find_in_view(seen, fearful) && !clergy.find_in_view(seen, fearful), "Someone hidden in the shadows is not seen")
+	stranger.rogue_sneaking = FALSE
+	stranger.alpha = 0
+	PH_ASSERT(!kin.find_in_view(seen, fearful) && !weapons.find_in_view(seen, fearful) && !clergy.find_in_view(seen, fearful), "Someone faded out is not seen")
+	stranger.alpha = 255
+	ADD_TRAIT(stranger, TRAIT_IMPERCEPTIBLE, TRAIT_GENERIC)
+	PH_ASSERT(!kin.find_in_view(seen, fearful) && !weapons.find_in_view(seen, fearful) && !clergy.find_in_view(seen, fearful), "The magically invisible are not seen")
+	REMOVE_TRAIT(stranger, TRAIT_IMPERCEPTIBLE, TRAIT_GENERIC)
+	stranger.invisibility = INVISIBILITY_ABSTRACT
+	PH_ASSERT(!kin.find_in_view(seen, fearful), "Something beyond the eye's reach is not seen")
+	stranger.invisibility = initial(stranger.invisibility)
+	PH_ASSERT_EQUAL(kin.find_in_view(seen, fearful), stranger, "Back in sight, the stranger scares again")
+
+	fearful.add_phobia(kin.id, list("reactions" = list("close_eyes" = PHOBIA_TRIGGER_EXAMINE)), "test")
+	var/datum/component/phobia_holder/holder = fearful.GetComponent(/datum/component/phobia_holder)
+	PH_ASSERT(holder, "The phobia is added")
+	stranger.rogue_sneaking = TRUE
+	holder.on_examinate(fearful, stranger)
+	sleep(1)
+	PH_ASSERT(!fearful.eyesclosed, "Examining someone hidden does not scare")
+	stranger.rogue_sneaking = FALSE
+	holder.on_examinate(fearful, stranger)
+	sleep(1)
+	PH_ASSERT(fearful.eyesclosed, "Examining someone in sight scares")
+	holder = null
+
+/// A dead body of a feared kind weighs on the mood instead of setting off the reactions.
+/datum/unit_test/phobia_corpse_unease/Run()
+	var/mob/living/carbon/human/fearful = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/datum/phobia_source/kin
+	for(var/source_id in GLOB.phobia_sources)
+		var/datum/phobia_source/source = GLOB.phobia_sources[source_id]
+		if(istype(source, /datum/phobia_source/race) && source.mob_scares(body, fearful))
+			kin = source
+			break
+	PH_ASSERT(kin, "Some race fear covers the body")
+	var/datum/phobia/phobia = fearful.add_phobia(kin.id, list(
+		"reactions" = list("stupor" = PHOBIA_TRIGGER_SIGHT, "close_eyes" = PHOBIA_TRIGGER_EXAMINE),
+		"progression" = TRUE,
+	), "test")
+	var/datum/component/phobia_holder/holder = fearful.GetComponent(/datum/component/phobia_holder)
+	PH_ASSERT(phobia && holder, "The phobia is added")
+	var/obj/item/weapon/knife/dagger/blade = allocate(/obj/item/weapon/knife/dagger)
+	PH_ASSERT(body.put_in_hands(blade), "The body-to-be draws a dagger")
+	body.death()
+	PH_ASSERT_EQUAL(body.stat, DEAD, "The body is dead")
+
+	PH_ASSERT_EQUAL(kin.find_in_view(list(body), fearful), body, "A corpse of the feared kind is still noticed")
+	var/datum/phobia_source/weapons = get_phobia_source("weapons")
+	PH_ASSERT(!weapons.find_in_view(list(body), fearful) && !weapons.mob_scares(body, fearful), "The dead wield nothing")
+
+	PH_ASSERT(body in view(PHOBIA_SIGHT_RANGE, fearful), "The body is in sight of the fearful")
+	holder.scan()
+	PH_ASSERT(!fearful.IsImmobilized(), "A corpse in sight sets off no reaction")
+	PH_ASSERT(fearful.has_stress_type(/datum/stress_event/phobia_corpse), "A corpse in sight weighs on the mood")
+	PH_ASSERT(!fearful.has_stress_type(/datum/stress_event/phobia), "A corpse is not a full scare")
+	PH_ASSERT_EQUAL(phobia.next_trigger_at, 0, "A corpse does not use up the cooldown")
+	PH_ASSERT_EQUAL(phobia.next_progress_roll_at, 0, "A corpse gives no bravery roll")
+
+	fearful.remove_stress(/datum/stress_event/phobia_corpse)
+	holder.on_examinate(fearful, body)
+	sleep(1)
+	PH_ASSERT(!fearful.eyesclosed, "Examining a corpse sets off no reaction")
+	PH_ASSERT(fearful.has_stress_type(/datum/stress_event/phobia_corpse), "Examining a corpse weighs on the mood")
+
+	var/mob/living/carbon/human/stranger = allocate(/mob/living/carbon/human)
+	PH_ASSERT_EQUAL(kin.find_in_view(list(body, stranger), fearful), stranger, "The living come before the dead")
+	phobia = null
 	holder = null
 
 #undef PH_ASSERT

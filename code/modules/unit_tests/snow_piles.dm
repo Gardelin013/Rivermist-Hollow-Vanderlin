@@ -1,4 +1,4 @@
-/// Snow piles are counted, respect the cap, form contiguous drifts, and stop slowing once walked on until they gain a layer.
+/// Snow piles are counted, respect the cap, form contiguous drifts, stop slowing once walked on, and lose their tracks to falling snow or a new layer.
 /datum/unit_test/snow_piles
 	var/old_max_snow_piles
 	/// Test floor turfs whose outdoor state was replaced, each with its old state.
@@ -49,6 +49,24 @@
 	pile.Crossed(walker)
 	TEST_ASSERT_EQUAL(pile.object_slowdown, 0, "Two crossings did not pack the pile")
 	TEST_ASSERT_EQUAL(first_turf.get_slowdown(walker), base_slowdown, "A packed pile still slows movement on its turf")
+
+	// Falling snow fills the walk marks of open-air piles only.
+	pile.Uncrossed(walker)
+	TEST_ASSERT(pile.has_tracks, "Walking over a pile left no tracks")
+	effect.track_fill_chance = 100
+	first_turf.outdoor_effect = SSoutdoor_effects.get_outdoor_state(SKY_BLOCKED, TRUE)
+	pile.try_refill_tracks(effect)
+	TEST_ASSERT(pile.has_tracks, "Falling snow filled the tracks of a pile under a roof")
+	first_turf.outdoor_effect = open_sky
+	pile.try_refill_tracks(effect)
+	TEST_ASSERT(!pile.has_tracks, "Falling snow did not fill the tracks of an open-air pile")
+	TEST_ASSERT_EQUAL(pile.crossings, 0, "Fresh snow over the tracks did not reset the crossings")
+	TEST_ASSERT(pile.object_slowdown > 0, "Fresh snow over the tracks did not restore the slowdown")
+	for(var/direction in pile.diged)
+		TEST_ASSERT(!pile.diged[direction], "A walk mark facing [direction] stayed under fresh snow")
+	pile.Crossed(walker)
+	pile.Crossed(walker)
+	TEST_ASSERT_EQUAL(pile.object_slowdown, 0, "Test setup: two crossings did not pack the pile again")
 
 	pile.changing_layer(pile.bleed_layer + 1)
 	TEST_ASSERT_EQUAL(pile.crossings, 0, "Gaining a layer did not reset the crossings")

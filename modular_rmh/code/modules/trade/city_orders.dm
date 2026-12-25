@@ -133,7 +133,6 @@
 			"id" = stock.city_trade_id,
 			"name" = stock.name,
 			"desc" = stock.desc,
-			"tooltip" = can_read ? rmh_trade_tooltip(stock.item_type) : null,
 			"category" = stock.city_category,
 			"amount" = stock.city_amount,
 			"limit" = stock.city_limit,
@@ -161,7 +160,6 @@
 			"id" = stock.city_trade_id,
 			"name" = stock.name,
 			"desc" = stock.desc,
-			"tooltip" = can_read ? rmh_trade_tooltip(stock.item_type) : null,
 			"import_units" = stock.importexport_amt,
 			"import_price" = stock.get_import_price(),
 			"pending" = SStreasury.city_special_orders?[stock.city_trade_id] ? 1 : 0,
@@ -194,6 +192,8 @@
 /obj/structure/fake_machine/steward/proc/can_manage_city_trade(mob/user)
 	return can_use_steward_trade(user)
 
+/// Returns null for an action that is not city trade, FALSE once a change has been pushed
+/// to every trade window, and TRUE when this window still needs its own push.
 /obj/structure/fake_machine/steward/proc/handle_city_trade_action(action, list/params, mob/user)
 	switch(action)
 		if("set_stock_config", "import_batch", "export_batch", "set_auto_import", "set_bounty", "cancel_special_import")
@@ -234,8 +234,8 @@
 				succeeded = TRUE
 	if(succeeded)
 		SStreasury.refresh_city_trade_uis()
-	else
-		say("No change made. Check the current quote, stock, Treasury, or settings.")
+		return FALSE
+	say("No change made. Check the current quote, stock, Treasury, or settings.")
 	return TRUE
 
 /datum/stock/stockpile/proc/update_city_settings(field, value, quality_key)

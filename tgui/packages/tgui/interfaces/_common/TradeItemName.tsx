@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Floating, Icon } from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
 
+import { useBackend } from '../../backend';
 import type { ExamineItem } from '../ExaminePanelData';
 import { obscuredTradeText } from './tradeText';
 import { WeaponDamageAndIntents, WeaponProperties } from './WeaponTooltipDetails';
@@ -147,15 +148,17 @@ function ItemDetails({ item, unitPrice }: { item: TradeItemTooltip; unitPrice?: 
   );
 }
 
-function ItemDetailsTrigger({ name, details, random, unitPrice }: {
+function ItemDetailsTrigger({ name, details, random, unitPrice, importId }: {
   name: string;
-  details: TradeItemTooltip[];
+  details?: TradeItemTooltip[];
   random: boolean;
   unitPrice?: number;
+  importId?: string;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
-  const hasWeapons = details.some((item) => item.isWeapon);
+  const hasWeapons = details?.some((item) => item.isWeapon);
+  const singleItem = details?.length === 1 && (details[0].qty ?? 1) === 1 && !random;
   const focused = useRef(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -166,6 +169,10 @@ function ItemDetailsTrigger({ name, details, random, unitPrice }: {
 
   const leave = () => {
     if (!focused.current) {
+      if (!details) {
+        setOpen(false);
+        return;
+      }
       clearTimeout(closeTimer.current);
       // Give the pointer time to cross the gap into a scrollable tooltip.
       closeTimer.current = setTimeout(() => setOpen(false), 120);
@@ -201,10 +208,10 @@ function ItemDetailsTrigger({ name, details, random, unitPrice }: {
 
   return (
     <Floating
-      handleOpen={open}
+      handleOpen={open && !!details?.length}
       placement="right-start"
       contentClasses="TradeTooltip__floating"
-      content={open && (
+      content={open && !!details?.length && (
         <div
           id={id}
           role="tooltip"
@@ -217,14 +224,14 @@ function ItemDetailsTrigger({ name, details, random, unitPrice }: {
               {random ? 'One of the following items' : 'Pack contents'}
             </div>
           )}
-          {details.map((item, index) => <ItemDetails key={`${item.name}:${index}`} item={item} unitPrice={unitPrice} />)}
+          {details.map((item, index) => <ItemDetails key={`${item.name}:${index}`} item={item} unitPrice={singleItem ? unitPrice : undefined} />)}
         </div>
       )}
     >
       <button
         type="button"
         className="TradeTooltip__trigger"
-        aria-describedby={open ? id : undefined}
+        aria-describedby={open && details?.length ? id : undefined}
         onPointerEnter={show}
         onPointerLeave={leave}
         onFocus={() => {
@@ -242,30 +249,71 @@ function ItemDetailsTrigger({ name, details, random, unitPrice }: {
         }}
       >
         {name}
+        {open && !details && importId && <RequestPreview rowId={importId} />}
       </button>
     </Floating>
   );
 }
 
-export function TradeItemName({ name, canRead, tooltip, tooltip_items, tooltip_random, unitPrice }: TradeTooltipFields & {
+// Scrolling across several names should not send an action for each one.
+function RequestPreview({ rowId }: { rowId: string }) {
+  const { act } = useBackend();
+  useEffect(() => {
+    const timer = setTimeout(() => act('import_preview', { row_id: rowId }), 150);
+    return () => clearTimeout(timer);
+  }, [act, rowId]);
+  return null;
+}
+
+type ImportPreview = { id: string; items: TradeItemTooltip[] };
+
+function ImportItemName({ name, rowId, unitPrice }: {
+  name: string;
+  rowId: string;
+  unitPrice?: number;
+}) {
+  const { data } = useBackend<{ import_preview?: ImportPreview }>();
+  // Partial replies arrive independently of the catalog. Keep each reply on its own row.
+  const preview = data.import_preview;
+  const [items, setItems] = useState<TradeItemTooltip[]>();
+  useEffect(() => {
+    if (preview?.id === rowId) {
+      setItems(preview.items);
+    }
+  }, [preview, rowId]);
+  return (
+    <ItemDetailsTrigger
+      name={name}
+      details={items}
+      importId={rowId}
+      random={false}
+      unitPrice={unitPrice}
+    />
+  );
+}
+
+export function TradeItemName({ name, canRead, tooltip, tooltip_items, tooltip_random, unitPrice, importId }: TradeTooltipFields & {
   name: string;
   canRead: boolean;
   unitPrice?: number;
+  importId?: string;
 }) {
   if (!canRead) {
     return <strong>{obscuredTradeText(name)}</strong>;
   }
   const details = tooltip_items?.length ? tooltip_items : tooltip && [tooltip];
   if (!details?.length) {
+    if (importId) {
+      return <ImportItemName key={importId} name={name} rowId={importId} unitPrice={unitPrice} />;
+    }
     return <strong>{name}</strong>;
   }
-  const singleItem = details.length === 1 && (details[0].qty ?? 1) === 1 && !tooltip_random;
   return (
     <ItemDetailsTrigger
       name={name}
       details={details}
       random={!!tooltip_random}
-      unitPrice={singleItem ? unitPrice : undefined}
+      unitPrice={unitPrice}
     />
   );
 }

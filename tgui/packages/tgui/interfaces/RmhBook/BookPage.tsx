@@ -27,10 +27,17 @@ export const PAGE_SIZES: Record<PageKind, { width: number; height: number }> = {
   scroll: { width: 380, height: 1300 },
 };
 
+/** Text a page may hold, in heights of the page: past the first height the
+ * text scrolls inside the page. */
+const PAGE_CAPACITY: Record<PageKind, number> = {
+  sheet: 2,
+  scroll: 1,
+};
+
 /** Text size and leading of a page; fixed so that measuring is stable. */
 export const PAGE_FONT_SIZE = 16;
 export const PAGE_LINE_HEIGHT = 1.4;
-/** Free space kept at the bottom of every page: half a line. */
+/** Free space kept at the end of the text room: half a line. */
 export const PAGE_SAFETY = (PAGE_FONT_SIZE * PAGE_LINE_HEIGHT) / 2;
 
 /** Faces a page can be drawn in (interface/fonts/fonts.css): the page's own,
@@ -75,6 +82,8 @@ export function loadPageFaces(): Promise<void> {
 export type PageMeasure = {
   /** Text needs more room than the page gives it. */
   overflow: boolean;
+  /** Text is taller than the page and scrolls inside it. */
+  scrolls: boolean;
   /** Used share of the writable height, 0..1+. */
   fill: number;
   /** Writable height in px, without the safety margin. */
@@ -91,26 +100,18 @@ type Props = {
   /** Called after every layout change of the text with the new measure. */
   onMeasure?: (measure: PageMeasure) => void;
   /** Writer view: draw the dashed line where the writable area ends and
-   * frame a page that overflows it. */
+   * frame a page that overflows it, and keep the draft in sight. */
   showLimit?: boolean;
-  /** Reader fallback for pages written before the check: scroll inside. */
-  scrollOnOverflow?: boolean;
   className?: string;
 };
 
 export function BookPage(props: Props) {
-  const {
-    html,
-    kind = 'sheet',
-    onMeasure,
-    showLimit,
-    scrollOnOverflow,
-    className,
-  } = props;
+  const { html, kind = 'sheet', onMeasure, showLimit, className } = props;
   const body = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLDivElement>(null);
   const [measure, setMeasure] = useState<PageMeasure>({
     overflow: false,
+    scrolls: false,
     fill: 0,
     limit: 0,
   });
@@ -123,16 +124,21 @@ export function BookPage(props: Props) {
     if (!bodyNode || !textNode) {
       return;
     }
-    const limit = Math.max(1, bodyNode.clientHeight - PAGE_SAFETY);
+    const limit = Math.max(
+      1,
+      bodyNode.clientHeight * PAGE_CAPACITY[kind] - PAGE_SAFETY,
+    );
     const used = textNode.scrollHeight;
     const next: PageMeasure = {
       overflow:
-        used > limit + 0.5 || textNode.scrollWidth > bodyNode.clientWidth + 0.5,
+        used > limit + 0.5 || textNode.scrollWidth > textNode.clientWidth + 0.5,
+      scrolls: used > bodyNode.clientHeight,
       fill: used / limit,
       limit,
     };
     setMeasure((previous) =>
       previous.overflow === next.overflow &&
+      previous.scrolls === next.scrolls &&
       Math.abs(previous.fill - next.fill) < 0.001 &&
       previous.limit === next.limit
         ? previous
@@ -144,6 +150,21 @@ export function BookPage(props: Props) {
   const clean = useMemo(() => sanitizePage(html), [html]);
 
   useLayoutEffect(remeasure, [clean, kind]);
+
+  // The writer scrolls to the end of the draft when it is below the page.
+  useLayoutEffect(() => {
+    const bodyNode = body.current;
+    const draft = text.current?.querySelector('.RmhPage__draft');
+    if (!showLimit || !bodyNode || !draft) {
+      return;
+    }
+    const below =
+      draft.getBoundingClientRect().bottom -
+      bodyNode.getBoundingClientRect().bottom;
+    if (below > 0) {
+      bodyNode.scrollTop += Math.ceil(below);
+    }
+  }, [clean, showLimit]);
 
   // The page faces arrive as assets; measure again once they have loaded.
   useEffect(() => {
@@ -161,13 +182,15 @@ export function BookPage(props: Props) {
     };
   }, []);
 
+  // Below the first page height the line would itself make the page scroll.
+  const limitShown =
+    showLimit &&
+    measure.limit > 0 &&
+    (measure.scrolls || PAGE_CAPACITY[kind] === 1);
   const size = PAGE_SIZES[kind];
   const classes = ['RmhPage', `RmhPage--${kind}`];
   if (measure.overflow && showLimit) {
     classes.push('RmhPage--overflow');
-  }
-  if (measure.overflow && scrollOnOverflow) {
-    classes.push('RmhPage--scrolling');
   }
   if (className) {
     classes.push(className);
@@ -196,7 +219,7 @@ export function BookPage(props: Props) {
           ref={text}
           dangerouslySetInnerHTML={{ __html: clean }}
         />
-        {showLimit && measure.limit > 0 && (
+        {limitShown && (
           <div
             className="RmhPage__limit"
             style={{ top: `${measure.limit}px` }}

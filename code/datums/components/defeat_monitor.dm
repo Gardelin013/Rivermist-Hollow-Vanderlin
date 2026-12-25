@@ -226,12 +226,12 @@
 	// maintained aggressive grab/pull anymore: horny mobs rarely hold their prey the whole encounter,
 	// and a second attacker performing while the first one pulls broke the old `pulledby` check outright.
 	// action_performer can be a structure or item on the generic path; defeat needs a living instigator.
-	var/mob/living/instigator = isliving(action_performer) ? action_performer : action_partner
-	if(!isliving(instigator) || instigator == living_parent)
+	var/mob/living/instigator = get_sex_instigator(living_parent, action_receiver, action_partner, action_performer)
+	if(!instigator)
 		return FALSE
 	// A player instigator only forces a horny defeat while in combat mode - a consensual encounter
 	// (cmode off) never pushes the loss. NPC / AI mobs have no such switch, so they always count.
-	if(!horny_defeat_instigator_counts(!!instigator.client, instigator.cmode))
+	if(!instigator.is_hostile_sex_instigator())
 		return FALSE
 
 	// Player-owned bodies retain the player formula and full defeat path while temporarily disconnected.

@@ -2,7 +2,7 @@
 /// Data procs here; action dispatch lives in character_setup_handle_loadout_link (same file).
 
 /datum/preferences/proc/get_base_points()
-	return 10
+	return LOADOUT_POINT_BUDGET
 
 /datum/preferences/proc/get_loadout_points_spent()
 	var/spent = 0
@@ -60,8 +60,9 @@
 
 /// Why an item may not go in a slot, or null when it may. Free items need only the slot.
 /datum/preferences/proc/loadout_pick_refusal(mob/user, datum/loadout_item/item, slot)
-	if(!item.nobility_check(user))
-		return "[item.name] is not available for your character."
+	var/list/lock = item.pick_lock(user)
+	if(lock)
+		return item.pick_lock_text(lock)
 	var/spent_points = 0
 	for(var/other_slot in 1 to LOADOUT_SLOT_COUNT)
 		if(other_slot == slot)
@@ -166,40 +167,6 @@
 
 	return summary
 
-/// Catalog fields that stay fixed for the round, keyed by loadout item; empty until the spritesheet is ready.
-GLOBAL_LIST_EMPTY(loadout_catalog_fields)
-
-/proc/get_loadout_catalog_fields()
-	if(length(GLOB.loadout_catalog_fields))
-		return GLOB.loadout_catalog_fields
-	var/datum/asset/spritesheet/spritesheet = get_asset_datum(/datum/asset/spritesheet/loadout_items)
-	var/list/fields_by_item = list()
-	for(var/datum/loadout_item/item as anything in GLOB.loadout_items)
-		var/obj/item/item_type = item.item_path
-		if(!item_type)
-			continue
-		fields_by_item[item] = list(
-			"name" = item.name,
-			"desc" = initial(item_type.desc) || item.description,
-			"point_cost" = item.point_cost,
-			"typepath" = "[item.type]",
-			"icon" = spritesheet.icon_class_name(sanitize_css_class_name("loadout_item_[REF(item)]")),
-		)
-	// A spritesheet still loading has no class names yet, so build again next time.
-	if(spritesheet.fully_generated)
-		GLOB.loadout_catalog_fields = fields_by_item
-	return fields_by_item
-
-/datum/preferences/proc/character_setup_loadout_static(mob/user)
-	var/list/catalog = list()
-	var/list/fields_by_item = get_loadout_catalog_fields()
-	for(var/datum/loadout_item/item as anything in fields_by_item)
-		var/list/fields = fields_by_item[item]
-		var/list/entry = fields.Copy()
-		entry["nobility_locked"] = !item.nobility_check(user)
-		UNTYPED_LIST_ADD(catalog, entry)
-	return catalog
-
 /datum/preferences/proc/character_setup_loadout_slots_data()
 	var/list/slots = list()
 	for(var/slot_number in 1 to LOADOUT_SLOT_COUNT)
@@ -219,15 +186,6 @@ GLOBAL_LIST_EMPTY(loadout_catalog_fields)
 	var/total = get_base_points()
 	var/spent = get_loadout_points_spent()
 	return list("total" = total, "spent" = spent, "remaining" = total - spent)
-
-/datum/preferences/proc/character_setup_loadout_presets_data()
-	var/list/presets = list()
-	for(var/preset_slot in 1 to 3)
-		UNTYPED_LIST_ADD(presets, list(
-			"slot" = preset_slot,
-			"summary" = get_preset_summary(preset_slot),
-		))
-	return presets
 
 /// Stores the hex for a named dye choice ("None" clears). Returns TRUE on success.
 /// The "Custom" list entry carries the CUSTOM_RGB sentinel, not a hex — callers

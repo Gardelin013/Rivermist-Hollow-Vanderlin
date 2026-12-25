@@ -1661,7 +1661,9 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		if(!target.lying_attack_check(user))
 			return 0
 
-		var/armor_block = target.run_armor_check(selzone, "blunt", blade_dulling = user.used_intent.blade_class)
+		// Talons turn the punch into a slash.
+		var/armor_type = istype(user.used_intent, INTENT_HARM) ? user.used_intent.item_damage_type : "blunt"
+		var/armor_block = target.run_armor_check(selzone, armor_type, blade_dulling = user.used_intent.blade_class)
 
 		target.set_damage_attack_context(user)
 		user.dna.species.spec_unarmedattacked(user, target)
@@ -1870,7 +1872,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			return
 		else															//If only one leg is grabbed
 			to_chat(user, span_notice("I can't move my leg!"))
-			user.resist_grab()
+			user.auto_resist_grab()
 		return
 
 	if(user.stamina >= user.maximum_stamina)
@@ -2080,11 +2082,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 	var/pen = I.armor_penetration
 	if(user.used_intent?.penfactor)
 		pen = I.armor_penetration + user.used_intent.penfactor
-	var/sneak_attack_armor_penetration = FALSE
-	if(user != H && user.mind && !HAS_TRAIT(H, TRAIT_BLINDFIGHTING) && !user.has_status_effect(/datum/status_effect/debuff/stealthcd))
-		if(!H.can_see_cone(user) || user.alpha <= 15)
-			sneak_attack_armor_penetration = TRUE
-			pen += 100
+	var/sneak_attacked = FALSE
 
 //	var/armor_block = H.run_armor_check(affecting, "melee", "<span class='notice'>My armor has protected my [hit_area]!</span>", "<span class='warning'>My armor has softened a hit to my [hit_area]!</span>",pen)
 
@@ -2096,10 +2094,13 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 		return
 
 	var/knockout_modifier = 0
-	if(!H.cmode && !H.stat && H.body_position != LYING_DOWN && user.m_intent == MOVE_INTENT_SNEAK && (H.dir == REVERSE_DIR(get_dir(H, user))))
+	// Hitting someone in the back is not enough: only a sneaking attacker who wins the opposed roll gets the bonus and armor bypass.
+	if(user != H && user.mind && !HAS_TRAIT(H, TRAIT_BLINDFIGHTING) && !user.has_status_effect(/datum/status_effect/debuff/stealthcd) \
+		&& !H.cmode && !H.stat && H.body_position != LYING_DOWN && user.m_intent == MOVE_INTENT_SNEAK && (H.dir == REVERSE_DIR(get_dir(H, user))))
 		var/blunt = (user.used_intent.blade_class == BCLASS_BLUNT)
 		var/attacker_sneaking = GET_MOB_SKILL_VALUE(user, /datum/attribute/skill/misc/sneaking)
-		if((blunt || I.wbalance >= HARD_TO_DODGE) && attacker_sneaking >= 10)
+		if((blunt || I.wbalance >= HARD_TO_DODGE) && user.sneak_attack_roll(H))
+			sneak_attacked = TRUE
 			H.next_attack_msg += " [span_userdanger("SNEAK ATTACK!")]"
 			// Get extra damage as a percent of 50% extra based on skill
 			var/percentage = attacker_sneaking / SKILL_LEVEL_LEGENDARY
@@ -2130,7 +2131,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			// Natural skin already plays its hit sound; weapon wear must not add a metallic clang.
 			I.take_damage(1, BRUTE, I.damage_type, sound_effect = !H.skin_armor)
 	else
-		var/datum/wound/bodypart_wound = affecting.bodypart_attacked_by(user.used_intent.blade_class, actual_damage, user, selzone, crit_message = TRUE, modifiers = list(CRIT_MOD_KNOCKOUT_CHANCE = knockout_modifier), incoming_germ = I.germ_level, pre_applied = TRUE)
+		var/datum/wound/bodypart_wound = affecting.bodypart_attacked_by(user.used_intent.blade_class, actual_damage, user, selzone, crit_message = TRUE, modifiers = list(CRIT_MOD_KNOCKOUT_CHANCE = knockout_modifier, CRIT_MOD_SNEAK_ATTACK = sneak_attacked), incoming_germ = I.germ_level, pre_applied = TRUE)
 		if(istype(bodypart_wound) && bodypart_wound.should_embed(I))
 			var/can_impale = TRUE
 			if(!affecting)
@@ -2154,7 +2155,8 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			else
 				H.apply_status_effect(effect_intent.intent_effect)
 
-	if(sneak_attack_armor_penetration && !user.has_status_effect(/datum/status_effect/debuff/stealthcd))
+	// Applied last: the cooldown drops the attacker out of sneak, which the stealth crit roll above still reads.
+	if(sneak_attacked && !user.has_status_effect(/datum/status_effect/debuff/stealthcd))
 		user.apply_status_effect(/datum/status_effect/debuff/stealthcd)
 
 	I.funny_attack_effects(H, user, nodmg)
@@ -2353,6 +2355,7 @@ GLOBAL_LIST_EMPTY(roundstart_species)
 			// Just natural regulation in comfort zone
 			H.adjust_bodytemperature(natural_adjustment)
 			H.bodytemperature_trend = natural_adjustment //RMH EDITED
+		H.bodytemperature_trend += H.handle_body_warmth_sources() //RMH EDITED
 
 	// Apply temperature damage and effects
 	handle_temperature_effects(H)

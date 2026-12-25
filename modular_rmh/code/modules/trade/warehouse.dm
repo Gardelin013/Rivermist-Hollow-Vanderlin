@@ -96,6 +96,12 @@ GLOBAL_VAR_INIT(rmh_trade_next_id, 0)
 	if(!refresh_timer && length(terminals) && !QDELETED(src))
 		refresh_timer = addtimer(CALLBACK(src, PROC_REF(run_refresh)), 1, TIMER_STOPPABLE)
 
+/// For a caller that has just pushed every terminal itself.
+/datum/rmh_trade_warehouse/proc/drop_queued_refresh()
+	if(refresh_timer)
+		deltimer(refresh_timer)
+		refresh_timer = null
+
 /datum/rmh_trade_warehouse/proc/run_refresh()
 	refresh_timer = null
 	refresh_terminals()

@@ -57,17 +57,18 @@
 				heading = ", but I am cooling down"
 	return "<span class='[span_class]'>[feeling][heading].</span>"
 
+/// Body temperature as its owner feels it. A body that cold or heat cannot harm does not feel it either.
+/mob/living/carbon/human/proc/get_felt_body_temperature()
+	if(HAS_TRAIT(src, TRAIT_RESISTCOLD) && bodytemperature < BODYTEMP_NORMAL)
+		return BODYTEMP_NORMAL
+	if(HAS_TRAIT(src, TRAIT_RESISTHEAT) && bodytemperature > BODYTEMP_NORMAL)
+		return BODYTEMP_NORMAL
+	return bodytemperature
+
 /// The sentence on how warm this body feels, or null for a body that feels nothing.
 /mob/living/carbon/human/proc/get_body_warmth_text()
 	if(stat == DEAD)
 		return null
-	var/felt = bodytemperature
-	var/trend = on_fire ? 0 : bodytemperature_trend
-	// A body that cold or heat cannot harm does not feel it either.
-	if(HAS_TRAIT(src, TRAIT_RESISTCOLD) && felt < BODYTEMP_NORMAL)
-		felt = BODYTEMP_NORMAL
-		trend = 0
-	if(HAS_TRAIT(src, TRAIT_RESISTHEAT) && felt > BODYTEMP_NORMAL)
-		felt = BODYTEMP_NORMAL
-		trend = 0
+	var/felt = get_felt_body_temperature()
+	var/trend = (on_fire || felt != bodytemperature) ? 0 : bodytemperature_trend
 	return describe_body_warmth(felt, trend)

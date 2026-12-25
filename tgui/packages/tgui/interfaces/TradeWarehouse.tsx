@@ -6,7 +6,7 @@ import { Window } from '../layouts';
 import { TradeCatalog, obscuredTradeText, tradeButtonStyle, tradePageStyle, tradeRowStyle } from './_common/TradeCatalog';
 import type { TradeCategory } from './_common/TradeCatalog';
 import { TradeItemName } from './_common/TradeItemName';
-import type { TradeTooltipFields } from './_common/TradeItemName';
+import type { TradeItemTooltip, TradeTooltipFields } from './_common/TradeItemName';
 import { TradeTabButton } from './_common/TradeTabButton';
 import { WarehouseEditor } from './_common/WarehouseEditor';
 import type { TradeAction, WarehouseData } from './_common/WarehouseEditor';
@@ -71,6 +71,8 @@ type NervmasterData = {
   warehouse?: WarehouseData;
   city_categories?: string[];
   city_rows?: CityStock[];
+  /** Static data: catalogue tooltips keyed by a city stock or special import id. */
+  tooltips?: Record<string, TradeItemTooltip>;
   special_imports?: SpecialImport[];
   city_bounties?: CityBounty[];
   auto_import?: ImportPolicy;
@@ -228,7 +230,8 @@ export const TradeWarehouse = () => {
   const [mode, setMode] = useState(data.can_manage_city ? 'city' : 'warehouse');
   const canRead = !!data.can_read;
   const treasury = data.treasury ?? 0;
-  const stocks = data.city_rows ?? [];
+  const stocks = (data.city_rows ?? []).map((stock) => ({ ...stock, tooltip: data.tooltips?.[stock.id] }));
+  const imports = (data.special_imports ?? []).map((entry) => ({ ...entry, tooltip: data.tooltips?.[entry.id] }));
   const categories = (data.city_categories ?? [...new Set(stocks.map((stock) => stock.category))]).map((name) => ({ id: name, name }));
   const tabs = [
     ...(data.can_manage_city ? [{ id: 'city', name: 'City stock' }, { id: 'imports', name: 'Imports & Bounties' }, { id: 'auto', name: 'Auto-import' }] : []),
@@ -255,7 +258,7 @@ export const TradeWarehouse = () => {
             <TradeCatalog canRead={canRead} categories={categories} rows={stocks.map((stock) => ({ ...stock, category_id: stock.category }))} renderRow={(stock) => <CityAdmin stock={stock} act={act} canRead={canRead} treasury={treasury} />} />
           )}
           {selectedMode === 'warehouse' && !!data.warehouse && <WarehouseEditor warehouse={data.warehouse} act={act} canRead={canRead} />}
-          {selectedMode === 'imports' && <ImportsAndBounties imports={data.special_imports ?? []} bounties={data.city_bounties ?? []} act={act} canRead={canRead} treasury={treasury} />}
+          {selectedMode === 'imports' && <ImportsAndBounties imports={imports} bounties={data.city_bounties ?? []} act={act} canRead={canRead} treasury={treasury} />}
           {selectedMode === 'auto' && !!data.auto_import && <AutoImport policy={data.auto_import} stocks={stocks} categories={categories} act={act} canRead={canRead} />}
         </div>
       </Window.Content>

@@ -46,6 +46,8 @@
 /obj/structure/pressurizer/proc/find_connected_pipe()
 	// Look for water pipe in the same turf
 	for(var/obj/structure/water_pipe/pipe in get_turf(src))
+		if(!pipe.anchored)
+			continue
 		connected_pipe = pipe
 		update_pressure()
 		RegisterSignal(connected_pipe, COMSIG_PARENT_QDELETING, PROC_REF(clear_pipe))
@@ -94,7 +96,7 @@
 
 	// Add pressure to the pipe
 	for(var/obj/structure/water_pipe/pipe in connected_pipe.providers)
-		if(pipe.taking_from in suppliers)
+		if(QDELETED(pipe.taking_from) || (pipe.taking_from in suppliers))
 			continue
 		pipe.taking_from.bonus_pressure += pressure_amount
 		suppliers[pipe.taking_from] = pressure_amount
@@ -111,11 +113,11 @@
 	if(!connected_pipe || last_pressure_added <= 0)
 		return
 
-	for(var/obj/structure/water_pipe/pipe in connected_pipe.providers)
-		if(!(pipe.taking_from in suppliers))
-			continue
-		pipe.taking_from.bonus_pressure -= suppliers[pipe.taking_from]
-		suppliers -= pipe.taking_from
+	// RMH EDIT - the route to a boosted pump may already have been removed.
+	for(var/obj/structure/supplier as anything in suppliers)
+		if(!QDELETED(supplier))
+			supplier.bonus_pressure -= suppliers[supplier]
+	suppliers.Cut()
 	last_pressure_added = 0
 
 	// Reset stress usage

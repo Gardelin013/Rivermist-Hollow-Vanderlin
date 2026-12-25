@@ -11,12 +11,12 @@
 	var/obj/item/grabbing/arm_grab = user.check_arm_grabbed(user.active_hand_index)
 	if(arm_grab)
 		to_chat(user, span_notice("I can't move my arm!"))
-		if(HAS_TRAIT(src, TRAIT_WIELDED))
+		if(HAS_TRAIT(src, TRAIT_WIELDED) && !user.holds_still_in_grab())
 			if(iscarbon(user))
 				var/mob/living/carbon/carbon_user = user
 				carbon_user.dna?.species.disarm(user, arm_grab.grabbee)
 		else
-			user.resist_grab()
+			user.auto_resist_grab()
 		return TRUE
 	if(!user.has_hand_for_held_index(user.active_hand_index, TRUE)) //we obviously have a hand, but we need to check for fingers/prosthetics
 		to_chat(user, span_warning("I can't move the fingers of my [user.active_hand_index == 1 ? "left" : "right"] hand.</span>"))
@@ -197,6 +197,7 @@
 		if(istype(user.rmb_intent, /datum/rmb_intent/swift))
 			adf = round(adf * 0.6)
 	user.changeNext_move(adf)
+	user.queue_offhand_follow_up(src, I)
 
 	for(var/obj/item/clothing/worn_thing in get_equipped_items(include_pockets = TRUE))//checks clothing worn by src.
 	// Things that are supposed to be worn, being held = cannot block
@@ -364,6 +365,7 @@
 	var/attack_result = M.attacked_by(src, user)
 	M.clear_damage_attack_context()
 	if(attack_result)
+		try_hook_flier(M, user)
 		if(user.used_intent == cached_intent)
 			var/tempsound = user.used_intent.hitsound
 			if(tempsound)
@@ -651,13 +653,14 @@
 	I.funny_attack_effects(src, user)
 	if(I.force)
 		var/newforce = get_complex_damage(I, user)
-		if(from_behind && user.mind && !HAS_TRAIT(src, TRAIT_BLINDFIGHTING) && !user.has_status_effect(/datum/status_effect/debuff/stealthcd))//Backstabs do increased damage; Sneak attacks have a higher crit chance. Combined, a stealthy backstab should be very damaging.
+		// Only a hidden, sneaking attacker who wins the opposed roll gets the multiplier; a plain hit from behind does not.
+		if(from_behind && user.m_intent == MOVE_INTENT_SNEAK && user.alpha <= 15 && user.mind && !HAS_TRAIT(src, TRAIT_BLINDFIGHTING) && !user.has_status_effect(/datum/status_effect/debuff/stealthcd) && user.sneak_attack_roll(src))
 			var/sneakmult = GET_MOB_SKILL_VALUE_OLD(user, /datum/attribute/skill/misc/sneaking)
 			newforce *= max(1,sneakmult)
 			newforce += 15
 			user.apply_status_effect(/datum/status_effect/debuff/stealthcd)
-			to_chat(src, span_userdanger("BACKSTAB!!! THE ATTACK DEALS GREATER DAMAGE!"))
-			to_chat(user, span_userdanger("BACKSTAB!!! MY ATTACK DOES GREATER DAMAGE!"))
+			to_chat(src, span_userdanger("SNEAK ATTACK!!!"))
+			to_chat(user, span_userdanger("SNEAK ATTACK!!!"))
 			user.adjust_experience(/datum/skill/misc/sneaking, user.STAINT * 5, TRUE)
 		apply_damage(newforce, I.damtype, def_zone = hitlim)
 		if(I.damtype == BRUTE)
@@ -714,22 +717,22 @@
 			playsound(src, tempsound, I.get_clamped_volume(), FALSE, extrarange = I.stealthy_audio ? SILENCED_SOUND_EXTRARANGE : -1, falloff_distance = 0)
 		else
 			playsound(src, "nodmg", I.get_clamped_volume(), FALSE, extrarange = I.stealthy_audio ? SILENCED_SOUND_EXTRARANGE : -1, falloff_distance = 0)
-	if(I.force)
-		if(from_behind && user.mind && !HAS_TRAIT(src, TRAIT_BLINDFIGHTING) && !user.has_status_effect(/datum/status_effect/debuff/stealthcd))//Backstabs do a little bit increased damage.
+	if(I.force && from_behind && user.mind && !HAS_TRAIT(src, TRAIT_BLINDFIGHTING) && !user.has_status_effect(/datum/status_effect/debuff/stealthcd))
+		// Checked first: the backstab's cooldown would otherwise drop the attacker out of sneak.
+		if(user.m_intent == MOVE_INTENT_SNEAK && user.alpha <= 15 && user.sneak_attack_roll(src))//From Dreamkeep (no can_see_cone here cuz idk if it applies to simple mobs)
+			var/sneakmult = GET_MOB_SKILL_VALUE_OLD(user, /datum/attribute/skill/misc/sneaking)
+			newforce *= max(1, sneakmult)
+			newforce += 15
+			user.apply_status_effect(/datum/status_effect/debuff/stealthcd)
+			to_chat(src, span_userdanger("SNEAK ATTACK!!!"))
+			to_chat(user, span_userdanger("SNEAK ATTACK!!!"))
+			user.adjust_experience(/datum/skill/misc/sneaking, user.STAINT * 5, FALSE)
+		else//Backstabs do a little bit increased damage.
 			newforce += 10
 			user.apply_status_effect(/datum/status_effect/debuff/stealthcd)
 			to_chat(src, span_userdanger("Backstabed!"))
 			to_chat(user, span_userdanger("Backstab!"))
 			user.adjust_experience(/datum/skill/misc/sneaking, user.STAINT * 2, TRUE)
-		if(from_behind && user.m_intent == MOVE_INTENT_SNEAK && user.alpha <= 15)//From Dreamkeep (no can_see_cone here cuz idk if it applies to simple mobs)
-			if(user.mind && !HAS_TRAIT(src, TRAIT_BLINDFIGHTING) && !user.has_status_effect(/datum/status_effect/debuff/stealthcd))
-				var/sneakmult = GET_MOB_SKILL_VALUE_OLD(user, /datum/attribute/skill/misc/sneaking)
-				newforce *= max(1, sneakmult)
-				newforce += 15
-				user.apply_status_effect(/datum/status_effect/debuff/stealthcd)
-				to_chat(src, span_userdanger("SNEAK ATTACK!!!"))
-				to_chat(user, span_userdanger("SNEAK ATTACK!!!"))
-				user.adjust_experience(/datum/skill/misc/sneaking, user.STAINT * 5, FALSE)
 	var/actual_damage = apply_damage(newforce, I.damtype, hitlim, armor)
 	if(!actual_damage)
 		nodmg = TRUE

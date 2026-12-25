@@ -225,6 +225,8 @@ GLOBAL_PROTECT(no_child_icons)
 				armdam_overlay.color = BP.bandage.color
 				armdam_overlays += armdam_overlay
 
+		BP.trim_to_harpy_leg(damage_overlays)
+		BP.trim_to_harpy_leg(legdam_overlays)
 		var/used_offset = BP.offset
 		for(var/mutable_appearance/M as anything in damage_overlays)
 			if(used_offset in offsets)
@@ -587,6 +589,11 @@ GLOBAL_PROTECT(no_child_icons)
 		update_observer_view(shoes,1)
 
 		var/datum/species/species = dna?.species
+		var/list/talon_overlays = species?.get_talon_overlays(src, shoes)
+		if(talon_overlays)
+			overlays_standing[SHOES_LAYER] = talon_overlays
+			apply_overlay(SHOES_LAYER)
+			return
 		var/footindex = get_limbloss_index(LEG_RIGHT, LEG_LEFT)
 
 		var/use_female_sprites = get_worn_cut()
@@ -1176,6 +1183,7 @@ GLOBAL_PROTECT(no_child_icons)
 		var/list/sleeves = list()
 		if(!wear_armor.ignore_sleeves_code && wear_armor.sleeved && armsindex > 0)
 			sleeves = get_sleeves_layer(wear_armor,armsindex,ARMORSLEEVE_LAYER)
+		wear_armor.add_cosmetic_sleeves(src, sleeves, armsindex)
 
 		if(sleeves)
 			for(var/mutable_appearance/S as anything in sleeves)
@@ -1200,7 +1208,8 @@ GLOBAL_PROTECT(no_child_icons)
 	remove_overlay(LEGSLEEVE_LAYER)
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
-	var/icon/c_mask = taur?.clip_mask
+	var/icon/trouser_mask = dna?.species?.get_trouser_mask()
+	var/icon/c_mask = taur?.clip_mask || trouser_mask
 	var/obj/item/bodypart/taur/T = get_bodypart(BODY_ZONE_TAUR)
 
 	if(client && hud_used)
@@ -1243,6 +1252,8 @@ GLOBAL_PROTECT(no_child_icons)
 			sleeves += overleg
 		if(sleeves)
 			for(var/mutable_appearance/S as anything in sleeves)
+				if(trouser_mask)
+					S.filters += filter(type = "alpha", icon = trouser_mask)
 				if(LAZYACCESS(offsets, OFFSET_PANTS))
 					S.pixel_x += offsets[OFFSET_PANTS][1]
 					S.pixel_y += offsets[OFFSET_PANTS][2]
@@ -1314,7 +1325,7 @@ GLOBAL_PROTECT(no_child_icons)
 	remove_overlay(LEGWEAR_LAYER)
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
-	var/icon/c_mask = taur?.clip_mask
+	var/icon/c_mask = taur?.clip_mask || dna?.species?.get_trouser_mask()
 
 	if(legwear_socks)
 		var/datum/species/species = dna?.species

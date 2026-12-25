@@ -10,6 +10,10 @@
 		else
 			return null
 
+	var/mob/living/carbon/human/dummy/class_codex/recorder = user
+	if(istype(recorder))
+		return recorder.answer_menu(items)
+
 	if(isnull(user.client))
 		return null
 

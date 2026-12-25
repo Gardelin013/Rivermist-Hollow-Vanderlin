@@ -14,22 +14,20 @@
 	to_chat(user, span_notice("Add a link from a suitable host (catbox, etc) to an mp3, mp4, or jpg / png file to have it embed at the bottom of your OOC notes."))
 	to_chat(user, span_notice("If the link doesn't show up properly in-game, ensure that it's a direct link that opens properly in a browser."))
 	to_chat(user, span_notice("Videos will be shrunk to a ~300x300 square. Keep this in mind."))
-	to_chat(user, "<font color = '#d6d6d6'>Leave a single space to delete it from your OOC notes.</font>")
 	to_chat(user, "<font color ='red'>Abuse of this will get you banned.</font>")
-	var/new_extra_link = input(user, "Input the accessory link (https, hosts: gyazo, discord, lensdump, imgbox, catbox):", "OOC Extra", prefs.read_preference(/datum/preference/text/ooc_extra_link)) as text|null
-	if(new_extra_link == null)
+	var/new_extra_link = tgui_input_text(user, "Input the accessory link (https, hosts: gyazo, discord, lensdump, imgbox, catbox). Leave blank to remove it.", "OOC Extra", prefs.read_preference(/datum/preference/text/ooc_extra_link), encode = FALSE)
+	if(isnull(new_extra_link))
 		return
-	if(new_extra_link == "")
-		new_extra_link = null
-		prefs.update_menu_data(user)
-		return
-	if(new_extra_link == " ")	//Single space to delete
+	new_extra_link = trim(new_extra_link)
+	if(!length(new_extra_link))
+		if(prefs.read_preference(/datum/preference/text/ooc_extra_link))
+			to_chat(user, span_notice("Successfully deleted OOC Extra."))
 		prefs.write_preference(/datum/preference/text/ooc_extra, null)
 		prefs.write_preference(/datum/preference/text/ooc_extra_link, null)
-		to_chat(user, span_notice("Successfully deleted OOC Extra."))
+		prefs.update_menu_data(user)
+		return
 	var/static/list/valid_extensions = list("jpg", "png", "jpeg", "gif", "mp4", "mp3")
 	if(!prefs.is_valid_headshot_link(user, new_extra_link, FALSE, valid_extensions))
-		new_extra_link = null
 		prefs.update_menu_data(user)
 		return
 

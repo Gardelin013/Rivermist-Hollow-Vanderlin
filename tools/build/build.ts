@@ -90,6 +90,7 @@ export const DmMapsIncludeTarget = new Juke.Target({
 
 // Bundles packed into the rsc; dm.exe never refreshes them inside an existing rsc.
 const RSC_PACKED_BUNDLES = [
+  'modular_rmh/code/modules/jobs/class_codex/rmh-class-codex.html',
   'tgui/public/tgui.bundle.js',
   'tgui/public/tgui.bundle.css',
   'tgui/public/tgui-panel.bundle.js',

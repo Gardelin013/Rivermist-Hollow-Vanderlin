@@ -26,6 +26,8 @@
 	. = ..()
 	var/turf/our_turf = get_turf(src)
 	for(var/obj/structure/water_pipe/pipe in our_turf)
+		if(!pipe.anchored)
+			continue
 		connected_pipe = pipe
 		break
 
@@ -33,6 +35,8 @@
 		for(var/direction in GLOB.cardinals)
 			var/turf/adjacent_turf = get_step(src, direction)
 			for(var/obj/structure/water_pipe/pipe in adjacent_turf)
+				if(!pipe.anchored)
+					continue
 				connected_pipe = pipe
 				break
 			if(connected_pipe)

@@ -95,7 +95,11 @@
 	return ITEM_INTERACT_SUCCESS
 
 /obj/item/reagent_containers/glass/proc/attack_on_liquids_turf(obj/item/reagent_containers/my_beaker, turf/T, mob/living/user, obj/effect/abstract/liquid_turf/liquids)
-	if(user.used_intent != /datum/intent/fill)
+	var/datum/liquid_group/pool = liquids?.liquid_group
+	if(!length(pool?.members))
+		return FALSE
+
+	if(user.used_intent?.type != INTENT_FILL)
 		return FALSE
 
 	if(!my_beaker.spillable)
@@ -108,7 +112,9 @@
 		to_chat(user, span_danger("You can't scoop up anything while it's on fire!"))
 		return FALSE
 
-	if(liquids.liquid_group.expected_turf_height == 1)
+	// Counted from the reagents: the group's own per-turf figure is stale until the subsystem next runs.
+	var/turf_share = pool.reagents.total_volume / length(pool.members)
+	if(turf_share < 1)
 		to_chat(user, span_danger("The puddle is too shallow to scoop anything up!"))
 		return FALSE
 
@@ -117,14 +123,8 @@
 		to_chat(user, span_danger("You can't fit any more liquids inside [my_beaker]!"))
 		return FALSE
 
-	var/desired_transfer = my_beaker.amount_per_transfer_from_this
-	if(desired_transfer > free_space)
-		desired_transfer = free_space
-
-	if(desired_transfer > liquids.liquid_group.reagents_per_turf)
-		desired_transfer = liquids.liquid_group.reagents_per_turf
-
-	liquids.liquid_group.trans_to_seperate_group(my_beaker.reagents, desired_transfer, liquids)
+	var/desired_transfer = min(my_beaker.amount_per_transfer_from_this, free_space, turf_share)
+	pool.trans_to_seperate_group(my_beaker.reagents, desired_transfer)
 	to_chat(user, span_notice("You scoop up around [UNIT_FORM_STRING(round(desired_transfer))] of liquids with [my_beaker]."))
 	user.changeNext_move(CLICK_CD_MELEE)
 

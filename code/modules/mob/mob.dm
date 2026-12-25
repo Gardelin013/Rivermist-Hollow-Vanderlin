@@ -445,6 +445,9 @@ GLOBAL_VAR_INIT(mobids, 1)
 		slot_priority = DEFAULT_SLOT_PRIORITY
 
 	for(var/slot in slot_priority)
+		// Jewellery only goes on talons when it is put there on purpose.
+		if(slot == ITEM_SLOT_SHOES && !(equipping.slot_flags & ITEM_SLOT_SHOES))
+			continue
 		if(equip_to_slot_if_possible(equipping, slot, FALSE, TRUE, TRUE, initial = initial)) //qdel_on_fail = 0; disable_warning = 1; redraw_mob = 1
 			return TRUE
 

@@ -14,6 +14,8 @@ GLOBAL_LIST_EMPTY(active_sieges)
 #define SIEGE_OCCUPY_TIME (3 MINUTES)
 /// Longest route, in steps, planned from the gathering point to the objective.
 #define SIEGE_ROUTE_MAX_STEPS 400
+/// Most nodes the route search may expand. A shut objective would otherwise have it search everything within SIEGE_ROUTE_MAX_STEPS.
+#define SIEGE_ROUTE_MAX_EXPANSIONS 20000
 /// Steps between march waypoints; raider pathing gives up past about a hundred tiles.
 #define SIEGE_ROUTE_LEG 30
 
@@ -161,9 +163,11 @@ GLOBAL_LIST_EMPTY(active_sieges)
 
 /// Waypoints every SIEGE_ROUTE_LEG steps along the raider's path to the objective, ending on it.
 /// A shut objective yields a path to the closest reachable turf, where the raiders start breaking in.
+/// The route avoids the same hazards as the raiders' own pathing, so they can follow it.
 /proc/plan_siege_route(mob/living/raider, turf/objective)
 	var/list/turf/path = get_path_to_closest_approach(raider, objective, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d),
-		SIEGE_ROUTE_MAX_STEPS, SIEGE_ROUTE_MAX_STEPS, 1, id = raider.ai_controller?.get_access())
+		SIEGE_ROUTE_MAX_STEPS, SIEGE_ROUTE_MAX_STEPS, 1, adjacent = TYPE_PROC_REF(/turf, reachable_turf_ai_safe),
+		id = raider.ai_controller?.get_access(), max_expansions = SIEGE_ROUTE_MAX_EXPANSIONS)
 	var/list/turf/route = list()
 	for(var/index in SIEGE_ROUTE_LEG to length(path) - SIEGE_ROUTE_LEG step SIEGE_ROUTE_LEG)
 		route += path[index]
@@ -295,4 +299,5 @@ GLOBAL_LIST_EMPTY(active_sieges)
 #undef SIEGE_STAGING_UNSEEN_RANGE
 #undef SIEGE_OCCUPY_TIME
 #undef SIEGE_ROUTE_MAX_STEPS
+#undef SIEGE_ROUTE_MAX_EXPANSIONS
 #undef SIEGE_ROUTE_LEG

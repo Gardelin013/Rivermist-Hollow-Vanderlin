@@ -130,7 +130,7 @@ export default {
     name: 'Name',
     description: 'Description',
     organDescription: 'Organ description',
-    nutrients: 'Nutrients',
+    nutrients: 'Fed',
     nutrientCost: 'Cost',
     interval: 'Interval',
     resourceDependent: 'Resource Dep',

@@ -86,6 +86,9 @@
 	playsound(src, 'sound/magic/demon_attack1.ogg', 60, TRUE)
 	qdel(src)
 
+/obj/structure/succubus_infernal_snare/mob_touched_down(mob/living/landed)
+	Crossed(landed)
+
 /datum/action/cooldown/spell/succubus_infernal_snare
 	name = "Lay Infernal Snare"
 	desc = "Bind a nearby patch of ground with a faint, single-use infernal snare."

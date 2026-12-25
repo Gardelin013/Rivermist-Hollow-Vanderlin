@@ -38,7 +38,7 @@
 		if(!current)
 			break
 		for(var/obj/structure/redstone/tripwire_hook/hook in current)
-			if(hook != src && !hook.connected_hook && hook.dir == REVERSE_DIR(dir))
+			if(hook.anchored && hook != src && !hook.connected_hook && hook.dir == REVERSE_DIR(dir))
 				establish_connection(hook)
 				return
 		tripwire_turfs += current

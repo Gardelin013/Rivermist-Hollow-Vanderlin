@@ -36,6 +36,14 @@
 /obj/structure/table/Destroy()
 	var/turf/table_turf = get_turf(src)
 	. = ..()
+	check_crawlers_left_behind(table_turf)
+
+/obj/structure/table/Moved(atom/old_loc, direction, forced)
+	. = ..()
+	if(isturf(old_loc))
+		check_crawlers_left_behind(old_loc)
+
+/obj/structure/table/proc/check_crawlers_left_behind(turf/table_turf)
 	for(var/mob/living/carbon/human/crawler in table_turf)
 		var/datum/component/table_crawl/crawl = crawler.GetComponent(/datum/component/table_crawl)
 		crawl?.check_cover()

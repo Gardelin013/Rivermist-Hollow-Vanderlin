@@ -12972,6 +12972,10 @@
 /obj/structure/door/iron/bars,
 /turf/open/floor/cobble/mossy,
 /area/outdoors/exposed/rmh/chapel)
+"bmB" = (
+/obj/structure/closet/crate/chest/shippingcrate,
+/turf/open/floor/cobble,
+/area/indoors/town/rmh/merchant)
 "bmJ" = (
 /turf/open/floor/ruinedwood/alizeria/tiles/wood4,
 /area/indoors/town/rmh/tavern)
@@ -22965,6 +22969,7 @@
 	dir = 2;
 	color = "#3b3b3b"
 	},
+/mob/living/simple_animal/town_banker/brigitta,
 /turf/open/floor/desert/deserttile/tilegreyblu,
 /area/indoors/town/rmh/bank)
 "fbk" = (
@@ -26393,6 +26398,7 @@
 	dir = 8
 	},
 /obj/structure/call_bell/guild_guard,
+/mob/living/simple_animal/silverface_merchant,
 /turf/open/floor/church,
 /area/indoors/town/rmh/merchant)
 "gsC" = (
@@ -31628,6 +31634,7 @@
 /obj/structure/stairs/stone{
 	dir = 4
 	},
+/obj/structure/fake_machine/elite_vault_depot,
 /turf/open/floor/concrete,
 /area/under/town/rmh/basement/bank)
 "ivx" = (
@@ -62953,6 +62960,10 @@
 /obj/machinery/light/fueled/torchholder/c,
 /turf/open/openspace,
 /area/indoors/town/rmh/cell)
+"utT" = (
+/mob/living/simple_animal/silverface_merchant,
+/turf/open/floor/sand,
+/area/outdoors/town/rmh)
 "utV" = (
 /obj/structure/fluff/walldeco/church/line{
 	dir = 1
@@ -154845,7 +154856,7 @@ poO
 poO
 bwS
 bUS
-bwS
+utT
 mdX
 jbQ
 dio
@@ -159999,7 +160010,7 @@ uAv
 kvU
 tlF
 oGZ
-kuT
+bmB
 kuT
 kuT
 kuT

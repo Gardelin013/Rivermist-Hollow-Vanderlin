@@ -37,6 +37,7 @@ GLOBAL_LIST_INIT(available_ui_styles, sortList(list(
 	var/atom/movable/screen/mana_over
 	var/atom/movable/screen/quad_intents/quad_intents
 	var/atom/movable/screen/give_intent/give_intent
+	var/atom/movable/screen/def_intent/def_intent
 	var/atom/movable/screen/fov_holder/fov_holder
 	var/atom/movable/screen/clock
 	var/atom/movable/screen/stress/stressies
@@ -207,6 +208,7 @@ GLOBAL_LIST_INIT(available_ui_styles, sortList(list(
 	mana_over = null
 	quad_intents = null
 	give_intent = null
+	def_intent = null
 	stressies = null
 	cmode_button = null
 	rmb_intent = null

@@ -13,6 +13,13 @@
 	accessory_type = /datum/sprite_accessory/wings/seelie/fairy
 	flight_for_species = list(SPEC_ID_SEELIE)
 
+/// A pixie of her true, small size weighs nothing worth mentioning.
+/obj/item/organ/wings/flight/seelie/is_effortless(mob/living/flier)
+	if(!ishuman(flier))
+		return FALSE
+	var/mob/living/carbon/human/pixie = flier
+	return pixie.seelie_scale_active && !pixie.seelie_has_grand_glamour()
+
 /obj/item/organ/wings/flight/seelie/afterattack(atom/target, mob/user, proximity)
 	if(!proximity || !ishuman(target))
 		return ..()

@@ -282,7 +282,7 @@
 	if(owner.body_position == LYING_DOWN)
 		dam += 15
 	if(user && (from_behind && user.m_intent == MOVE_INTENT_SNEAK && user.alpha <= 15))//From Dreamkeep -- Attacks from stealth should be much more likely to crit
-		if(user.mind && !HAS_TRAIT(owner, TRAIT_BLINDFIGHTING) && !user.has_status_effect(/datum/status_effect/debuff/stealthcd))
+		if(user.mind && !HAS_TRAIT(owner, TRAIT_BLINDFIGHTING) && !user.has_status_effect(/datum/status_effect/debuff/stealthcd) && (LAZYACCESS(modifiers, CRIT_MOD_SNEAK_ATTACK) || user.sneak_attack_roll(owner)))
 			var/sneakmult = GET_MOB_SKILL_VALUE_OLD(user, /datum/attribute/skill/misc/sneaking)
 			dam *= max(1,sneakmult)
 			dam += 15
@@ -364,7 +364,7 @@
 			if(owner.resting)
 				dam += 15
 			if(user && (from_behind && user.m_intent == MOVE_INTENT_SNEAK && user.alpha <= 15))//From Dreamkeep -- Attacks from stealth should be much more likely to crit
-				if(user.mind && !HAS_TRAIT(owner, TRAIT_BLINDFIGHTING) && !user.has_status_effect(/datum/status_effect/debuff/stealthcd))
+				if(user.mind && !HAS_TRAIT(owner, TRAIT_BLINDFIGHTING) && !user.has_status_effect(/datum/status_effect/debuff/stealthcd) && (LAZYACCESS(modifiers, CRIT_MOD_SNEAK_ATTACK) || user.sneak_attack_roll(owner)))
 					var/sneakmult = GET_MOB_SKILL_VALUE_OLD(user, /datum/attribute/skill/misc/sneaking)
 					dam *= max(1,sneakmult)
 					dam += 15

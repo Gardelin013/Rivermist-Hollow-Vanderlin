@@ -37,7 +37,6 @@
 
 	traits = list(
 		TRAIT_DODGEEXPERT,
-		TRAIT_DODGE_THROUGH_MOBS,
 		TRAIT_MEDIUMARMOR, // so they can dodge wearing their mask, these guys dont actually spawn with medium armor, they have to EARN it.
 		TRAIT_BLINDFIGHTING,
 	)

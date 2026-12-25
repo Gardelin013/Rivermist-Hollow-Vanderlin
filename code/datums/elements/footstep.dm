@@ -163,7 +163,7 @@
 		)
 
 	// NORMAL SHOES
-	else if ((humshoes && !humshoes?.is_barefoot) || feetCover)
+	else if ((source.shoes && !source.shoes.leaves_feet_bare()) || feetCover)
 		var/shoestep_type = prepared_steps[FOOTSTEP_MOB_SHOE]
 		if(!shoestep_type)
 			return

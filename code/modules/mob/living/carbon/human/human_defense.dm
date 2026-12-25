@@ -255,9 +255,6 @@
 		dna.species.on_hit(P, src)
 
 /mob/living/carbon/human/bullet_act(obj/projectile/P, def_zone = BODY_ZONE_CHEST)
-	if(dodge_projectile(P))
-		return BULLET_ACT_FORCE_PIERCE
-
 	// Duplicated from /mob/living/bullet_act so deflection outranks species/martial-art/reflect handling; safe to run twice.
 	if(guard_deflect_projectile(P))
 		return BULLET_ACT_BLOCK

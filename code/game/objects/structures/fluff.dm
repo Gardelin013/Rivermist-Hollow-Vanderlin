@@ -684,6 +684,9 @@
 
 /obj/structure/fluff/statue/proc/on_exit(datum/source, atom/movable/leaving, atom/new_location)
 	SIGNAL_HANDLER
+	// Fliers leave from the top.
+	if(leaving.movement_type & FLYING)
+		return
 	if(get_dir(leaving.loc, new_location) == dir)
 		leaving.Bump(src)
 		return COMPONENT_ATOM_BLOCK_EXIT

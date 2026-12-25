@@ -205,7 +205,7 @@ INITIALIZE_IMMEDIATE(/atom/movable/screen/lobby)
 		base_icon_state = "not_ready"
 	update_appearance(UPDATE_ICON)
 	SEND_SIGNAL(hud, COMSIG_HUD_PLAYER_READY_TOGGLE)
-	character_setup_push_lobby_menus()
+	character_setup_push_lobby_menus(new_player)
 
 ///Shown when the game has started
 /atom/movable/screen/lobby/button/join
@@ -287,8 +287,7 @@ INITIALIZE_IMMEDIATE(/atom/movable/screen/lobby)
 	if(!.)
 		return
 
-	var/datum/preferences/prefs = hud.mymob.client?.prefs
-	prefs?.lore_popup(hud.mymob)
+	hud.mymob.client?.do_rp_prompt()
 
 /atom/movable/screen/lobby/button/migration
 	name = "Migration"

@@ -1,0 +1,147 @@
+{
+	"lines": {
+		"greeting": {
+			"en": ["Good day. Looking for something from the list?", "Come in. Put your coin on the desk when you're ready.", "Hello. What can I get for you?"],
+			"ru": ["Добрый день. Ищете что-то по списку?", "Заходите. Монеты кладите на край стола, когда выберете.", "Здравствуйте. Что вам нужно?"]
+		},
+		"off_duty": {
+			"en": ["I'm off the counter for a bit. Check back later.", "Taking a short break right now.", "Counter's closed for a while. Catch me when I'm back."],
+			"ru": ["Я сейчас не за прилавком. Загляните попозже.", "У меня небольшой перерыв.", "Лавка пока закрыта. Подходите, когда вернусь."]
+		},
+		"sleeping": {
+			"en": ["*sleeps quietly*", "*breathes steadily in his sleep*"],
+			"ru": ["*тихо спит*", "*ровно дышит во сне*"],
+			"ru_female": ["*тихо спит*", "*ровно дышит во сне*"]
+		},
+		"coin_given": {
+			"en": ["Counted. Pick what you need from the list.", "Alright, got your coin here. Go ahead."],
+			"ru": ["Пересчитал. Выбирайте, что нужно.", "Хорошо, монеты у меня. Смотрите список."],
+			"ru_female": ["Пересчитала. Выбирайте, что нужно.", "Хорошо, монеты у меня. Смотрите список."]
+		},
+		"order_accepted": {
+			"en": ["Alright, give me a minute to check the crates in back.", "Got the list. I'll go fetch it from storage."],
+			"ru": ["Хорошо, минуту - схожу проверю ящики на складе.", "Записал. Сейчас принесу со склада."],
+			"ru_female": ["Хорошо, минуту - схожу проверю ящики на складе.", "Записала. Сейчас принесу со склада."]
+		},
+		"rummaging": {
+			"en": ["*looks through the crates*", "*checks the tags on a shipping crate*"],
+			"ru": ["*перебирает вещи в ящике*", "*сверяет бирки на ящиках*"]
+		},
+		"order_delivered": {
+			"en": ["Your order is ready. Take a look.", "Got it all from the back. Count it if you like."],
+			"ru": ["Ваш заказ готов. Посмотрите.", "Принёс со склада. Можете пересчитать."],
+			"ru_female": ["Ваш заказ готов. Посмотрите.", "Принесла со склада. Можете пересчитать."]
+		},
+		"order_busy": {
+			"en": ["One moment - finishing another order first."],
+			"ru": ["Минуту - я пока с другим заказом."]
+		},
+		"haggle_win": {
+			"en": ["Fair enough. I can knock a little off.", "Alright, let's settle at a lower price."],
+			"ru": ["Резонно. Могу немного уступить.", "Хорошо, пусть будет чуть дешевле."]
+		},
+		"haggle_crit": {
+			"en": ["Alright, you make a strong case. I'll drop it more than I meant to."],
+			"ru": ["Ладно, убедили. Скину больше, чем собирался."],
+			"ru_female": ["Ладно, убедили. Скину больше, чем собиралась."]
+		},
+		"haggle_fail": {
+			"en": ["No, I can't go that low. The price stands higher now.", "That's not a serious offer. I'll have to raise it for a while."],
+			"ru": ["Нет, ниже я не спущу. Теперь цена для вас выше.", "Так не пойдёт. Придётся накинуть сверху."],
+			"ru_female": ["Нет, ниже я не спущу. Теперь цена для вас выше.", "Так не пойдёт. Придётся накинуть сверху."]
+		},
+		"haggle_apology_win": {
+			"en": ["Alright, forget it. Back to the usual prices."],
+			"ru": ["Ладно, проехали. Возвращаю обычные цены."]
+		},
+		"haggle_apology_fail": {
+			"en": ["Maybe later. I'm not in the mood to re-figure it now."],
+			"ru": ["Как-нибудь позже. Пока оставлю как есть."]
+		},
+		"haggle_cooldown": {
+			"en": ["We already settled the terms for this hour."],
+			"ru": ["Мы уже обсудили цены на этот час."]
+		},
+		"haggle_refused": {
+			"en": ["The listed price stands. I won't haggle on this."],
+			"ru": ["Цена по списку не меняется. Торговаться не буду."]
+		},
+		"no_cash": {
+			"en": ["Not enough coin on the desk for that.", "Short a bit. Put the rest on the counter first."],
+			"ru": ["На столе не хватает монет.", "Немного не хватает. Доложите сначала."]
+		},
+		"sent_rest": {
+			"en": ["Alright. I'll step away for a bit.", "Understood. Going to take a breather."],
+			"ru": ["Хорошо. Отойду немного от прилавка.", "Понял. Пойду передохну."],
+			"ru_female": ["Хорошо. Отойду немного от прилавка.", "Поняла. Пойду передохну."]
+		},
+		"sent_sleep": {
+			"en": ["Alright, I'll turn in for a while. Call when you need me.", "Heading upstairs to rest. Wake me if the shop should open."],
+			"ru": ["Хорошо, пойду прилягу. Позовите, когда понадоблюсь.", "Пойду отдохну. Разбудите, если нужно открыть лавку."],
+			"ru_female": ["Хорошо, пойду прилягу. Позовите, когда понадоблюсь.", "Пойду отдохну. Разбудите, если нужно открыть лавку."]
+		},
+		"called_back": {
+			"en": ["Coming. Heading back to the desk.", "Alright, back to work."],
+			"ru": ["Иду. Возвращаюсь за прилавок.", "Хорошо, возвращаюсь к делу."]
+		},
+		"arrived_counter": {
+			"en": ["Back at the counter.", "I'm here. Shop's open."],
+			"ru": ["Я на месте.", "Вернулся за прилавок. Лавка открыта."],
+			"ru_female": ["Я на месте.", "Вернулась за прилавок. Лавка открыта."]
+		},
+		"prices_updated": {
+			"en": ["Noted. I'll update the ledger prices.", "Alright, new markup is set."],
+			"ru": ["Понял. Поправлю цены в книге.", "Хорошо, новую наценку учту."],
+			"ru_female": ["Поняла. Поправлю цены в книге.", "Хорошо, новую наценку учту."]
+		},
+		"goods_updated": {
+			"en": ["Got it. I'll stick to the updated list.", "Alright, only offering what's marked."],
+			"ru": ["Принято. Буду держать только отмеченный список.", "Хорошо, лишнего выставлять не стану."]
+		},
+		"payout": {
+			"en": ["Here's the shift take. The treasury already took its cut.", "Settled the box. Your share is here, tax went to the town."],
+			"ru": ["Вот выручка за смену. Долю казны уже отложил.", "Смену свёл. Твоя часть здесь, налог ушёл городу."],
+			"ru_female": ["Вот выручка за смену. Долю казны уже отложила.", "Смену свела. Твоя часть здесь, налог ушёл городу."]
+		},
+		"payout_empty": {
+			"en": ["Nothing in the box yet."],
+			"ru": ["В кассе пока пусто."]
+		},
+		"outlaw": {
+			"en": ["I can't serve someone on the Watch's list. Sorry."],
+			"ru": ["Извините, но по списку стражи я вас обслуживать не могу."]
+		},
+		"buyback_accept": {
+			"en": ["I'll put this in the crate and bring your coin."],
+			"ru": ["Уберу это в ящик и принесу расчёт."],
+			"ru_female": ["Уберу это в ящик и принесу расчёт."]
+		},
+		"buyback_done": {
+			"en": ["All put away. Here's your coin."],
+			"ru": ["Убрал в ящик. Вот расчёт."],
+			"ru_female": ["Убрала в ящик. Вот расчёт."]
+		},
+		"ambient_counter": {
+			"en": ["*flips a page in the ledger*", "*straightens a stack of notes*", "*leans slightly on the counter*", "Hmm... well now..."],
+			"ru": ["*перелистывает страницу в книге*", "*ровняет стопку записок*", "*спокойно опирается о край прилавка*", "Пу-пу-пу...", "М-да... хм-м-м..."]
+		},
+		"ambient_rest": {
+			"en": ["*stretches quietly*", "*looks out toward the street*", "*checks his coat pocket*", "Hmm..."],
+			"ru": ["*тихо разминает спину*", "*смотрит в сторону улицы*", "*проверяет карман камзола*", "М-да... тихо сегодня.", "Пу-пу-пу..."],
+			"ru_female": ["*тихо разминает спину*", "*смотрит в сторону улицы*", "*поправляет подол*", "М-да... тихо сегодня.", "Пу-пу-пу..."]
+		},
+		"ambient_sleep": {
+			"en": ["*sleeps quietly*", "*turns over in his sleep*"],
+			"ru": ["*тихо спит*", "*переворачивается во сне*"],
+			"ru_female": ["*тихо спит*", "*переворачивается во сне*"]
+		},
+		"gift_loved": {
+			"en": ["Oh... thank you. That's genuinely kind of you.", "I appreciate that. I'll keep it right here behind the desk."],
+			"ru": ["О... спасибо. Приятно, нечасто так радуют.", "Благодарю. Отложу это себе за прилавок."]
+		},
+		"gift_ignored": {
+			"en": ["I don't really need that, thanks."],
+			"ru": ["Мне это ни к чему, спасибо."]
+		}
+	}
+}

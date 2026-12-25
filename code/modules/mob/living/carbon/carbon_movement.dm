@@ -14,7 +14,8 @@
 
 		// Buckled mobs are dragged through Move() by whatever carries them. Sprint intent while mounted
 		// spurs the animal into a gallop rather than moving your own legs, so the fatigue is the mount's.
-		var/sprinting = (m_intent == MOVE_INTENT_RUN) && !buckled
+		// Fliers pay for their speed through the flight.
+		var/sprinting = (m_intent == MOVE_INTENT_RUN) && !buckled && !HAS_TRAIT(src, TRAIT_ON_THE_WING)
 
 		if(HAS_TRAIT(src, TRAIT_NOHUNGER))
 			set_nutrition(NUTRITION_LEVEL_FED - 1)	//just less than feeling vigorous
