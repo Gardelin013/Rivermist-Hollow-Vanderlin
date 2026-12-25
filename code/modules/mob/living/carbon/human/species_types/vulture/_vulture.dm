@@ -16,6 +16,7 @@
 /datum/species/medicator
 	name = "Kenku"
 	id = SPEC_ID_MEDICATOR
+	desc_scent = list("feathers", "swamp reeds", "fish")
 	changesource_flags = WABBAJACK
 
 	meat = list(/obj/item/reagent_containers/food/snacks/meat/strange/inhumen = 1)

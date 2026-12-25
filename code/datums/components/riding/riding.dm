@@ -136,7 +136,7 @@
 	SIGNAL_HANDLER
 
 	var/atom/movable/movable_parent = parent
-	if (isnull(dir))
+	if(isnull(dir) || (oldloc && isliving(movable_parent)))
 		dir = movable_parent.dir
 	for (var/m in riders.Copy())
 		var/mob/buckled_mob = m
@@ -191,8 +191,9 @@
 	var/atom/movable/carrier = parent
 	if(carrier.buckle_dir != BUCKLE_MATCH_DIR)
 		dir = carrier.buckle_dir
-	if(rider.dir != dir)
-		rider.setDir(dir)
+	var/facing = (reverse_seat || carry_in_front) ? turn(dir, 180) : dir
+	if(rider.dir != facing)
+		rider.setDir(facing)
 
 	var/list/diroffsets = get_rider_offsets_and_layers(passindex, rider)?["[dir]"]
 	var/x_offset = GET_X_OFFSET(diroffsets)
@@ -314,8 +315,7 @@
 /// Called when our vehicle loses a movement trait, so we can remove it from the riders
 /datum/component/riding/proc/on_movement_type_trait_loss(atom/movable/source, trait)
 	SIGNAL_HANDLER
-	var/atom/movable/movable_parent = parent
-	for (var/mob/rider in movable_parent.buckled_mobs)
+	for (var/mob/rider in riders)
 		REMOVE_TRAIT(rider, trait, REF(src))
 
 /datum/component/riding/proc/force_unbuckle(atom/movable/source, mob/living/living_hitter)

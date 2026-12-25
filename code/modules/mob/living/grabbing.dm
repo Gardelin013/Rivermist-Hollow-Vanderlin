@@ -142,6 +142,22 @@
 			return 1
 	return ..()
 
+/obj/item/grabbing/proc/show_grab_balloon()
+	if(QDELETED(src) || !isliving(grabbed) || !isliving(grabbee) || grabbed == grabbee || isitem(sublimb_grabbed))
+		return
+	if(!(src in grabbee.held_items) && !(istype(src, /obj/item/grabbing/bite) && grabbee.mouth == src))
+		return
+	var/mob/living/victim = grabbed
+	var/label = grab_state >= GRAB_AGGRESSIVE ? "tight grab!" : "grabbed!"
+	var/color = grab_state >= GRAB_AGGRESSIVE ? "#e57373" : "#ffd966"
+	var/location_name
+	if(istext(sublimb_grabbed))
+		location_name = parse_zone(sublimb_grabbed)
+	var/generic_text = "<font color='[color]'>[label]</font>"
+	var/detailed_text = location_name ? "<font color='[color]'>[html_encode(location_name)] [label]</font>" : generic_text
+	victim.balloon_alert(grabbee, HAS_TRAIT(grabbee, TRAIT_COMBAT_AWARE) ? detailed_text : generic_text, balloon_flag = DISABLE_BALLOON_COMBAT, follow_dance = TRUE)
+	victim.balloon_alert(victim, HAS_TRAIT(victim, TRAIT_COMBAT_AWARE) ? detailed_text : generic_text, balloon_flag = DISABLE_BALLOON_COMBAT, follow_dance = TRUE)
+
 /obj/item/grabbing/proc/update_hands(mob/user)
 	if(!user)
 		return
@@ -197,7 +213,7 @@
 		if(stop_pull)
 			grabbee.stop_pulling()
 			for(var/mob/M as anything in grabbee.buckled_mobs)
-				if(M == grabbed)
+				if(M == grabbed && M != grabbee.lower_passenger)
 					grabbee.unbuckle_mob(M, force = TRUE)
 
 	// A grab still waiting for collection would otherwise keep both mobs from collecting.

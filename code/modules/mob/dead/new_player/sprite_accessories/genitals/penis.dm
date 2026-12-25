@@ -1,7 +1,8 @@
 #define TAUR_PENIS_ICON 'modular_rmh/icons/mob/sprite_accessory/genitals/taur_penis_onmob.dmi'
+#define PINTLE_ICON 'modular_rmh/icons/mob/sprite_accessory/genitals/pintle.dmi'
 
 /datum/sprite_accessory/genitals/penis
-	icon = 'modular_rmh/icons/mob/sprite_accessory/genitals/pintle.dmi'
+	icon = PINTLE_ICON
 	color_keys = 2
 	color_key_names = list("Member", "Skin")
 	relevant_layers = list(BODY_BEHIND_LAYER, BODY_ADJ_MID_LAYER)
@@ -27,8 +28,27 @@
 	shift_for_taur(appearance_list)
 	return appearance_list
 
+/// The special sizes for species with their own sheet are also in pintle.dmi.
+/datum/sprite_accessory/genitals/penis/get_icon(obj/item/organ/organ, obj/item/bodypart/bodypart, mob/living/carbon/owner)
+	var/obj/item/organ/genitals/penis/penis = organ
+	if(icon != PINTLE_ICON && istype(penis))
+		var/size = penis.get_shown_organ_size()
+		if(size == TINY_PENIS_SIZE || size >= MASSIVE_PENIS_SIZE)
+			return PINTLE_ICON
+	return ..()
+
 /datum/sprite_accessory/genitals/penis/adjust_appearance_list(list/appearance_list, obj/item/organ/organ, obj/item/bodypart/bodypart, mob/living/carbon/owner)
 	gender_genitals_adjust(appearance_list, organ, bodypart, owner, OFFSET_PENIS)
+
+/// Some choices share art at sizes 1–3 but have distinct tiny and large drawings.
+/datum/sprite_accessory/genitals/penis/proc/get_special_shape(obj/item/organ/genitals/penis/penis)
+	if(icon_state == "barbknot" && penis.penis_type == PENIS_TYPE_BARBED)
+		return "barbed"
+	if(istype(src, /datum/sprite_accessory/genitals/penis/tapered_mammal))
+		return "tapered_mammal"
+	if(istype(src, /datum/sprite_accessory/genitals/penis/ovipositor))
+		return "ovipositor"
+	return icon_state
 
 /datum/sprite_accessory/genitals/penis/get_icon_state(obj/item/organ/organ, obj/item/bodypart/bodypart, mob/living/carbon/owner)
 	var/obj/item/organ/genitals/penis/penis = organ
@@ -44,10 +64,17 @@
 					return "slit_1"
 				else
 					return "slit_2"
-	if(penis.erect_state == ERECT_STATE_HARD)
-		return "[icon_state]_[penis.get_shown_organ_size()]_erect"
-	else
-		return "[icon_state]_[penis.get_shown_organ_size()]"
+	var/size = penis.get_shown_organ_size()
+	var/erect = penis.erect_state == ERECT_STATE_HARD
+	var/shape = (size == TINY_PENIS_SIZE || size >= MASSIVE_PENIS_SIZE) ? get_special_shape(penis) : icon_state
+	var/state = "[shape]_[size][erect ? "_erect" : ""]"
+	// A lower pelvis leaves only seven rows below the attachment point.
+	if(size >= MAX_PENIS_SIZE && ishuman(owner))
+		var/list/offsets = owner.get_genital_offsets()
+		var/list/offset = LAZYACCESS(offsets, OFFSET_PENIS)
+		if(offset && offset[2] <= -4 && icon_exists(PINTLE_ICON, "[state]_short_ADJ_1"))
+			return "[state]_short"
+	return state
 
 /datum/sprite_accessory/genitals/penis/proc/get_taur_icon_state(obj/item/organ/organ, mob/living/carbon/owner)
 	if(!is_taur_owner(owner) || !istype(organ, /obj/item/organ/genitals/penis))
@@ -61,12 +88,18 @@
 			if(SHEATH_TYPE_SLIT)
 				return "m_penis_slit_1_BEHIND"
 
+	var/size = penis.get_shown_organ_size()
+	// Keep the same body layer as Small for shapes without a dedicated taur pose.
 	var/taur_shape = get_taur_shape_name()
+	if(size >= MASSIVE_PENIS_SIZE || (size == TINY_PENIS_SIZE && taur_shape))
+		taur_shape = get_special_shape(penis)
+	if(taur_shape == "human")
+		taur_shape = "plain"
 	if(!taur_shape)
 		return null
 
 	var/arousal_state = (penis.erect_state == ERECT_STATE_HARD) ? 1 : 0
-	return "m_penis_[taur_shape]_[penis.get_shown_organ_size()]_[arousal_state]_BEHIND"
+	return "m_penis_[taur_shape]_[size]_[arousal_state]_BEHIND"
 
 /datum/sprite_accessory/genitals/penis/proc/get_taur_shape_name()
 	switch(icon_state)
@@ -172,3 +205,4 @@
 	default_colors = list("C52828", "C52828")
 
 #undef TAUR_PENIS_ICON
+#undef PINTLE_ICON

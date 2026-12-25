@@ -106,6 +106,7 @@ SUBSYSTEM_DEF(season)
 /// The holiday whose decorations stand now, as a /datum/decor_holiday, or null when there is none.
 /// It follows the real date unless the config or the Set Holiday Decorations verb says otherwise.
 /datum/controller/subsystem/season/proc/get_active_holiday()
+	RETURN_TYPE(/datum/decor_holiday)
 	for(var/id in GLOB.decor_holidays)
 		if(is_decor_holiday_active(id))
 			return GLOB.decor_holidays[id]

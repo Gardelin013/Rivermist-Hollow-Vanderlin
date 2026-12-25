@@ -629,6 +629,15 @@
 	name = "Town Hall"
 	first_time_text = "TOWN HALL"
 
+/area/indoors/town/rmh/town_hall/office
+	name = "Town Hall - Office"
+
+/area/indoors/town/rmh/town_hall/chamber1
+	name = "Town Hall - Burgomaster Chamber"
+
+/area/indoors/town/rmh/town_hall/office
+	name = "Town Hall - Office"
+
 /area/indoors/town/rmh/chapel
 	name = "The Town Chapel"
 	first_time_text = "THE TOWN CHAPEL"
@@ -1220,6 +1229,9 @@
 	background_track_dusk = 'sound/music/area/catacombs.ogg'
 	background_track_night = 'sound/music/area/catacombs.ogg'
 	soundenv = 5
+
+/area/under/town/rmh/basement/townhall/erp
+	name = "erp podval"
 
 /area/under/town/rmh/basement/artificer
 	name = "artificer's basement"

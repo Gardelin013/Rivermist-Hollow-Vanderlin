@@ -9,6 +9,8 @@
 	Many are feared as raiders in frontier tales, yet just as many live as hunters, scouts, sellswords, and clanless wanderers in the wider world. \
 	They are rough-humored, hard to cow, and dangerous up close once teeth and claws are in play."
 
+	desc_scent = list("musk", "old blood", "damp dog")
+
 	use_titles = FALSE
 	use_skintones = TRUE
 	skin_tone_wording = "Fur Color"
@@ -34,8 +36,8 @@
 	)
 
 	order_num = 36
-	soundpack_m = /datum/voicepack/gnoll_champion
-	soundpack_f = /datum/voicepack/gnoll_champion
+	soundpack_m = /datum/voicepack/gnoll
+	soundpack_f = /datum/voicepack/gnoll
 
 	offset_features_m = list(
 		OFFSET_RING = list(0,1),\

@@ -99,9 +99,6 @@
 		choice.reset_accessory_colors(src, entry)
 		choice.randomize_entry(entry, src)
 
-	if(pref_species.forced_taur && length(pref_species.allowed_taur_types))
-		write_preference(/datum/preference/choiced/taur_type, pick(pref_species.allowed_taur_types))
-	else if(!(read_preference(/datum/preference/choiced/taur_type) in pref_species.allowed_taur_types))
-		write_preference(/datum/preference/choiced/taur_type, null)
+	write_preference(/datum/preference/choiced/taur_type, selected_taur_body())
 	validate_body_markings()
 	validate_descriptors()

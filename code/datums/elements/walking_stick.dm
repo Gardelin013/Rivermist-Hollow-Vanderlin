@@ -16,6 +16,8 @@
 			var/mob/living/living_mob = atom_source.loc
 			REMOVE_TRAIT(living_mob, TRAIT_NO_LEG_AID, REF(src))
 			living_mob.update_limbless_locomotion()
+			if(living_mob.has_taur_limp())
+				living_mob.update_limbless_movespeed_mod()
 
 /datum/element/walking_stick/proc/equippedChanged(datum/source, mob/living/user, slot)
 	if(!istype(user))
@@ -26,3 +28,5 @@
 	else
 		REMOVE_TRAIT(user, TRAIT_NO_LEG_AID, REF(src))
 	user.update_limbless_locomotion()
+	if(user.has_taur_limp())
+		user.update_limbless_movespeed_mod()

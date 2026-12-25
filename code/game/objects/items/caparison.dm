@@ -17,6 +17,11 @@
 	var/list/valid_animal_types = list(/mob/living/simple_animal/hostile/retaliate/saiga)
 
 /obj/item/caparison/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
+	if(ishuman(interacting_with))
+		var/mob/living/carbon/human/wearer = interacting_with
+		var/obj/item/bodypart/taur/body = wearer.get_taur_tail()
+		if(body)
+			return body.fit_gear(src, user) ? ITEM_INTERACT_SUCCESS : ITEM_INTERACT_BLOCKING
 	if(!istype(interacting_with, /mob/living/simple_animal))
 		return NONE
 

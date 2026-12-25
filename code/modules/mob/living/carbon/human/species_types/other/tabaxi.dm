@@ -4,6 +4,7 @@
 /datum/species/tabaxi
 	name = "Tabaxi"
 	id = SPEC_ID_TABAXI
+	desc_scent = list("warm fur", "cat musk", "sunlit dust")
 
 	changesource_flags = WABBAJACK
 

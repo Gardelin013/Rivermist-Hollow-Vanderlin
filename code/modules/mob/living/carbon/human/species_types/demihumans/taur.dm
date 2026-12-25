@@ -4,6 +4,7 @@
 /datum/species/taur_kin
 	name = "Taur-Kin"
 	id = SPEC_ID_TAUR_KIN
+	desc_scent = list("wet hide", "hay", "forest musk")
 
 	desc = "Taur-Kins are a highly diverse and varied group of people, the majority of which are descendants of the \
 	first followers of Silvanus who rejected civilization in favour of the deep forests. However, some came from \
@@ -70,6 +71,25 @@
 		/obj/item/bodypart/taur/insect,
 		/obj/item/bodypart/taur/jdeer,
 		/obj/item/bodypart/taur/goat,
+		/obj/item/bodypart/taur/orca,
+		/obj/item/bodypart/taur/biglegs,
+		/obj/item/bodypart/taur/biglegsstanced,
+		/obj/item/bodypart/taur/bunny,
+		/obj/item/bodypart/taur/spider/weaver,
+		/obj/item/bodypart/taur/equine,
+		/obj/item/bodypart/taur/cow,
+		/obj/item/bodypart/taur/lizard,
+		/obj/item/bodypart/taur/tent,
+		/obj/item/bodypart/taur/slug,
+		/obj/item/bodypart/taur/wolf,
+		/obj/item/bodypart/taur/alraune,
+		/obj/item/bodypart/taur/frog,
+		/obj/item/bodypart/taur/fatwolf,
+		/obj/item/bodypart/taur/fatfeline,
+		/obj/item/bodypart/taur/altnagatailmaw,
+		/obj/item/bodypart/taur/fatnaga,
+		/obj/item/bodypart/taur/mammoth,
+		/obj/item/bodypart/taur/satyr,
 	)
 
 	inherent_biotypes = MOB_ORGANIC|MOB_HUMANOID

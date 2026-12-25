@@ -343,12 +343,18 @@
 	if(. && !special && istype(C?.dna?.species, /datum/species/ooze))
 		qdel(src)
 
-/obj/item/bodypart/taur/drop_limb(special) //copypasta
+/obj/item/bodypart/taur/drop_limb(special)
 	var/mob/living/carbon/C = owner
 	. = ..()
-	if(C && !special)
-		if(HAS_TRAIT_FROM(C, TRAIT_PONYGIRL_RIDEABLE, BODY_ZONE_TAUR))
-			REMOVE_TRAIT(C, TRAIT_PONYGIRL_RIDEABLE, BODY_ZONE_TAUR)
+	if(!. || !C)
+		return
+	if(HAS_TRAIT_FROM(C, TRAIT_PONYGIRL_RIDEABLE, BODY_ZONE_TAUR))
+		C.unbuckle_all_mobs(force = TRUE)
+		REMOVE_TRAIT(C, TRAIT_PONYGIRL_RIDEABLE, BODY_ZONE_TAUR)
+	release_taur_gear(C)
+	if(!special)
+		if(istype(C.dna?.species, /datum/species/ooze))
+			C.lost_ooze_body = list(type, taur_color, taur_markings, taur_tertiary)
 		if(C.legcuffed)
 			C.legcuffed.forceMove(C.drop_location())
 			C.legcuffed.dropped(C)

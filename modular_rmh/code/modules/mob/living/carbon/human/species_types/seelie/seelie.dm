@@ -48,6 +48,7 @@
 	id = SPEC_ID_SEELIE
 	changesource_flags = WABBAJACK
 	desc = "Pixies are tiny fae wanderers whose size, speed, and knack for gentle magic let them slip through the world where larger folk cannot. Their bodies are delicate and their wings are essential, but in return they move with uncanny grace."
+	desc_scent = list("nectar", "sweet pollen", "berries")
 
 	native_language = "Common"
 

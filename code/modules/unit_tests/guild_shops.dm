@@ -88,6 +88,52 @@
 	TEST_ASSERT_EQUAL(result["error"], "no_funds", "Reselling one item must drain the shop, not create coin.")
 	TEST_ASSERT(clerk.shift_earnings >= 0, "The earnings must never go below zero.")
 
+/// The cutoff applies per item, before any bonuses and again after the seller confirms.
+/datum/unit_test/guild_clerk/buyback_minimum/Run()
+	open_shop()
+	clerk.shift_earnings = 100
+	clerk.personality.buyback_mult = 2
+	var/obj/item/cheap = put_on_counter(/obj/item/weapon/knife, 2)
+	put_on_counter(/obj/item/weapon/knife, 1)
+	put_on_counter(/obj/item/weapon/knife, 0)
+	var/list/result = clerk.start_buyback_order(customer)
+	TEST_ASSERT_EQUAL(result["error"], "no_items", "Cheap items must not qualify together or with a bonus.")
+	TEST_ASSERT_EQUAL(clerk.shift_earnings, 100, "Refusing cheap goods must not reserve funds.")
+
+	var/obj/item/good = put_on_counter(/obj/item/weapon/knife, 3)
+	var/list/quote = clerk.get_table_buyback_quote(customer)
+	var/list/items = quote["items"]
+	TEST_ASSERT(length(items) == 1 && (good in items), "Only the item worth 3 should qualify.")
+	good.sellprice = 2
+	result = clerk.start_buyback_order(customer, quote)
+	TEST_ASSERT(!result["ok"], "A stale quote must not bypass the cutoff.")
+	TEST_ASSERT_EQUAL(clerk.shift_earnings, 100, "The stale quote must release its reserve.")
+	TEST_ASSERT_EQUAL(good.loc, counter, "Repriced goods must stay on the counter.")
+	TEST_ASSERT_EQUAL(cheap.loc, counter, "Cheap goods must stay on the counter.")
+
+/// Only a specialist can appraise unpriced books and instruments. The quote survives pickup.
+/datum/unit_test/guild_clerk/seraphina_buyback/Run()
+	open_shop()
+	var/obj/item/book/book = put_on_counter(/obj/item/book, 0)
+	var/obj/item/instrument/lute/lute = put_on_counter(/obj/item/instrument/lute, 0)
+	var/obj/item/cheap = put_on_counter(/obj/item/weapon/knife, 2)
+	TEST_ASSERT_EQUAL(clerk.get_table_buyback_quote(customer)["total"], 0, "A regular clerk must still apply the cutoff.")
+
+	qdel(clerk.personality)
+	clerk.personality = new /datum/clerk_personality/seraphina()
+	clerk.shift_earnings = 1000
+	var/list/quote = clerk.get_table_buyback_quote(customer)
+	var/list/items = quote["items"]
+	TEST_ASSERT(items[book] >= 20 && items[book] <= 34, "An ordinary book must get Seraphina's flat offer.")
+	var/datum/supply_pack/instruments/lute/pack = /datum/supply_pack/instruments/lute
+	TEST_ASSERT_EQUAL(items[lute], round(initial(pack.cost) * clerk.personality.buyback_mult * 1.25), "The music bonus needs a nonzero base.")
+	TEST_ASSERT(!(cheap in items), "Specialty prices must not apply to ordinary cheap goods.")
+	var/list/result = clerk.start_buyback_order(customer, quote)
+	TEST_ASSERT(result["ok"], "The clerk must accept the book and lute at pickup.")
+	finish_trip()
+	TEST_ASSERT(book.loc == crate && lute.loc == crate && cheap.loc == counter, "Only the quoted goods should move.")
+	TEST_ASSERT_EQUAL(coins_handed_over(), quote["total"], "The book's price must not be rerolled.")
+
 /// The clerk buys only what the seller may sell, and never a full bag.
 /datum/unit_test/guild_clerk/buyback_goods/Run()
 	open_shop()
@@ -202,12 +248,64 @@
 	TEST_ASSERT(crate.try_auto_deliver(), "Bare shelves must take the crate at once.")
 	TEST_ASSERT_EQUAL(sold.stock, sold.starting_stock, "The crate must refill the shelves.")
 
+/// Exercise the types the counter actually sells, including the worn helmet's blood mask.
+/datum/unit_test/guild_armory/Run()
+	var/datum/elite_shop_catalog/catalog = get_elite_shop_catalog()
+	var/datum/elite_shop_offer/arm_coat = catalog.get_offer("arm_coat")
+	var/obj/item/clothing/coat = allocate(arm_coat.item_path)
+	TEST_ASSERT(!length(ALL_EXCEPT_BLUNT - coat.prevent_crits), "The coat must protect against the same criticals as steel plate.")
+	var/datum/elite_shop_offer/wep_skikudic = catalog.get_offer("wep_skikudic")
+	var/obj/item/weapon/flail/flail = allocate(wep_skikudic.item_path)
+	TEST_ASSERT((flail.slot_flags & ITEM_SLOT_BACK) && !(flail.resistance_flags & FLAMMABLE), "The greatflail must be wearable on the back and nonflammable.")
+	TEST_ASSERT_EQUAL(flail.anvilrepair, /datum/attribute/skill/craft/weapon_repair, "The greatflail needs a weaponsmith.")
+	var/datum/elite_shop_offer/arm_barbaric = catalog.get_offer("arm_barbaric")
+	var/obj/item/clothing/head/helm = allocate(arm_barbaric.item_path)
+	TEST_ASSERT(icon_exists(helm.bloody_icon, helm.bloody_icon_state), "The stechhelm needs a blood mask.")
+	var/icon/mask = icon(helm.bloody_icon, helm.bloody_icon_state)
+	TEST_ASSERT(mask.Width() == helm.worn_x_dimension && mask.Height() == helm.worn_y_dimension, "The blood mask must match the worn stechhelm.")
+
+/// The set is a single purchase, even if there's enough cash for two.
+/datum/unit_test/guild_clerk/knight_kit/Run()
+	var/turf/spot = run_loc_floor_bottom_left
+	customer = make_customer(spot)
+	var/obj/structure/fake_machine/elite_vault_depot/depot = allocate(/obj/structure/fake_machine/elite_vault_depot, get_step(spot, NORTH))
+	var/datum/elite_shop_catalog/catalog = get_elite_shop_catalog()
+	var/datum/elite_shop_offer/kit = catalog.get_offer("arm_knight_kit")
+	TEST_ASSERT_EQUAL(kit.starting_stock, 1, "One set per shipment.")
+	depot.counter.customer_cash[REF(customer)] = 7000
+	TEST_ASSERT_NULL(depot.counter.try_buy(customer, kit.id, 3500), "Could not buy a knight's kit.")
+	TEST_ASSERT_EQUAL(depot.counter.try_buy(customer, kit.id, 3500), "out_of_stock", "The same set sold twice.")
+	TEST_ASSERT_EQUAL(depot.counter.get_cash(customer), 3500, "The set must only cost 3500 amna.")
+	depot.counter.customer_cash.Cut()
+	catalog.restock_standard_offers()
+	TEST_ASSERT_EQUAL(kit.stock, 1, "Restock must replace one set.")
+	var/obj/item/knight_kit/box = locate() in customer
+	TEST_ASSERT_NOTNULL(box, "Missing sealed kit.")
+	box.attack_self(customer)
+	TEST_ASSERT(QDELETED(box), "Unpacking must consume the seal.")
+	var/list/parts = list(
+		/obj/item/clothing/head/helmet/visored/sallet/burgeonet,
+		/obj/item/clothing/armor/plate/full/legacy,
+		/obj/item/clothing/wrists/bracers/armharness,
+		/obj/item/clothing/gloves/plate,
+		/obj/item/clothing/pants/platelegs/poleyns,
+	)
+	for(var/obj/item/clothing/piece in spot)
+		TEST_ASSERT(piece.type in parts, "Unexpected or duplicate kit item [piece.type].")
+		if(istype(piece, /obj/item/clothing/armor/plate/full/legacy))
+			TEST_ASSERT_EQUAL(piece.name, initial(piece.name), "The kit must keep the original Luskanian name.")
+		parts -= piece.type
+		qdel(piece)
+	TEST_ASSERT_EQUAL(length(parts), 0, "Missing kit pieces.")
+
 /// Every guild NPC has a name and a full set of lines in both languages.
 /datum/unit_test/guild_npc_texts/Run()
 	var/list/files = list("clerk")
 	for(var/datum/guild_persona/path as anything in subtypesof(/datum/clerk_personality) + subtypesof(/datum/banker_personality))
 		var/datum/guild_persona/persona = new path()
 		files += persona.id
+		TEST_ASSERT(persona.coin_voice && persona.approval_voice && persona.refusal_voice, "[persona.id] lacks transaction sounds.")
+		TEST_ASSERT(length(persona.idle_voices), "[persona.id] lacks idle sounds.")
 		for(var/lang in list("en", "ru"))
 			for(var/key in list("name", "title", "desc"))
 				TEST_ASSERT(length(persona.get_text(key, lang)), "[persona.id] has no [lang] [key].")

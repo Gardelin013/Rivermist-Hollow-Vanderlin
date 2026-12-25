@@ -273,7 +273,8 @@
 	proposal_controller = null
 	scene = controller.scene
 
-	if(!scene.add_action(src))
+	// Roll only on acceptance, before registration would require running on_finish.
+	if(massive_pintle_entry_failed() || !scene.add_action(src))
 		scene = null
 		remote_context = null
 		action_user = null
@@ -329,8 +330,7 @@
 
 	while(is_runtime_active())
 		// Positive tires: stamina counts fatigue accumulated, so a cost adds to it.
-		var/stamina_cost = src.stamina_cost * get_stamina_cost_multiplier() * SEX_STAMINA_MODIFIER
-		if(!action_user.adjust_stamina(stamina_cost))
+		if(!action_user.adjust_stamina(get_cycle_stamina_cost()))
 			break
 
 		if(should_auto_clench())
@@ -504,6 +504,12 @@
 			return 3.75
 	return 1.5
 
+/// Only the active participant pays stamina for a cycle.
+/datum/sex_action/proc/get_cycle_stamina_cost()
+	if(uses_tiny_pintle_of(action_user))
+		return TINY_PINTLE_STAMINA_COST
+	return stamina_cost * get_stamina_cost_multiplier() * SEX_STAMINA_MODIFIER
+
 /datum/sex_action/proc/get_stamina_cost_multiplier()
 	switch(force)
 		if(SEX_FORCE_LOW)
@@ -585,6 +591,7 @@
 	effect_context.force = action_force
 	effect_context.speed = action_speed
 	effect_context.resistance = resistance
+	effect_context.apply_pintle_sizes()
 	var/list/effects = collect_sex_action_effects(effect_context)
 	for(var/datum/sex_action_effect/effect as anything in effects)
 		effect.modify_action(effect_context)
@@ -765,6 +772,10 @@
  */
 /datum/sex_action/proc/can_continue(mob/living/user, mob/living/target)
 	SHOULD_CALL_PARENT(TRUE)
+	// A build can change while the action is running.
+	var/mob/living/receiver = get_massive_pintle_receiver(user, target)
+	if(receiver?.blocks_massive_pintle_from(receiver == user ? target : user))
+		return FALSE
 	// A device fitted mid-action, such as a pump, ends it.
 	return !get_blocked_organ_slot(user, target)
 
@@ -955,6 +966,9 @@
 		if(!user_penis)
 			to_chat(user, span_warning("You don't have a penis to use!"))
 			return FALSE
+		// A pressing action can retry storage without a new proposal.
+		if(user != target && is_orifice_penetration() && user_penis.is_massive_pintle() && target.blocks_massive_pintle_from(user))
+			return FALSE
 
 		// Create fake variant instead of removing real penis
 		item_to_store = user_penis.create_fake_variant(user)
@@ -974,50 +988,39 @@
 
 	// Try to fit it in the hole
 	var/success = SEND_SIGNAL(target_o, COMSIG_BODYSTORAGE_TRY_INSERT, item_to_store, STORAGE_LAYER_INNER, use_force)
+	// Moving an existing item deeper does not insert the new one. Retry once after a successful swap.
+	var/retry_insert = success == INSERT_FEEDBACK_STUFFED && use_force && prob(50)
+	if(retry_insert || (success == INSERT_FEEDBACK_OK_FORCE && prob(15)))
+		var/swap_result = SEND_SIGNAL(target_o, COMSIG_BODYSTORAGE_SWAP_LAYERS_RAND, STORAGE_LAYER_INNER, STORAGE_LAYER_DEEP, use_force)
+		if(swap_result == INSERT_FEEDBACK_OK_FORCE || swap_result == INSERT_FEEDBACK_OK || swap_result == INSERT_FEEDBACK_ALMOST_FULL)
+			if(self)
+				to_chat(user, spanify_force("Something inside my [hole_id] slips deeper!"))
+			else
+				user.visible_message(spanify_force("Something inside [target]'s [hole_id] slips deeper!"))
+			if(retry_insert)
+				success = SEND_SIGNAL(target_o, COMSIG_BODYSTORAGE_TRY_INSERT, item_to_store, STORAGE_LAYER_INNER, use_force)
 	switch(success)
-		if(INSERT_FEEDBACK_OK_FORCE)
-			if(prob(15))
-				var/stuffed_res = SEND_SIGNAL(target_o, COMSIG_BODYSTORAGE_SWAP_LAYERS_RAND, STORAGE_LAYER_INNER, STORAGE_LAYER_DEEP, use_force)
-				if(stuffed_res == INSERT_FEEDBACK_OK_FORCE || stuffed_res == INSERT_FEEDBACK_OK)
-					if(self)
-						to_chat(user, spanify_force("Something inside my [hole_id] slips deeper!"))
-					else
-						user.visible_message(spanify_force("Something inside [target]'s [hole_id] slips deeper!"))
 		if(INSERT_FEEDBACK_ALMOST_FULL)
 			if(self)
 				to_chat(user, spanify_force("I feel like my [hole_id] can just barely fit [item_to_store.name]..."))
 			else
 				user.visible_message(spanify_force("I feel like [target]'s [hole_id] can just barely fit my [item_to_store.name]..."))
-		if(INSERT_FEEDBACK_STUFFED)
-			if(use_force && prob(50))
-				var/stuffed_res = SEND_SIGNAL(target_o, COMSIG_BODYSTORAGE_SWAP_LAYERS_RAND, STORAGE_LAYER_INNER, STORAGE_LAYER_DEEP, use_force)
-				if(stuffed_res == INSERT_FEEDBACK_OK_FORCE || stuffed_res == INSERT_FEEDBACK_OK)
-					if(self)
-						to_chat(user, spanify_force("Something inside my [hole_id] slips deeper!"))
-					else
-						user.visible_message(spanify_force("Something inside [target]'s [hole_id] slips deeper!"))
-			else
-				to_chat(user, span_warning("[target]'s [hole_id] can't accommodate my [item_to_store.name]!"))
-				SEND_SIGNAL(target_o, COMSIG_BODYSTORAGE_FORCE_REMOVE, item_to_store, STORAGE_LAYER_INNER)
-				addtimer(CALLBACK(src, PROC_REF(qdel), item_to_store), 2)
-				return FALSE
-
 		if(INSERT_FEEDBACK_TRY_FORCE)
 			if(self)
 				to_chat(user, spanify_force("I feel like \the [item_to_store.name] might fit in my [hole_id] with more force, or something slick."))
 			else
 				user.visible_message(spanify_force("I feel like my [item_to_store.name] might fit in [target]'s [hole_id] with more force, or something slick."))
 			SEND_SIGNAL(target_o, COMSIG_BODYSTORAGE_FORCE_REMOVE, item_to_store, STORAGE_LAYER_INNER)
-			addtimer(CALLBACK(src, PROC_REF(qdel), item_to_store), 2)
+			QDEL_IN(item_to_store, 2)
 			return FALSE
 		if(INSERT_FEEDBACK_BLOCKED)
 			to_chat(user, span_warning("[target == user ? "My" : "[target]'s"] [hole_id] is blocked."))
-			addtimer(CALLBACK(src, PROC_REF(qdel), item_to_store), 2)
+			QDEL_IN(item_to_store, 2)
 			return FALSE
-		if(FALSE)
+		if(INSERT_FEEDBACK_STUFFED, FALSE)
 			to_chat(user, span_warning("[target]'s [hole_id] can't accommodate [item_to_store.name]!"))
 			SEND_SIGNAL(target_o, COMSIG_BODYSTORAGE_FORCE_REMOVE, item_to_store, STORAGE_LAYER_INNER)
-			addtimer(CALLBACK(src, PROC_REF(qdel), item_to_store), 2)
+			QDEL_IN(item_to_store, 2)
 			return FALSE
 
 	// Track the storage

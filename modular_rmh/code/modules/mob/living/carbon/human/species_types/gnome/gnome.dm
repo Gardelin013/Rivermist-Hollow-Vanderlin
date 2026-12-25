@@ -12,6 +12,8 @@
 	n\n\
 	They approach life with humor and optimism, believing that curiosity and cleverness can overcome challenges far larger than themselves."
 
+	desc_scent = list("earth", "alcohol", "sweat")
+
 	default_color = "FFFFFF"
 	species_traits = list(EYECOLOR, HAIR, FACEHAIR, LIPS, STUBBLE, OLDGREY)
 	inherent_traits = list(TRAIT_TINY, TRAIT_NOMOBSWAP, TRAIT_LIGHT_STEP, TRAIT_COIN_ILLITERATE, TRAIT_LUCKY_COOK)

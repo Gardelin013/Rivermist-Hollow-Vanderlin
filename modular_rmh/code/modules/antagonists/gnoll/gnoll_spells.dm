@@ -67,7 +67,7 @@
 
 /datum/action/cooldown/spell/undirected/gnoll_howl
 	name = "Pack Howl"
-	desc = "Howl a message to packmates within fifty tiles on this level. Others can hear the howl."
+	desc = "Howl a message to packmates. Others near you can hear the howl, but do not understand the message."
 	button_icon = 'modular_rmh/icons/mob/actions/gnoll_spells.dmi'
 	button_icon_state = "howl"
 	spell_type = NONE
@@ -94,7 +94,8 @@
 	playsound(owner, 'sound/vo/mobs/hyena/yeen_howl.ogg', 75, TRUE)
 	for(var/datum/mind/companion in howler.pack.members)
 		var/mob/living/body = companion.current
-		if(isliving(body) && body.stat != DEAD && body.z == owner.z && get_dist(body, owner) <= 50)
+		if(isliving(body) && body.stat != DEAD)
+			playsound(companion, 'sound/vo/mobs/hyena/gnoll_distant.ogg', 25, TRUE)
 			to_chat(body, span_boldnotice("[owner.real_name] howls to the pack: \"[html_encode(message)]\""))
 	owner.log_message("howls: [message] (GNOLL)", LOG_GAME)
 	message = null

@@ -769,6 +769,9 @@
 					say_line("ambient_counter")
 
 		if(SILVERFACE_DUTY_WAITING)
+			if(world.time >= next_ambient_time)
+				next_ambient_time = world.time + rand(45 SECONDS, 90 SECONDS)
+				idle_voice()
 			tick_await_orders()
 
 		if(SILVERFACE_DUTY_RETURNING, SILVERFACE_DUTY_RECALLED)

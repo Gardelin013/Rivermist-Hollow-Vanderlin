@@ -492,7 +492,7 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 				"color" = "#[body_markings[zone][marking_name]]",
 				"emissive" = !!(marking_name in emissive_markings[zone]),
 			))
-		var/list/available = marking_list_of_zone_for_species(zone, pref_species)
+		var/list/available = marking_list_of_zone_for_species(zone, pref_species, selected_taur_body())
 		for(var/used_name in body_markings[zone])
 			available -= used_name
 		zones += list(list(
@@ -1370,7 +1370,7 @@ GLOBAL_LIST_INIT(character_creator_view_actions, list(
 		var/list/zone_markings = imported[zone]
 		if(!islist(zone_markings))
 			continue
-		var/list/allowed = marking_list_of_zone_for_species(zone, pref_species)
+		var/list/allowed = marking_list_of_zone_for_species(zone, pref_species, selected_taur_body())
 		for(var/marking_name in zone_markings)
 			if(!(marking_name in allowed) || length(body_markings[zone]) >= MAXIMUM_MARKINGS_PER_LIMB)
 				continue

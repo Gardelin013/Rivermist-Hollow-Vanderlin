@@ -32,7 +32,7 @@
 		return null
 	return coins
 
-/proc/rmh_trade_dispense_coins(amount, turf/destination)
+/proc/rmh_trade_dispense_coins(amount, turf/destination, silent = FALSE)
 	if(QDELETED(destination) || destination.density)
 		return FALSE
 	var/list/coins = rmh_trade_prepare_coins(amount)
@@ -40,7 +40,8 @@
 		return FALSE
 	if(!rmh_trade_deliver_prepared(coins, destination))
 		return FALSE
-	playsound(destination, 'sound/misc/coindispense.ogg', 100, FALSE, -1)
+	if(!silent)
+		playsound(destination, 'sound/misc/coindispense.ogg', 100, FALSE, -1)
 	return TRUE
 
 /// Deliver a staged batch in one tick. On failure reclaim every created member, including ones already moved.

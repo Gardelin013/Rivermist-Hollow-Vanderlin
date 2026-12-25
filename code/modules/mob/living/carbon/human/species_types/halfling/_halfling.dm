@@ -23,6 +23,7 @@
 /datum/species/halfling
 	name = "Halfling"
 	id = SPEC_ID_HALFLING
+	desc_scent = list("fresh bread", "garden soil", "pipe smoke")
 	desc = "Halflings are a cheerful and resilient people, valuing comfort, community, and simple pleasures. \
 	n\n\
 	Though they prefer peaceful lives, halflings are far from helpless, often displaying remarkable courage when faced with danger. \

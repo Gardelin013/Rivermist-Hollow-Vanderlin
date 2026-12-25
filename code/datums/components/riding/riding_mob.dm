@@ -104,7 +104,7 @@
 	return ..()
 
 /datum/component/riding/creature/driver_move(atom/movable/movable_parent, mob/living/user, direction, actual_move_delay)
-	if(user.buckled != parent || !ride_check(user) || HAS_TRAIT(user, TRAIT_CANT_RIDE))
+	if(!is_current_driver(user) || HAS_TRAIT(user, TRAIT_CANT_RIDE) || !ride_check(user))
 		return COMPONENT_DRIVER_BLOCK_MOVE
 	if(!COOLDOWN_FINISHED(src, vehicle_move_cooldown))
 		return COMPONENT_DRIVER_BLOCK_MOVE
@@ -169,7 +169,7 @@
 	if(!isanimal(user) || !istype(emote, /datum/emote/spin))
 		return
 
-	for(var/mob/yeet_mob in user.buckled_mobs)
+	for(var/mob/living/yeet_mob as anything in riders.Copy())
 		force_dismount(yeet_mob, gentle = !user.cmode) // gentle on help, byeeee if not
 
 /// If the ridden creature has abilities, and some var yet to be made is set to TRUE, the rider will be able to control those abilities

@@ -27,6 +27,7 @@
 /datum/species/triton
 	name = "Triton"
 	id = SPEC_ID_TRITON
+	desc_scent = list("saltwater", "kelp", "seaweed")
 	native_language = "Deepspeak"
 	changesource_flags = WABBAJACK
 

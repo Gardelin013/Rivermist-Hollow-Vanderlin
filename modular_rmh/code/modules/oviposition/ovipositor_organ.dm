@@ -92,7 +92,7 @@
 		var/kept_size = 0
 		if(current_penis)
 			kept_length = current_penis.length_cm
-			kept_size = current_penis.organ_size
+			kept_size = current_penis.get_base_pintle_size()
 			current_penis.Remove(owner, FALSE, FALSE)
 			qdel(current_penis)
 		ovipositor = new /obj/item/organ/genitals/penis/ovipositor()

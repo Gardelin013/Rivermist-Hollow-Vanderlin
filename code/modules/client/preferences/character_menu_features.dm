@@ -82,11 +82,21 @@
 
 /datum/customizer_choice/organ/genitals/penis/character_setup_tgui_extras(datum/preferences/prefs, datum/customizer_entry/entry)
 	var/datum/customizer_entry/organ/genitals/penis/penis_entry = entry
-	return list(
-		list("task" = "penis_length_cm", "label" = "Length", "kind" = "number", "value" = penis_entry.penis_length_cm, "min" = PENIS_LENGTH_MIN, "max" = PENIS_LENGTH_MAX, "step" = 1, "unit" = "cm"),
-		list("task" = "penis_size", "label" = "Size", "kind" = "text", "value" = find_key_by_value(PENIS_SIZES_BY_NAME, get_penis_visual_size(penis_entry.penis_length_cm)), "readonly" = TRUE),
+	var/massive_length = prefs?.get_massive_pintle_length()
+	var/current_length = massive_length || penis_entry.penis_length_cm
+	var/list/options = list(
+		list(
+			"task" = "penis_length_cm", "label" = "Length", "kind" = "number", "value" = current_length,
+			"min" = massive_length ? PENIS_LENGTH_MASSIVE_MIN : PENIS_LENGTH_MIN,
+			"max" = massive_length ? PENIS_LENGTH_MASSIVE_MAX : PENIS_LENGTH_MAX,
+			"step" = 1, "unit" = "cm",
+		),
+		list("task" = "penis_size", "label" = "Size", "kind" = "text", "value" = get_pintle_size_label(current_length), "readonly" = TRUE),
 		list("task" = "functional", "label" = "Functional", "kind" = "text", "value" = penis_entry.functional ? "Yes" : "No"),
 	)
+	if(current_length < PENIS_TINY_BELOW_CM)
+		options += list(list("task" = "tiny_effects", "label" = "TINY effects", "kind" = "text", "value" = get_tiny_pintle_effects_text(), "readonly" = TRUE))
+	return options
 
 /datum/customizer_choice/organ/genitals/testicles/character_setup_tgui_extras(datum/preferences/prefs, datum/customizer_entry/entry)
 	var/datum/customizer_entry/organ/genitals/testicles/testicles_entry = entry

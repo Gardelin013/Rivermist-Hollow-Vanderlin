@@ -47,25 +47,37 @@
 /datum/customizer_choice/organ/genitals/penis/generate_pref_choices(list/dat, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
 	..()
 	var/datum/customizer_entry/organ/genitals/penis/penis_entry = entry
-	dat += "<br>Penis length: <a href='byond://?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=penis_length_cm'>[penis_entry.penis_length_cm] cm</a> ([find_key_by_value(PENIS_SIZES_BY_NAME, get_penis_visual_size(penis_entry.penis_length_cm))])"
+	var/current_length = prefs.get_massive_pintle_length() || penis_entry.penis_length_cm
+	dat += "<br>Penis length: <a href='byond://?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=penis_length_cm'>[current_length] cm</a> ([get_pintle_size_label(current_length)])"
+	if(current_length < PENIS_TINY_BELOW_CM)
+		dat += "<br>[get_tiny_pintle_effects_text()]"
 	dat += "<br>Functional: <a href='byond://?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=functional''>[penis_entry.functional ? "YES" : "NO"]</a>"
 
 /datum/customizer_choice/organ/genitals/penis/handle_topic(mob/user, list/href_list, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
 	..()
 	var/datum/customizer_entry/organ/genitals/penis/penis_entry = entry
+	var/massive_length = prefs.get_massive_pintle_length()
 	switch(href_list["customizer_task"])
 		if("penis_length_cm")
 			var/new_length
 			// The menu sends a value; plain links prompt for one.
 			if(isnull(href_list["value"]))
-				new_length = input(user, "Choose your penis length in centimetres, [PENIS_LENGTH_MIN] to [PENIS_LENGTH_MAX]:", "Character Preference", penis_entry.penis_length_cm) as num|null
+				var/min_length = massive_length ? PENIS_LENGTH_MASSIVE_MIN : PENIS_LENGTH_MIN
+				var/max_length = massive_length ? PENIS_LENGTH_MASSIVE_MAX : PENIS_LENGTH_MAX
+				new_length = input(user, "Choose your penis length in centimetres, [min_length] to [max_length]:", "Character Preference", massive_length || penis_entry.penis_length_cm) as num|null
 			else
 				new_length = text2num("[href_list["value"]]")
 			if(!isnum(new_length))
 				return
+			// Store the quirk length separately so removing the quirk restores the normal choice.
+			if(massive_length)
+				prefs.set_quirk_extra_customization(/datum/quirk/neutral/massive_pintle, "length_cm", normalize_massive_pintle_length(new_length))
+				return
 			penis_entry.penis_length_cm = clamp(round(new_length, 1), PENIS_LENGTH_MIN, PENIS_LENGTH_MAX)
 			penis_entry.penis_size = get_penis_visual_size(penis_entry.penis_length_cm)
 		if("penis_size")
+			if(massive_length)
+				return
 			var/named_size = browser_input_list(user, "Choose your penis size:", "Character Preference", PENIS_SIZES_BY_NAME, penis_entry.penis_size)
 			if(isnull(named_size))
 				return

@@ -8,7 +8,23 @@
 	var/static/mutable_appearance/typing_indicator
 	var/static/mutable_appearance/afk_indicator
 
+/mob
+	var/atom/overhead_indicator_anchor
+	var/list/active_runechat_messages
+
+/mob/proc/set_overhead_indicator_anchor(atom/anchor)
+	var/atom/old_anchor = overhead_indicator_anchor || src
+	overhead_indicator_anchor = anchor
+	var/atom/new_anchor = anchor || src
+	if(typing && typing_indicator)
+		old_anchor.cut_overlay(typing_indicator)
+		new_anchor.add_overlay(typing_indicator)
+	for(var/datum/chatmessage/chat as anything in active_runechat_messages)
+		if(chat.message)
+			chat.message.loc = new_anchor
+
 /mob/proc/set_typing_indicator(state, hudt)
+	var/atom/anchor = overhead_indicator_anchor || src
 	if(!typing_indicator)
 		typing_indicator = mutable_appearance('icons/mob/talk.dmi', "default0", FLY_LAYER)
 		typing_indicator.alpha = 175
@@ -17,13 +33,13 @@
 		if(!typing)
 			if(hudt)
 				hud_typing = TRUE
-			add_overlay(typing_indicator)
+			anchor.add_overlay(typing_indicator)
 			typing = TRUE
 		if(hudt)
 			hud_typing = TRUE
 	else
 		if(typing)
-			cut_overlay(typing_indicator)
+			anchor.cut_overlay(typing_indicator)
 			typing = FALSE
 			hud_typing = FALSE
 	return state

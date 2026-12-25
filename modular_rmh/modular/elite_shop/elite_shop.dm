@@ -1,6 +1,6 @@
 // The Treasury Armory's stock, shared by every banker and depot. Sales are in shop_counter.dm.
 
-/// What the Steward pays to refill every standard shelf. The full stock sells for 68,550.
+/// What the Steward pays to refill every standard shelf.
 #define ELITE_SHOP_RESTOCK_PRICE 50000
 
 GLOBAL_DATUM(elite_shop_catalog, /datum/elite_shop_catalog)
@@ -244,6 +244,15 @@ GLOBAL_DATUM(elite_shop_catalog, /datum/elite_shop_catalog)
 	add_offer("wep_lrapier", "Lord's Rapier", "Weapons", /obj/item/weapon/sword/rapier/dec/lord, 1000, "Elegant silvered noble rapier.", stock = 2)
 	add_offer("wep_gold_claymore", "Ravoxian Claymore", "Weapons", /obj/item/weapon/sword/long/greatsword/claymore/gold, 1150, "Uncraftable steel-and-gold templar greatsword.", stock = 2)
 	add_offer("wep_decimator", "Decimator", "Weapons", /obj/item/weapon/sword/long/judgement/evil, 1250, "Blackened silver-gripped blade of dread renown.", stock = 2)
+	add_offer("wep_durthurian", "A Durthurian Tale", "Weapons", /obj/item/weapon/sword/long/durthurian, 1600, "A steel longsword with a gilded guard.", stock = 1)
+	add_offer("wep_amdir", "Amdir", "Weapons", /obj/item/weapon/greataxe/steel/amdir, 1800, "A steel greataxe with a bright crescent edge.", stock = 1)
+	add_offer("wep_darling", "Darling", "Weapons", /obj/item/weapon/sword/long/darling, 1400, "A slim steel longsword bound in red silk.", stock = 1)
+	add_offer("wep_traitresse", "Traitresse", "Weapons", /obj/item/weapon/polearm/halberd/traitresse, 1700, "A long, single-edged polearm with a wrapped haft.", stock = 1)
+	add_offer("wep_autumn", "Autumned Elvish Longsword", "Weapons", /obj/item/weapon/sword/long/autumn, 1200, "A curved elvish longsword with a russet grip.", stock = 1)
+	add_offer("wep_beflowered", "Beflowered Silver Longsword", "Weapons", /obj/item/weapon/sword/long/decorated/beflowered, 2000, "A silver longsword wreathed in flowers.", stock = 1)
+	add_offer("wep_lampwarden", "Lampwarden's Staff", "Weapons", /obj/item/weapon/polearm/woodstaff/quarterstaff/steel/lampwarden, 1500, "A steel-shod quarterstaff with a burning lantern.", stock = 1)
+	add_offer("wep_oath", "Oath", "Weapons", /obj/item/weapon/greataxe/steel/oath, 1400, "A dark steel greataxe with a hooked beak.", stock = 1)
+	add_offer("wep_skikudic", "Skikudic Greatflail", "Weapons", /obj/item/weapon/flail/peasantwarflail/skikudic, 1800, "A long-handled flail with a spiked head.", stock = 1)
 
 	// --- High-End Armor ---
 	add_offer("arm_master_leather", "Masterwork Leather Armor", "Armor", /obj/item/clothing/armor/leather/masterwork, 350, "Light masterwork armor with broad crit protection.", stock = 3)
@@ -254,6 +263,9 @@ GLOBAL_DATUM(elite_shop_catalog, /datum/elite_shop_catalog)
 	add_offer("arm_samsibsa", "Samsiba-Cheolpan Scale Plate", "Armor", /obj/item/clothing/armor/plate/full/samsibsa, 900, "Kozakuran composite gilded-blacksteel scale plate.", stock = 2)
 	add_offer("arm_dreamwalker", "Dreamwalker Full Plate", "Armor", /obj/item/clothing/armor/plate/full/dreamwalker, 900, "Ornate full plate of the Dreamwalkers.", stock = 2)
 	add_offer("arm_aonic_ornate", "Aonic Plate Armor", "Armor", /obj/item/clothing/armor/plate/full/fluted/ornate, 1050, "Blessed silver-fluted masterwork full plate.", stock = 2)
+	add_offer("arm_coat", "Coat of Armor", "Armor", /obj/item/clothing/armor/heartfelt/armory, 1800, "A plated coat with arm and leg protection.", stock = 1)
+	add_offer("arm_barbaric", "Barbaric Stechhelm", "Armor", /obj/item/clothing/head/helmet/heavy/ironplate/barbaric, 1200, "An antlered iron helm with a fixed visor.", stock = 1)
+	add_offer("arm_knight_kit", "Knight's Kit", "Armor", /obj/item/knight_kit, 3500, "Visored burgeonet, Luskanian plate armor, plate arm harness, plate gauntlets and steel poleyns. Open in hand.", stock = 1)
 
 	// --- Long-Duration Elixirs (+2 stat for 30 min per 5u sip, 25u vial) ---
 	add_offer("elix_str", "Elixir of Vigor (25u)", "Elixirs", /obj/item/reagent_containers/glass/bottle/vial/elite_elixir/strength, 250, "+2 Strength for 30 min per 5u sip.", stock = 5)

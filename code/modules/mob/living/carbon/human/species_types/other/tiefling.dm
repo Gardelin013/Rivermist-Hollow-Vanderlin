@@ -16,6 +16,7 @@
 /datum/species/tieberian
 	name = "Tiefling"
 	id = SPEC_ID_TIEFLING
+	desc_scent = list("brimstone", "ash", "heated metal")
 	native_language = "Infernal"
 	desc = "Tieflings bear infernal blood, the legacy of ancient pacts or cursed bloodlines tied to the Nine Hells. \
 	\n\n\

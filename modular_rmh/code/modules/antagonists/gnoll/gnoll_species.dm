@@ -28,10 +28,30 @@
 	name = "Gnoll Champion"
 	id = "gnoll_champion"
 	desc = "A fully mature, supernatural champion of Gorellik's living pack."
+	desc_scent = list("musk", "old blood", "damp dog")
 	changesource_flags = WABBAJACK
 	possible_ages = list(AGE_ADULT, AGE_MIDDLEAGED, AGE_OLD)
 	species_traits = list(NO_UNDERWEAR, NO_ORGAN_FEATURES, NO_BODYPART_FEATURES, NOEYESPRITES)
-	inherent_traits = list(TRAIT_LONGSTRIDER, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_HARDDISMEMBER, TRAIT_STEELHEARTED, TRAIT_STRONGBITE, TRAIT_ORGAN_EATER, TRAIT_RESISTCOLD)
+	inherent_traits = list(
+		TRAIT_LONGSTRIDER,
+		TRAIT_IGNORESLOWDOWN,
+		TRAIT_IGNOREDAMAGESLOWDOWN,
+		TRAIT_CRITICAL_RESISTANCE,
+		TRAIT_NOFALLDAMAGE1,
+		TRAIT_PIERCEIMMUNE,
+		TRAIT_HARDDISMEMBER,
+		TRAIT_STEELHEARTED,
+		TRAIT_STRONGBITE,
+		TRAIT_NASTY_EATER,
+		TRAIT_ORGAN_EATER,
+		TRAIT_RESISTCOLD,
+		TRAIT_DEADNOSE,
+		TRAIT_BREADY,
+		TRAIT_CHUNKYFINGERS,
+		TRAIT_ZJUMP,
+		TRAIT_NUDIST,
+	)
+
 	inherent_biotypes = MOB_HUMANOID | MOB_BEAST
 	no_equip = list(ITEM_SLOT_SHIRT, ITEM_SLOT_HEAD, ITEM_SLOT_MASK, ITEM_SLOT_ARMOR, ITEM_SLOT_GLOVES, ITEM_SLOT_SHOES, ITEM_SLOT_PANTS, ITEM_SLOT_CLOAK)
 	statsheet_male = /datum/attribute_holder/sheet/job/species/gnoll_champion
@@ -39,8 +59,8 @@
 	forced_attribute_sheets = TRUE
 	offset_features_m = list(OFFSET_HANDS = list(0, 2))
 	offset_features_f = list(OFFSET_HANDS = list(0, 2))
-	soundpack_m = /datum/voicepack/gnoll_champion
-	soundpack_f = /datum/voicepack/gnoll_champion
+	soundpack_m = /datum/voicepack/gnoll
+	soundpack_f = /datum/voicepack/gnoll
 	enflamed_icon = "widefire"
 	organs = list(
 		ORGAN_SLOT_BRAIN = /obj/item/organ/brain,
@@ -187,22 +207,9 @@
 
 /datum/species/gnoll_champion/send_voice(mob/living/carbon/human/champion, message, list/message_mods, list/bark_listeners)
 	if(champion.m_intent != MOVE_INTENT_SNEAK)
-		playsound(champion, pick('sound/vo/mobs/wwolf/wolftalk1.ogg', 'sound/vo/mobs/wwolf/wolftalk2.ogg'), 100, TRUE, -1, excluded_listeners = bark_listeners)
+		playsound(champion, pick('sound/vo/mobs/wwolf/wolftalk1.ogg', 'sound/vo/mobs/wwolf/wolftalk2.ogg'), 60, TRUE, -1, excluded_listeners = bark_listeners)
 	else
 		playsound(champion, 'sound/misc/talk.ogg', 100, TRUE, -1, excluded_listeners = bark_listeners)
-
-/datum/voicepack/gnoll_champion
-	parent_type = /datum/voicepack/werewolf
-
-/datum/voicepack/gnoll_champion/get_sound(soundin, modifiers)
-	switch(soundin)
-		if("scream", "howl")
-			return 'sound/vo/mobs/hyena/yeen_howl.ogg'
-		if("cackle", "chuckle", "laugh")
-			return 'sound/vo/mobs/hyena/laugh.ogg'
-		if("whimper")
-			return 'sound/vo/mobs/hyena/groan.ogg'
-	return ..()
 
 /mob/living/carbon/human/proc/inspect_gnoll_pelt()
 	set name = "Inspect Pelt"

@@ -77,7 +77,10 @@
 	sellprice = 300
 	has_storage = TRUE
 
-/obj/item/clothing/cloak/holysee/MiddleClick(mob/user)
+/obj/item/clothing/cloak/holysee/MiddleClick(mob/user, list/modifiers)
+	var/mob/living/carbon/human/wearer = user
+	if(istype(wearer) && !wearer.cmode && wearer.cloak == src && wearer.get_taur_tail())
+		return ..()
 	overarmor = !overarmor
 	to_chat(user, span_info("I [overarmor ? "wear the tabard over my armor" : "wear the tabard under my armor"]."))
 	if(overarmor)

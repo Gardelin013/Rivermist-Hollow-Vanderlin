@@ -9,20 +9,47 @@
 
 #define SILVERFACE_DUTY_BUYBACK "buyback"
 #define SILVERFACE_MAX_BUYBACK_ITEMS 10
+#define SILVERFACE_BUYBACK_CUTOFF 2
 
-/mob/living/simple_animal/silverface_merchant/proc/is_buyback_eligible(obj/item/I)
+/// Use the price of a single-instrument supply pack, before market fluctuations.
+/// Unlisted instruments use the cheapest standard instrument (the flute).
+/datum/clerk_personality/proc/instrument_base_value(obj/item/instrument/instrument)
+	if(instrument.not_held)
+		return 0
+	var/static/list/prices
+	if(!prices)
+		prices = list()
+		for(var/pack_type in subtypesof(/datum/supply_pack/instruments))
+			var/datum/supply_pack/pack = SSmerchant.supply_packs[pack_type]
+			if(length(pack?.contains) == 1 && ispath(pack.contains[1], /obj/item/instrument))
+				prices[pack.contains[1]] = initial(pack.cost)
+	for(var/instrument_type in prices)
+		if(istype(instrument, instrument_type))
+			return prices[instrument_type]
+	return prices[/obj/item/instrument/flute]
+
+/// A zero value rejects the item, both at appraisal and when collecting an accepted quote.
+/// Check the minimum guaranteed book price here so pickup never rerolls the offer.
+/mob/living/simple_animal/silverface_merchant/proc/buyback_base_value(obj/item/I)
 	if(!isitem(I) || QDELETED(I) || I.anchored)
-		return FALSE
+		return 0
 	if(I.item_flags & (ABSTRACT | DROPDEL))
-		return FALSE
+		return 0
 	if(HAS_TRAIT(I, TRAIT_NODROP))
-		return FALSE
+		return 0
 	if(istype(I, /obj/item/coin))
-		return FALSE
+		return 0
 	if(I.GetComponent(/datum/component/quest_object))
-		return FALSE
-	// Contents are not appraised, so the seller has to empty bags first.
-	return !length(I.contents)
+		return 0
+	if(length(I.contents))
+		return 0
+
+	var/value = I.get_real_price()
+	if(istype(I, /obj/item/book) && personality.book_flat_max)
+		value = personality.book_flat_min
+	else if(!value && personality.instrument_buyback_mult > 1 && istype(I, /obj/item/instrument))
+		value = personality.instrument_base_value(I)
+	return value > SILVERFACE_BUYBACK_CUTOFF ? value : 0
 
 /// Goods set down for another customer are not the seller's to sell.
 /mob/living/simple_animal/silverface_merchant/proc/awaits_other_customer(obj/item/good, mob/seller)
@@ -41,10 +68,11 @@
 	return CEILING(payout * 100 / (100 - min(shift_treasury_tax_pct, 99)), 1)
 
 /mob/living/simple_animal/silverface_merchant/proc/appraise_buyback_item(obj/item/I, mob/living/carbon/human/seller)
-	if(!is_buyback_eligible(I))
+	var/base_value = buyback_base_value(I)
+	if(!base_value)
 		return 0
 	if(istype(I, /obj/item/book) && personality.book_flat_max)
-		return rand(personality.book_flat_min, personality.book_flat_max)
+		return rand(base_value, personality.book_flat_max)
 
 	var/mult = personality.get_item_mult(I)
 	var/datum/job/role = seller?.mind?.assigned_role
@@ -52,7 +80,7 @@
 		mult *= personality.towner_buyback_mult
 	else if(is_adventurer(role))
 		mult *= personality.adventurer_buyback_mult
-	return max(1, round(max(1, I.get_real_price()) * mult))
+	return max(1, round(base_value * mult))
 
 /mob/living/simple_animal/silverface_merchant/proc/get_table_buyback_quote(mob/living/carbon/human/seller)
 	var/obj/structure/table/table = counter_table_ref?.resolve()
@@ -62,7 +90,7 @@
 	if(!table_turf || !is_counter_table(table) || table.loc != table_turf)
 		return list("items" = items, "total" = 0)
 	for(var/obj/item/I in table_turf)
-		if(!is_buyback_eligible(I) || awaits_other_customer(I, seller))
+		if(awaits_other_customer(I, seller))
 			continue
 		var/val = appraise_buyback_item(I, seller)
 		if(val <= 0)
@@ -93,7 +121,7 @@
 /// Explains aloud why there is nothing to buy, or why the shop cannot afford it.
 /mob/living/simple_animal/silverface_merchant/proc/buyback_refused(list/quote)
 	if(!length(quote["items"]) || quote["total"] <= 0)
-		show_overhead_line("Lay your goods on the counter first, and empty any bags.", "Выложите вещи на стол, а сумки сначала опустошите.")
+		show_overhead_line("I only buy goods worth more than [SILVERFACE_BUYBACK_CUTOFF] amna apiece. Lay them on the counter and empty any bags.", "Беру вещи дороже [SILVERFACE_BUYBACK_CUTOFF] амнов за штуку. Выложите их на стол, а сумки сначала опустошите.")
 		return "no_items"
 	if(get_buyback_cost(quote["total"]) > shift_earnings)
 		show_overhead_line("That's [quote["total"]] amna, more than I have in the box. Bring less, or come back later.", "Тут на [quote["total"]] амнов, столько в кассе нет. Принесите меньше или зайдите позже.")
@@ -139,7 +167,7 @@
 	)
 	set_trip_deadline(active_buyback)
 	for(var/obj/item/item as anything in items)
-		if(QDELETED(item) || item.loc != get_counter_turf(seller) || !is_buyback_eligible(item) || awaits_other_customer(item, seller))
+		if(QDELETED(item) || item.loc != get_counter_turf(seller) || !buyback_base_value(item) || awaits_other_customer(item, seller))
 			cancel_active_buyback()
 			return list("ok" = FALSE, "error" = "move_failed")
 		item.moveToNullspace()
@@ -228,7 +256,7 @@
 	record_shift_sale(order["seller_name"], "Goods bought for the shop", -payout)
 	if(!QDELETED(src))
 		set_reaction(seller, "buyback_done", speak_in_world = TRUE)
-		playsound(src, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
+		acknowledge_payment()
 	end_stockroom_trip()
 	return TRUE
 

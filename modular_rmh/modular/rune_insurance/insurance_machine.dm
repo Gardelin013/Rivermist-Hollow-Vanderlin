@@ -170,7 +170,7 @@
 			if(!item)
 				return FALSE
 			if(!rune_insurance_try_insure(item, customer, get_rune_insurance_record(customer.mind)))
-				playsound(desk, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+				guild_transaction_feedback(desk, FALSE)
 				return FALSE
 
 		if("insure_all")
@@ -186,7 +186,7 @@
 					break
 				insured_count++
 			if(!insured_count)
-				playsound(desk, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+				guild_transaction_feedback(desk, FALSE)
 				return FALSE
 			to_chat(customer, span_notice("The Guild insures [insured_count] of my [length(eligible)] eligible belongings."))
 
@@ -198,7 +198,7 @@
 			if(!record.request_claim(tier, customer))
 				var/covered = !fee || rune_insurance_balance(customer) >= fee
 				to_chat(customer, span_warning(covered ? "The Guild does not accept the claim." : "My account cannot cover the claim fee."))
-				playsound(desk, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+				guild_transaction_feedback(desk, FALSE)
 				return FALSE
 
 		if("collect")
@@ -219,5 +219,5 @@
 		else
 			return FALSE
 
-	playsound(desk, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
+	guild_transaction_feedback(desk)
 	return TRUE

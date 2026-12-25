@@ -62,7 +62,8 @@
 /obj/item/organ/genitals/filling_organ/get_body_storage_width_feedback(obj/item/incoming_item, target_layer, force)
 	if(!orifice_type || target_layer != STORAGE_LAYER_INNER || !incoming_item)
 		return INSERT_FEEDBACK_OK
-	return get_orifice().check_width(incoming_item.get_pass_through_girth(), force)
+	var/obj/item/penis_fake/standin = incoming_item
+	return get_orifice().check_width(incoming_item.get_pass_through_girth(), force, istype(standin) && standin.instant_stretch)
 
 // ---- Item girths ----
 
@@ -81,6 +82,11 @@
 /obj/item/penis_fake
 	/// Girth copied from the real penis; zero falls back to the size bucket.
 	var/penis_girth = 0
+	/// Only an active Massive Pintle action skips the initial gradual stretch.
+	var/instant_stretch = FALSE
+
+/obj/item/penis_fake/on_penetration_standin_created(datum/sex_action/action)
+	instant_stretch = action.is_orifice_penetration() && !!action.get_massive_pintle_receiver()
 
 /obj/item/penis_fake/get_insert_girth()
 	if(penis_girth > 0)
@@ -98,6 +104,9 @@
 
 /// The chosen length, never scaled by the owner's form.
 /obj/item/organ/genitals/penis/proc/get_chosen_length_cm()
+	if(has_massive_pintle_quirk())
+		var/datum/quirk/neutral/massive_pintle/quirk = owner.get_quirk(/datum/quirk/neutral/massive_pintle)
+		return normalize_massive_pintle_length(quirk?.get_extra_value("length_cm"))
 	if(length_cm > 0)
 		return length_cm
 	return get_penis_length_for_size(organ_size)
@@ -115,11 +124,18 @@
 
 /// Sprite size bucket as shown now; a shrunken form can drop it to a smaller bucket.
 /obj/item/organ/genitals/penis/proc/get_shown_organ_size()
-	if(get_owner_size_scale() >= 1)
-		return organ_size
-	return min(organ_size, get_penis_visual_size(get_length_cm()))
+	var/size = organ_size
+	if(get_owner_size_scale() < 1)
+		size = min(size, get_penis_visual_size(get_length_cm()))
+	// Keep Small in saved organ data. Only the sprite and its cache key use size zero.
+	if(size == MIN_PENIS_SIZE && is_tiny_pintle())
+		return TINY_PENIS_SIZE
+	return size
 
 /obj/item/organ/genitals/penis/get_insert_girth()
+	// The extra length uses the widest ordinary fit for this shape, including form scaling.
+	if(has_massive_pintle_quirk())
+		return PENIS_LENGTH_MAX * get_owner_size_scale() * get_penis_girth_ratio(penis_type)
 	return get_length_cm() * get_penis_girth_ratio(penis_type)
 
 /// Girth of the swollen knot while tying.
@@ -130,15 +146,22 @@
 /proc/get_penis_length_for_size(size)
 	switch(size)
 		if(MIN_PENIS_SIZE)
-			return 9
+			// A legacy Small selection did not opt into TINY. Explicit lengths stay untouched.
+			return PENIS_TINY_BELOW_CM
 		if(MAX_PENIS_SIZE)
 			return 22
+		if(MASSIVE_PENIS_SIZE)
+			return PENIS_LENGTH_MASSIVE_MIN
+		if(GIANT_PENIS_SIZE)
+			return PENIS_LENGTH_MASSIVE_MAX
 	return PENIS_LENGTH_DEFAULT
 
 /// Visual size bucket for a length in centimetres.
 /proc/get_penis_visual_size(length)
 	if(length <= PENIS_VISUAL_SMALL_MAX)
 		return MIN_PENIS_SIZE
+	if(length >= PENIS_LENGTH_MASSIVE_MIN)
+		return MASSIVE_PENIS_SIZE
 	if(length >= PENIS_VISUAL_LARGE_MIN)
 		return MAX_PENIS_SIZE
 	return DEFAULT_PENIS_SIZE
@@ -518,7 +541,7 @@
 // ---- Width check for storage insertions ----
 
 /// Width axis of an insertion; OK when the opening can take [girth].
-/datum/orifice/proc/check_width(girth, force = FALSE)
+/datum/orifice/proc/check_width(girth, force = FALSE, instant_stretch = FALSE)
 	if(girth <= 0)
 		return INSERT_FEEDBACK_OK
 	var/mob/living/owner = get_owner()
@@ -529,7 +552,8 @@
 		if(force && lube >= LUBE_FORCE_SUBSTITUTE_LEVEL && owner?.has_erp_pref(/datum/erp_preference/boolean/rough_stretching))
 			return INSERT_FEEDBACK_OK_FORCE
 		return INSERT_FEEDBACK_STUFFED
-	if(girth > get_comfort_girth())
+	// A stand-in still has to pass the soreness, maximum girth and storage checks.
+	if(!instant_stretch && girth > get_comfort_girth())
 		if(force || lube >= LUBE_FORCE_SUBSTITUTE_LEVEL || get_current_girth() >= girth * ORIFICE_OPEN_ENOUGH_RATIO)
 			return INSERT_FEEDBACK_OK_FORCE
 		return INSERT_FEEDBACK_TRY_FORCE
@@ -568,8 +592,12 @@
 	entry.girth = girth
 	penetrations += entry
 	transfer_penetrator_lube(action, penetrator)
-	warn_dryness(penetrator, girth)
-	stretch_toward(get_combined_girth(), action.force, ORIFICE_ENTRY_SHARE)
+	var/mob/living/receiver = action.get_massive_pintle_receiver()
+	if(receiver && receiver == get_owner())
+		stretch_for_massive_pintle(receiver, penetrator)
+	else
+		warn_dryness(penetrator, girth)
+		stretch_toward(get_combined_girth(), action.force, ORIFICE_ENTRY_SHARE)
 	// Forced in past the maximum, the ring gives way at once.
 	if(girth > get_max_girth())
 		add_gape_strain(ORIFICE_GAPE_STRAIN_MAX)
@@ -630,16 +658,19 @@
 	return 0
 
 /// Receiver pain this cycle for [girth], before the arousal component's own multipliers.
-/datum/orifice/proc/get_cycle_pain(girth)
+/datum/orifice/proc/get_cycle_pain(girth, apply_relief = TRUE)
 	var/strain = get_strain(girth)
 	var/dryness = get_dryness_multiplier()
 	. = max(0, strain - 1 - get_strain_slack()) * ORIFICE_PAIN_PER_STRAIN * dryness
 	. += max(0, dryness - 1) * ORIFICE_FRICTION_PAIN
 	. += get_soreness_pain()
 	. += get_irritant_pain()
-	. *= get_numbing_multiplier()
-	if(get_owner()?.has_kink(KINK_SIZE_QUEEN))
-		. *= 0.5
+	if(apply_relief)
+		. *= get_strain_pain_multiplier()
+
+/// Shared by ordinary strain and Massive's minimum pain, once per calculation.
+/datum/orifice/proc/get_strain_pain_multiplier()
+	return get_numbing_multiplier() * (get_owner()?.has_kink(KINK_SIZE_QUEEN) ? 0.5 : 1)
 
 /// Cycle pain trimmed so the scaled total never passes the cap.
 /datum/orifice/proc/get_capped_cycle_pain(girth, base_pain, force, speed)

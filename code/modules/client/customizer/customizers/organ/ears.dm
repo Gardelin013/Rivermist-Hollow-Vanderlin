@@ -90,6 +90,7 @@
 		/datum/sprite_accessory/ears/skunk,
 		/datum/sprite_accessory/ears/squirrel,
 		/datum/sprite_accessory/ears/wolf,
+		/datum/sprite_accessory/ears/horse,
 		/datum/sprite_accessory/ears/perky,
 		/datum/sprite_accessory/ears/antenna_simple1,
 		/datum/sprite_accessory/ears/antenna_simple2,

@@ -239,7 +239,12 @@
 
 	// Make sure this atom can still have more things buckled to it.
 	if(LAZYLEN(buckled_mobs) >= max_buckled_mobs)
-		return FALSE
+		// A reserved lower slot allows exactly one other passenger, in either order.
+		var/mob/living/mount = src
+		if(!istype(mount) || !mount.supports_mount_seats() || !mount.lower_passenger || length(buckled_mobs) != 1)
+			return FALSE
+		if(target != mount.lower_passenger && !(mount.lower_passenger in buckled_mobs))
+			return FALSE
 
 	// Stacking buckling leads to lots of jank and issues, better to just nix it entirely
 	if(target.has_buckled_mobs())

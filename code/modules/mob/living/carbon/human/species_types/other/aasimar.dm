@@ -21,6 +21,7 @@
 /datum/species/aasimar
 	name = "Aasimar"
 	id = SPEC_ID_AASIMAR
+	desc_scent = list("sun-warmed linen", "incense", "clean air")
 	native_language = "Celestial"
 	desc = "Immortal offspring sculpted by the gods for use in servitude. \
 	\n\n\

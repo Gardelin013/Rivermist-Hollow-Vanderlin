@@ -1,4 +1,4 @@
-// Every cock climax comes in spurts: one to three pulses, each landing where it can at that moment.
+// Each spurt lands where it can at that moment.
 
 /datum/component/arousal
 	/// Spurts of a climax still in flight, so a squeeze can choke them off.
@@ -196,6 +196,12 @@
 /datum/climax_spurts/New(datum/component/arousal/new_arousal, total, datum/sex_action/new_action, mob/living/new_initiator, mob/living/new_target, atom/new_performer)
 	arousal = new_arousal
 	amounts = get_climax_spurt_amounts(total)
+	var/mob/living/climaxer = arousal.parent
+	var/obj/item/organ/genitals/penis/pintle = climaxer.getorganslot(ORGAN_SLOT_PENIS)
+	if(pintle?.is_massive_pintle())
+		// Split the final pulse to keep the total reagent volume unchanged.
+		amounts[length(amounts)] *= 0.5
+		amounts += amounts[length(amounts)]
 	action = new_action
 	action_initiator = new_initiator
 	action_target = new_target

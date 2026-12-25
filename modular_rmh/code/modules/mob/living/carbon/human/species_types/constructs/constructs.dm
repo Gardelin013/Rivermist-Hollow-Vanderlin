@@ -6,6 +6,7 @@
 
 /datum/species/automaton/construct
 	name = "Warforged"
+	desc_scent = list("quicksilver", "hot stone", "alchemical smoke")
 	id = SPEC_ID_CONSTRUCT
 	desc = "Warforged are artificial people forged from metal, stone, and alchemy, then roused to thought by binding rites or patient craftsmanship. \
 	They do not eat, breathe, or sleep, and their bodies can be repaired like finely-made machines. \
@@ -191,6 +192,7 @@
 /datum/species/automaton/construct/doll
 	name = "Doll"
 	id = SPEC_ID_DOLL
+	desc_scent = list("porcelain", "lacquer", "dried wax")
 	desc = "Awakened dolls are porcelain, wood, or lacquered companions shaped in mortal form and granted a will of their own. \
 	They are graceful, clever, and light on their feet, but their delicate frames can crack where sturdier constructs would endure. \
 	\n\n\

@@ -787,7 +787,7 @@ GLOBAL_VAR_INIT(character_setup_debug, FALSE)
 	var/culture = read_preference(/datum/preference/choiced/culture)
 	var/datum/patron/selected_patron = read_preference(/datum/preference/choiced/patron)
 	var/selected_title = read_preference(/datum/preference/text/selected_title)
-	var/taur_type = read_preference(/datum/preference/choiced/taur_type)
+	var/taur_type = selected_taur_body()
 	var/taur_color = read_preference(/datum/preference/color/taur_color)
 	var/taur_markings = read_preference(/datum/preference/color/taur_markings)
 	var/taur_tertiary = read_preference(/datum/preference/color/taur_tertiary)
@@ -891,7 +891,7 @@ GLOBAL_VAR_INIT(character_setup_debug, FALSE)
 	data["preferences_scale"] = character_setup_preferences_scale
 	data["species_name"] = pref_species ? pref_species.name : "Human"
 	data["species_id"] = pref_species ? pref_species.id : SPEC_ID_HUMEN
-	data["is_taur"] = !!(pref_species?.forced_taur && LAZYLEN(pref_species.allowed_taur_types))
+	data["is_taur"] = !!LAZYLEN(pref_species?.allowed_taur_types)
 	var/obj/item/bodypart/taur/taur_body_type = taur_type
 	data["taur_body"] = ispath(taur_body_type) ? taur_body_type::name : "None"
 	data["taur_color"] = "#[taur_color]"

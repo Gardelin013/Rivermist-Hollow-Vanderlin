@@ -18,7 +18,7 @@
 
 /datum/elite_shop_counter/Destroy()
 	for(var/customer_ref in customer_cash)
-		rmh_trade_dispense_coins(customer_cash[customer_ref], get_drop_turf())
+		rmh_trade_dispense_coins(customer_cash[customer_ref], get_drop_turf(), silent = istype(owner, /mob/living/simple_animal/guild_npc))
 	customer_cash.Cut()
 	owner = null
 	return ..()
@@ -44,7 +44,12 @@
 		return 0
 	customer_cash[REF(customer)] += amount
 	qdel(coin)
-	playsound(owner, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
+	if(istype(owner, /mob/living/simple_animal/guild_npc))
+		var/mob/living/simple_animal/guild_npc/staff = owner
+		var/datum/guild_persona/persona = staff.get_persona()
+		staff.play_voice(persona?.coin_voice)
+	else
+		playsound(owner, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
 	to_chat(customer, span_info("I hand over [amount] amna. My coins at [owner]: [get_cash(customer)] amna."))
 	return amount
 
@@ -55,10 +60,13 @@
 	customer_cash -= key
 	if(!amount)
 		return 0
-	if(!rmh_trade_dispense_coins(amount, get_drop_turf(customer)))
+	var/is_clerk = istype(owner, /mob/living/simple_animal/guild_npc)
+	if(!rmh_trade_dispense_coins(amount, get_drop_turf(customer), silent = is_clerk))
 		customer_cash[key] += amount
 		to_chat(customer, span_warning("Your change could not be delivered. It is still available here."))
 		return 0
+	if(is_clerk)
+		guild_transaction_feedback(owner)
 	to_chat(customer, span_notice("[owner] returns [amount] amna in coins."))
 	return amount
 
@@ -86,10 +94,10 @@
 					return FALSE
 				result = catalog.add_custom_item_offer(held, guild_ui_number(params["cost"]), customer, params["desc"])
 			if(!result["ok"])
-				playsound(owner, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+				guild_transaction_feedback(owner, FALSE)
 				to_chat(customer, span_warning(result["error"]))
 				return FALSE
-			playsound(owner, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
+			guild_transaction_feedback(owner)
 			if(action == "remove_custom_offer")
 				react("withdrawn", customer, result["name"])
 				return TRUE
@@ -102,9 +110,9 @@
 /datum/elite_shop_counter/proc/buy(mob/living/carbon/human/buyer, offer_id, expected_cost)
 	var/error = try_buy(buyer, offer_id, expected_cost)
 	if(!error)
-		playsound(owner, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
+		guild_transaction_feedback(owner)
 		return TRUE
-	playsound(owner, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+	guild_transaction_feedback(owner, FALSE)
 	if(error == "stale_offer")
 		to_chat(buyer, span_warning("This offer has changed. Review the new listing before buying."))
 	else if(error == "delivery_failed")
@@ -175,8 +183,11 @@
 		return FALSE
 	restocks_loaded++
 	qdel(crate)
-	playsound(owner, 'sound/misc/hiss.ogg', 100, FALSE, -1)
-	playsound(owner, restock_sound, 100, FALSE, -1)
+	if(restock_sound)
+		playsound(owner, 'sound/misc/hiss.ogg', 100, FALSE, -1)
+		playsound(owner, restock_sound, 100, FALSE, -1)
+	else
+		guild_transaction_feedback(owner)
 	owner.visible_message(span_boldnotice("[owner] [restock_line] Standard Armory stock replenished (+[units] items across [summary["entries"]] entries)."))
 	react("restock", user)
 	SStreasury.log_to_steward("Treasury Armory restocked at [owner.name] by [user ? user.real_name : "delivery"] (+[units] standard items).")

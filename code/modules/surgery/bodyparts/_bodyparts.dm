@@ -1066,8 +1066,13 @@
 	//yes this does mean vampires can use rotten limbs
 	if((HAS_TRAIT(src, TRAIT_ROTTEN) || skeletonized) && !(owner.mob_biotypes & MOB_UNDEAD))
 		return set_disabled(BODYPART_DISABLED_ROT)
+	var/limping = FALSE
 	for(var/datum/wound/ouchie as anything in wounds)
 		if(!ouchie.disabling)
+			continue
+		// One fracture costs a taur one support. Other disabling injuries still take precedence.
+		if(!limping && body_zone == BODY_ZONE_TAUR && istype(ouchie, /datum/wound/fracture))
+			limping = TRUE
 			continue
 		return set_disabled(BODYPART_DISABLED_WOUND)
 	if(HAS_TRAIT(owner, TRAIT_PARALYSIS) || HAS_TRAIT(src, TRAIT_PARALYSIS))
@@ -1078,7 +1083,7 @@
 	var/total_dam = get_damage()
 	if((total_dam >= max_damage) || (HAS_TRAIT(owner, TRAIT_EASYLIMBDISABLE) && (total_dam >= (max_damage * 0.6))))
 		return set_disabled(BODYPART_DISABLED_DAMAGE)
-	return set_disabled(BODYPART_NOT_DISABLED)
+	return set_disabled(limping ? BODYPART_LIMPING : BODYPART_NOT_DISABLED)
 
 /obj/item/bodypart/proc/set_disabled(new_disabled)
 	if(bodypart_disabled == new_disabled)
@@ -1473,7 +1478,7 @@
 		var/color = specific_markings[key]
 		var/datum/body_marking/BM = GLOB.body_markings[key]
 		// Stored DNA can still name a marking that was renamed or removed.
-		if(!BM)
+		if(!BM || istype(BM, /datum/body_marking/horse))
 			continue
 
 		var/render_limb_string = specific_render_zone

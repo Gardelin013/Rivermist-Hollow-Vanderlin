@@ -3,6 +3,7 @@
 
 /datum/species/elf/dark/drider
 	name = "Drider"
+	desc_scent = list("spider silk", "old blood", "cold stone")
 	id = SPEC_ID_DRIDER
 	id_override = SPEC_ID_DROW
 	desc = "Driders are drow whose upper bodies remain elven while their lower halves take the form of a great spider. \
@@ -18,6 +19,7 @@
 	allowed_taur_types = list(
 		/obj/item/bodypart/taur/spider,
 		/obj/item/bodypart/taur/arachne,
+		/obj/item/bodypart/taur/spider/weaver,
 	)
 
 	order_num = 33

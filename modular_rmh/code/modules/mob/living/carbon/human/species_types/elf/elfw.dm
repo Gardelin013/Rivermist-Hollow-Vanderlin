@@ -9,6 +9,7 @@
 
 /datum/species/elf/wood
 	name = "Wood Elf"
+	desc_scent = list("pine", "moss", "tree sap")
 	id = SPEC_ID_ELF_W
 	desc = "Wood Elves, often called Wild Elves by outsiders, \
 	n\n\

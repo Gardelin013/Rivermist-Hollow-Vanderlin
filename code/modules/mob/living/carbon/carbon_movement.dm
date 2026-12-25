@@ -31,8 +31,8 @@
 
 /mob/living/carbon/update_limbless_locomotion()
 	var/leg_supports = COUNT_TRAIT_SOURCES(src, TRAIT_NO_LEG_AID)
-	// 2 legs to stand on your own, flying/floating, or having at least 1 leg with supports (so you can't float with two walking sticks)
-	if(usable_legs >= 2 || (movement_type & (FLYING|FLOATING)) || (usable_legs >= 1 && leg_supports >= 1))
+	// A fractured taur can still stand on the remaining support without a crutch.
+	if(usable_legs >= 2 || (movement_type & (FLYING|FLOATING)) || (usable_legs >= 1 && leg_supports >= 1) || has_taur_limp())
 		REMOVE_TRAIT(src, TRAIT_FLOORED, LACKING_LOCOMOTION_APPENDAGES_TRAIT)
 	else
 		ADD_TRAIT(src, TRAIT_FLOORED, LACKING_LOCOMOTION_APPENDAGES_TRAIT)

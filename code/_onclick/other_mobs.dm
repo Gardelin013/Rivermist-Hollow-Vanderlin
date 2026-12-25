@@ -114,7 +114,17 @@
 	if(user.cmode)
 		return SECONDARY_ATTACK_CALL_NORMAL // Punch
 
-	if(!ishuman(user) || user == src)
+	if(!ishuman(user))
+		return
+
+	if(!user.get_active_held_item() && user.zone_selected == BODY_ZONE_CHEST)
+		var/mob/living/partner = user
+		if(user != src && (toggle_front_carry(partner, partner) || partner.toggle_front_carry(src, partner)))
+			return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+		if(try_remove_taur_gear(partner))
+			return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
+	if(user == src)
 		return
 
 	if(istype(user.rmb_intent, /datum/rmb_intent/weak))

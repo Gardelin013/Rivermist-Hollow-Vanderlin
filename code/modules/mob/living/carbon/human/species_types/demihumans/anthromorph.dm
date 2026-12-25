@@ -4,6 +4,7 @@
 /datum/species/anthromorph
 	name = "Beast-Kin"
 	id = SPEC_ID_BEASTKIN
+	desc_scent = list("forest musk", "wet fur", "earth")
 
 	desc = "Beast-kins are a highly diverse and varied group of people, the majority of which are descendants of the \
 	first followers of Silvanus who rejected civilization in favour of the deep forests. However, some came from \

@@ -18,6 +18,7 @@
 
 /datum/species/elf/dark
 	name = "Drow"
+	desc_scent = list("Underdark moss", "cold incense", "black spider silk")
 	id = SPEC_ID_DROW
 	desc = "Drow are dark elves who dwell primarily in the Underdark beneath Faerûn. \
 	\n\n\

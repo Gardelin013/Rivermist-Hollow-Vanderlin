@@ -12,6 +12,8 @@
 	\n\n\
 	THIS IS A DISCRIMINATED SPECIES. PLAY AT YOUR OWN RISK."
 
+	desc_scent = list("sweat", "something rotten", "damp")
+
 	species_traits = list(EYECOLOR, HAIR, FACEHAIR, LIPS, STUBBLE, OLDGREY)
 	inherent_traits = list(TRAIT_DARKVISION)
 	possible_ages = NORMAL_AGES_LIST

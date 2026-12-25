@@ -351,8 +351,9 @@
 	var/obj/item/organ/genitals/penis/human_penis = get_real_organ(human_user, ORGAN_SLOT_PENIS)
 	if(human_penis)
 		var/obj/item/organ/genitals/penis/knotted/beast_penis = new
-		beast_penis.length_cm = max(human_penis.get_chosen_length_cm(), WW_BEAST_MIN_PENIS_LENGTH)
-		beast_penis.organ_size = max(human_penis.organ_size, get_penis_visual_size(beast_penis.length_cm))
+		// The beast has its own body and does not inherit the human's quirk or its girth cap.
+		beast_penis.length_cm = clamp(human_penis.get_chosen_length_cm(), WW_BEAST_MIN_PENIS_LENGTH, PENIS_LENGTH_MAX)
+		beast_penis.organ_size = get_penis_visual_size(beast_penis.length_cm)
 		beast_penis.Insert(new_werewolf, TRUE, FALSE)
 	var/obj/item/organ/genitals/filling_organ/testicles/human_testicles = human_user.getorganslot(ORGAN_SLOT_TESTICLES)
 	if(human_testicles)

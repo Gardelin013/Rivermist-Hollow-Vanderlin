@@ -338,6 +338,12 @@
 	var/breakoutextra = 30 SECONDS
 
 /mob/living/carbon/resist_buckle()
+	if(isliving(buckled))
+		var/mob/living/mount = buckled
+		if(mount.lower_passenger == src)
+			var/datum/component/mount_tether/tether = mount.GetComponent(/datum/component/mount_tether)
+			if(tether)
+				return tether.struggle()
 	if(HAS_TRAIT(src, TRAIT_RESTRAINED))
 		changeNext_move(CLICK_CD_BREAKOUT)
 		last_special = world.time + CLICK_CD_BREAKOUT
@@ -1177,9 +1183,9 @@
 	switch(new_bodypart.body_part)
 		if(LEGS)
 			if(istype(new_bodypart, /obj/item/bodypart/taur))
+				var/obj/item/bodypart/taur/body = new_bodypart
 				set_num_legs(num_legs + 2)
-				if(!new_bodypart.bodypart_disabled)
-					set_usable_legs(usable_legs + 2)
+				set_usable_legs(usable_legs + body.usable_leg_count())
 		if(LEG_LEFT, LEG_RIGHT)
 			set_num_legs(num_legs + 1)
 			if(!new_bodypart.bodypart_disabled)
@@ -1196,9 +1202,9 @@
 	switch(old_bodypart.body_part)
 		if(LEGS)
 			if(istype(old_bodypart, /obj/item/bodypart/taur))
+				var/obj/item/bodypart/taur/body = old_bodypart
 				set_num_legs(num_legs - 2)
-				if(!old_bodypart.bodypart_disabled)
-					set_usable_legs(usable_legs - 2)
+				set_usable_legs(usable_legs - body.usable_leg_count())
 		if(LEG_LEFT, LEG_RIGHT)
 			set_num_legs(num_legs - 1)
 			if(!old_bodypart.bodypart_disabled)
@@ -1479,17 +1485,17 @@
 		if(isnull(worn_item))
 			continue
 		. += worn_item.get_carry_weight(src) * weight_multiplier
-	// Seelies used to be skipped here because a perched fae otherwise dumped a full human's weight on
-	// its ride. They now weigh SEELIE_WEIGHT, so the honest sum is already negligible - and a seelie
-	// holding a grand glamour is mortal-sized and should be felt.
-	for(var/mob/living/carbon/human/friend in buckled_mobs)
-		. += friend.get_mob_weight() + friend.carry_weight
+	// Both seats share buckled_mobs. Ordinary carriers still feel the passenger's current size and gear.
+	if(length(buckled_mobs) && !HAS_TRAIT(src, TRAIT_TAUR_CARRIER))
+		for(var/mob/living/carbon/human/friend in buckled_mobs)
+			. += friend.get_mob_weight() + friend.carry_weight
 
 	carry_weight = .
 	update_encumbrance()
 	if(buckled && ishuman(buckled))
 		var/mob/living/carbon/human/buckle_human = buckled
-		buckle_human.update_carry_weight()
+		if(!HAS_TRAIT(buckle_human, TRAIT_TAUR_CARRIER))
+			buckle_human.update_carry_weight()
 
 
 /mob/living/carbon/proc/update_encumbrance()

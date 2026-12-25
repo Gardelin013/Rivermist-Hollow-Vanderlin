@@ -687,6 +687,8 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_NO_SELF_MAGIC 	"noselfmagic"
 
 #define TRAIT_PONYGIRL_RIDEABLE "Mount" //riding
+/// The attached taur body bears passengers and their gear without encumbering its owner.
+#define TRAIT_TAUR_CARRIER "Taur Carrier"
 
 // RMH Hubs
 #define TRAIT_VMANSION			"Vampire Mansion"

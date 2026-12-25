@@ -107,6 +107,8 @@
 		belly_comp.start_victim_escape(user)
 		return FALSE
 
+	if(user == lower_passenger)
+		return FALSE
 	if(HAS_TRAIT(src, TRAIT_PONYGIRL_RIDEABLE))
 		return relaydrive(user, direction)
 	return ..()
@@ -114,7 +116,7 @@
 /mob/living/carbon/human/Knockdown(amount, updating = TRUE)
 	. = ..() // parent Knockdown
 	if(HAS_TRAIT(src, TRAIT_PONYGIRL_RIDEABLE) && buckled_mobs)
-		for(var/mob/living/carbon/human/rider in buckled_mobs)
+		for(var/mob/living/carbon/human/rider in buckled_mobs.Copy())
 			unbuckle_mob(rider, TRUE)
 			to_chat(rider, span_warning("You fall off [src] as they collapse!"))
 			to_chat(src, span_warning("[rider] tumbles off you as you fall!"))

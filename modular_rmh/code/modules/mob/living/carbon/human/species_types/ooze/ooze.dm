@@ -6,6 +6,7 @@
 	name = "Ooze"
 	id = SPEC_ID_OOZE
 	desc = "Oozes arise where the land consumes the dead and remembers them. Some take a humanoid form and carry fragments of a former life. Their mutable bodies have no blood or bones, and lost limbs can grow back while they sleep."
+	desc_scent = list("something acidic", "something acrid")
 	default_color = "79F299"
 	species_traits = list(EYECOLOR, HAIR, FACEHAIR, LIPS, STUBBLE, OLDGREY, MUTCOLORS, NOBLOOD)
 	use_skintones = FALSE
@@ -45,6 +46,24 @@
 		/obj/item/bodypart/taur/deer,
 		/obj/item/bodypart/taur/wasp,
 		/obj/item/bodypart/taur/mermaid,
+		/obj/item/bodypart/taur/biglegs,
+		/obj/item/bodypart/taur/biglegsstanced,
+		/obj/item/bodypart/taur/bunny,
+		/obj/item/bodypart/taur/spider/weaver,
+		/obj/item/bodypart/taur/equine,
+		/obj/item/bodypart/taur/cow,
+		/obj/item/bodypart/taur/lizard,
+		/obj/item/bodypart/taur/tent,
+		/obj/item/bodypart/taur/slug,
+		/obj/item/bodypart/taur/wolf,
+		/obj/item/bodypart/taur/alraune,
+		/obj/item/bodypart/taur/frog,
+		/obj/item/bodypart/taur/fatwolf,
+		/obj/item/bodypart/taur/fatfeline,
+		/obj/item/bodypart/taur/altnagatailmaw,
+		/obj/item/bodypart/taur/fatnaga,
+		/obj/item/bodypart/taur/mammoth,
+		/obj/item/bodypart/taur/satyr,
 	)
 	organs = list(
 		ORGAN_SLOT_BRAIN = /obj/item/organ/brain/ooze,
@@ -151,6 +170,7 @@
 
 /datum/species/ooze/on_species_loss(mob/living/carbon/human/human, datum/species/new_species, pref_load)
 	UnregisterSignal(human, COMSIG_LIVING_DEATH)
+	human.lost_ooze_body = null
 	QDEL_NULL(human.active_ooze_editor)
 	human.remove_spell(/datum/action/cooldown/spell/undirected/shapeshift/ooze)
 	human.remove_spell(/datum/action/cooldown/spell/undirected/ooze_reshape)
@@ -159,6 +179,12 @@
 /datum/species/ooze/spec_life(mob/living/carbon/human/human)
 	. = ..()
 	if(human.stat == DEAD || !human.IsSleeping() || human.nutrition < 250)
+		return
+	if(human.lost_ooze_body && !human.get_taur_tail())
+		var/list/body = human.lost_ooze_body
+		human.lost_ooze_body = null
+		human.Taurize(body[1], body[2], body[3], body[4])
+		human.adjust_nutrition(-150)
 		return
 	for(var/zone in list(BODY_ZONE_R_ARM, BODY_ZONE_L_ARM, BODY_ZONE_R_LEG, BODY_ZONE_L_LEG))
 		if(human.get_bodypart(zone))
@@ -208,3 +234,7 @@
 /obj/item/organ/stomach/ooze
 	name = "ooze digestive chamber"
 	icon = 'modular_rmh/icons/obj/ooze_organs.dmi'
+
+/// Snapshot of the severed body only. A deliberate change of shape invalidates it.
+/mob/living/carbon
+	var/list/lost_ooze_body

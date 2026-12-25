@@ -11,6 +11,8 @@
 	\n\n\
 	THIS IS A DISCRIMINATED SPECIES. PLAY AT YOUR OWN RISK."
 
+	desc_scent = list("heavy sweat", "dirt", "old fat")
+
 	skin_tone_wording = "Hide Color"
 
 	species_traits = list(EYECOLOR, HAIR, FACEHAIR, LIPS, STUBBLE, OLDGREY)

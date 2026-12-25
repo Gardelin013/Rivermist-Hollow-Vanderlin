@@ -10,6 +10,8 @@
 	\n\n\
 	THIS IS A DISCRIMINATED SPECIES. PLAY AT YOUR OWN RISK."
 
+	desc_scent = list("scales", "swamp")
+
 	species_traits = list(EYECOLOR, LIPS, STUBBLE, MUTCOLORS)
 	inherent_traits = list(TRAIT_TINY, TRAIT_DARKVISION)
 	hungry_hungry_kobold = FALSE

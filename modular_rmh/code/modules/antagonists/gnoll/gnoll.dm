@@ -67,6 +67,7 @@
 	RegisterSignal(champion, COMSIG_MOB_APPLY_DAMAGE, PROC_REF(on_hunt_damage))
 	RegisterSignal(champion, COMSIG_LIVING_DEATH, PROC_REF(on_hunt_death))
 	RegisterSignal(champion, COMSIG_SEX_CLIMAX, PROC_REF(on_pack_climax))
+	champion.add_spell(/datum/action/innate/gnoll_sniff_mark, source = src)
 	champion.add_spell(/datum/action/cooldown/spell/undirected/gnoll_claws, source = src)
 	champion.add_spell(/datum/action/cooldown/spell/undirected/gnoll_howl, source = src)
 	champion.add_spell(/datum/action/cooldown/spell/undirected/gnoll_scent, source = src)
@@ -74,6 +75,8 @@
 	champion.add_spell(/datum/action/cooldown/spell/undirected/gnoll_stalk, source = src)
 	champion.add_spell(/datum/action/cooldown/spell/gnoll_abduct, source = src)
 	champion.add_spell(/datum/action/cooldown/spell/undirected/temporary_futanari/gnoll, source = src)
+	champion.add_spell(/datum/action/cooldown/keen_nose, source = src)
+
 	if(calling_type)
 		apply_calling(champion, calling_type)
 
