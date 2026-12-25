@@ -27,14 +27,6 @@
 /proc/get_werewolf_default_eye_glow(look_id)
 	return look_id == WEREWOLF_LOOK_FERAL ? WW_EYE_GLOW_FERAL : WW_EYE_GLOW_DEFAULT
 
-/// Penis organ type for a profile penis choice; null for "absent" and "inherit".
-/proc/get_werewolf_profile_penis_type(choice)
-	var/static/list/penis_types = list(
-		"knotted" = /obj/item/organ/genitals/penis/knotted,
-		"barbed" = /obj/item/organ/genitals/penis/barbed_knotted,
-	)
-	return penis_types[choice]
-
 /datum/preference/list_type/werewolf_customization/create_default_value(datum/preferences/prefs)
 	return list(
 		// A null name rolls a fresh one each round.
@@ -326,7 +318,7 @@
 	var/list/baseline = beast.beast_anatomy_baseline
 
 	var/penis_choice = beast_profile["penis"]
-	var/penis_type = penis_choice == "inherit" ? baseline["penis_type"] : get_werewolf_profile_penis_type(penis_choice)
+	var/penis_type = penis_choice == "inherit" ? baseline["penis_type"] : get_profile_penis_type(penis_choice)
 	if(penis_type)
 		var/base_length = baseline["penis_type"] ? baseline["penis_length"] : WW_BEAST_MIN_PENIS_LENGTH
 		// Scaling never shrinks the base and never passes the orifice length cap.
