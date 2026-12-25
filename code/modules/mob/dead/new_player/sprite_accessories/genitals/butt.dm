@@ -12,6 +12,9 @@
 
 /datum/sprite_accessory/genitals/butt/is_visible(obj/item/organ/genitals/organ, obj/item/bodypart/bodypart, mob/living/carbon/owner)
 	draw_above_clothes = FALSE
+	// A taur body has no human hips for this sprite to sit on.
+	if(is_taur_owner(owner))
+		return FALSE
 	if(organ.visible_through_clothes)
 		if(organ.visible_through_clothes == DRAW_ABOVE)
 			draw_above_clothes = TRUE

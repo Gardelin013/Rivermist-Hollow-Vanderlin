@@ -107,7 +107,7 @@
 		OFFSET_BREASTS = list(0,-4),\
 		OFFSET_TESTICLES = list(0,-2),\
 		OFFSET_VAGINA = list(0,-4),\
-		OFFSET_BUTT = list(0,-4),\
+		OFFSET_BUTT = list(0,-3),\
 		OFFSET_BELLY = list(0,-4),\
 	)
 
@@ -116,7 +116,7 @@
 		OFFSET_BREASTS = list(0,-4),\
 		OFFSET_TESTICLES = list(0,-2),\
 		OFFSET_VAGINA = list(0,-4),\
-		OFFSET_BUTT = list(0,-4),\
+		OFFSET_BUTT = list(0,-3),\
 		OFFSET_BELLY = list(0,-4),\
 	)
 	statsheet_male = /datum/attribute_holder/sheet/job/species/mountain_dwarf/stats

@@ -159,6 +159,7 @@
 #include "season_look.dm"
 #include "seasonal_forecasts.dm"
 #include "sex_armor_reach.dm"
+#include "sex_butt_sizes.dm"
 #include "sex_scene.dm"
 #include "silk_weaving.dm"
 #include "snow_piles.dm"

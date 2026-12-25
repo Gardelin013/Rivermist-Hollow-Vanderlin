@@ -145,21 +145,9 @@
 	var/obj/item/organ/genitals/butt/buttie = H.getorganslot(ORGAN_SLOT_BUTT)
 	if(!buttie)
 		return
-	var/adjective
-	switch(buttie.organ_size)
-		if(0)
-			adjective = "a flat"
-		if(1)
-			adjective = "a small"
-		if(2)
-			adjective = "an average"
-		if(3)
-			adjective = "a large"
-		if(4)
-			adjective = "a massive"
-		if(5)
-			adjective = "a colossal"
-	return "[adjective] ass"
+	var/shown_size = clamp(buttie.organ_size, MIN_BUTT_SIZE, MAX_BUTT_SIZE)
+	var/size_name = LOWER_TEXT(find_key_by_value(BUTT_SIZES_BY_NAME, shown_size))
+	return "[shown_size == BUTT_SIZE_AVERAGE ? "an" : "a"] [size_name] ass"
 
 /datum/mob_descriptor/vagina
 	name = "vagina"

@@ -83,6 +83,8 @@
 		OFFSET_BREASTS = list(0,-4),\
 		OFFSET_TESTICLES = list(0,-3),\
 		OFFSET_VAGINA = list(0,-4),\
+		OFFSET_BUTT = list(0,-3),\
+		OFFSET_BELLY = list(0,-4),\
 	)
 
 	offset_genitals_f = list(
@@ -90,6 +92,8 @@
 		OFFSET_BREASTS = list(0,-5),\
 		OFFSET_TESTICLES = list(0,-3),\
 		OFFSET_VAGINA = list(0,-5),\
+		OFFSET_BUTT = list(0,-3),\
+		OFFSET_BELLY = list(0,-4),\
 	)
 
 	organs = list(

@@ -159,8 +159,8 @@ GLOBAL_LIST_INIT(lipstick_mark_spots, list(
 	var/obj/item/organ/genitals/art_organ = get_lipstick_organ(spot_data["art_organ"])
 	if(!spot_data["organ_art"] || !art_organ)
 		return spot_data["art"]
-	// A flat butt draws no sprite, so the anus mark goes on the body instead.
-	if(istype(art_organ, /obj/item/organ/genitals/butt) && art_organ.organ_size <= 0)
+	// A size 0 butt and a taur's butt draw no sprite, so the anus mark goes on the body instead.
+	if(istype(art_organ, /obj/item/organ/genitals/butt) && (art_organ.organ_size <= 0 || get_taur_tail()))
 		return spot_data["art"]
 	return LIPSTICK_ART_ORGAN
 

@@ -653,25 +653,20 @@ GLOBAL_LIST_INIT(sex_actions, build_sex_actions())
 	"Large" = BELLY_SIZE_LARGE,\
 )
 
+/// Draws no sprite: the plain body.
 #define BUTT_SIZE_AVERAGE 0
-#define BUTT_SIZE_THICK 1
-#define BUTT_SIZE_LARGE 2
-#define BUTT_SIZE_MASSIVE 3
-#define BUTT_SIZE_ENORMOUS 4
+#define BUTT_SIZE_ROUND 1
+#define BUTT_SIZE_THICK 2
+#define BUTT_SIZE_LARGE 3
+#define BUTT_SIZE_MASSIVE 4
 
-#define BUTT_SIZES list(\
-	BUTT_SIZE_AVERAGE = 0,\
-	BUTT_SIZE_THICK = 1,\
-	BUTT_SIZE_LARGE = 2,\
-	BUTT_SIZE_MASSIVE = 3,\
-	BUTT_SIZE_ENORMOUS = 4,\
-)
+/// Names shown in the body customizer; examine text uses the same words.
 #define BUTT_SIZES_BY_NAME list(\
 	"Average" = BUTT_SIZE_AVERAGE,\
+	"Round" = BUTT_SIZE_ROUND,\
 	"Thick" = BUTT_SIZE_THICK,\
 	"Large" = BUTT_SIZE_LARGE,\
 	"Massive" = BUTT_SIZE_MASSIVE,\
-	"Enormous" = BUTT_SIZE_ENORMOUS,\
 )
 
 #define DEFAULT_BELLY_SIZE BELLY_SIZE_FLAT
@@ -683,8 +678,7 @@ GLOBAL_LIST_INIT(sex_actions, build_sex_actions())
 
 #define DEFAULT_BUTT_SIZE BUTT_SIZE_AVERAGE
 #define MIN_BUTT_SIZE BUTT_SIZE_AVERAGE
-#define MAX_BUTT_SIZE BUTT_SIZE_MASSIVE //5 available, above 4 may be too big.
-#define TOTAL_BUTT_SIZE 3
+#define MAX_BUTT_SIZE BUTT_SIZE_MASSIVE
 
 
 #define DRAW_ABOVE "draw_above" //for drawing organs above the clothes
