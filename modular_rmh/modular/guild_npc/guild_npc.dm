@@ -29,6 +29,11 @@
 	var/default_mood = "idle"
 	/// Event -> list("mood" = mood, "en" = lines, "ru" = lines).
 	var/list/lines
+	/// Short human voice samples. The persona sets the voice, even when the outfit changes.
+	var/coin_voice
+	var/approval_voice
+	var/refusal_voice
+	var/list/idle_voices
 
 /datum/guild_persona/New()
 	. = ..()
@@ -74,6 +79,8 @@
 	var/grab_refusal = "politely steps out of your grasp."
 	/// Anti-spam cooldown for voice lines.
 	var/next_bark_time = 0
+	COOLDOWN_DECLARE(voice_cooldown)
+	COOLDOWN_DECLARE(nod_cooldown)
 
 /// The personality datum. Subtypes keep it in a variable of their own type.
 /mob/living/simple_animal/guild_npc/proc/get_persona()
@@ -177,3 +184,40 @@
 			viewer.create_chat_message(src, null, trim(replacetext(line, "*", "")), list("emote"))
 		else
 			viewer.create_chat_message(src, /datum/language/common, line, list(speech_span))
+
+/// Desks are shared with the vending machines, which keep their original sounds.
+/proc/guild_transaction_feedback(atom/desk, success = TRUE)
+	if(istype(desk, /mob/living/simple_animal/guild_npc))
+		var/mob/living/simple_animal/guild_npc/staff = desk
+		if(success)
+			staff.acknowledge_payment()
+		else
+			var/datum/guild_persona/persona = staff.get_persona()
+			staff.play_voice(persona?.refusal_voice)
+		return
+	playsound(desk, success ? 'sound/misc/coininsert.ogg' : 'sound/misc/machineno.ogg', 100, FALSE, -1)
+
+/mob/living/simple_animal/guild_npc/proc/play_voice(sample, volume = 40)
+	if(!sample || stat != CONSCIOUS || !COOLDOWN_FINISHED(src, voice_cooldown))
+		return FALSE
+	COOLDOWN_START(src, voice_cooldown, 3 SECONDS)
+	playsound(src, sample, volume, FALSE, -3, ignore_walls = FALSE)
+	return TRUE
+
+/// The visible nod still works when the buyer immediately spends a deposit.
+/mob/living/simple_animal/guild_npc/proc/acknowledge_payment()
+	if(stat != CONSCIOUS || !COOLDOWN_FINISHED(src, nod_cooldown))
+		return
+	COOLDOWN_START(src, nod_cooldown, 1.2 SECONDS)
+	var/mutable_appearance/gesture = mutable_appearance('modular_rmh/icons/mob/roleplay_emotes.dmi', "", ABOVE_ALL_MOB_LAYER)
+	gesture.pixel_y = 32
+	var/atom/movable/flick_visual/indicator = flick_overlay_view(gesture, 1.2 SECONDS)
+	indicator.vis_flags = VIS_INHERIT_ID | VIS_INHERIT_PLANE
+	flick("nod", indicator)
+	var/datum/guild_persona/persona = get_persona()
+	play_voice(persona?.approval_voice)
+
+/mob/living/simple_animal/guild_npc/proc/idle_voice()
+	var/datum/guild_persona/persona = get_persona()
+	if(length(persona?.idle_voices) && prob(55))
+		play_voice(pick(persona.idle_voices), 28)

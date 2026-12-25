@@ -5347,6 +5347,7 @@
 #include "modular_rmh\modular\elite_shop\elite_shop.dm"
 #include "modular_rmh\modular\elite_shop\elixirs.dm"
 #include "modular_rmh\modular\elite_shop\enchant_scrolls.dm"
+#include "modular_rmh\modular\elite_shop\guild_armory.dm"
 #include "modular_rmh\modular\elite_shop\shop_counter.dm"
 #include "modular_rmh\modular\elite_shop\stat_jewelry.dm"
 #include "modular_rmh\modular\elite_shop\vault_depot.dm"

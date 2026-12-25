@@ -45,8 +45,6 @@
 				continue
 			goods_awaiting[WEAKREF(good)] = WEAKREF(user)
 			RegisterSignal(good, COMSIG_MOVABLE_MOVED, PROC_REF(on_awaited_goods_moved), override = TRUE)
-	if(length(coins))
-		playsound(counter, 'sound/misc/coindispense.ogg', 100, FALSE, -1)
 	return !amount || length(coins)
 
 /// A closed window does not cash out a SILVERFACE balance. Remove the key on
@@ -67,7 +65,7 @@
 	var/amount = customer_cash[key]
 	customer_cash -= key
 	if(amount > 0)
-		rmh_trade_dispense_coins(amount, get_turf(customer) || get_counter_turf())
+		rmh_trade_dispense_coins(amount, get_turf(customer) || get_counter_turf(), silent = TRUE)
 
 /// Manual withdrawals are available before a sale without closing the shop, and from a clerk met on a break.
 /mob/living/simple_animal/silverface_merchant/proc/return_customer_cash(mob/customer, silent = FALSE)
@@ -80,9 +78,10 @@
 		if(IS_DEAD_OR_INCAP(customer) || !isturf(customer.loc) || customer.z != z || get_dist(src, customer) > 2 || !(src in dview(2, customer.loc)))
 			return 0
 		set_customer_cash(customer, 0)
-		if(!rmh_trade_dispense_coins(amount, customer.loc))
+		if(!rmh_trade_dispense_coins(amount, customer.loc, silent = TRUE))
 			set_customer_cash(customer, amount)
 			return 0
+		acknowledge_payment()
 		to_chat(customer, span_notice("[src] returns the [amount] amna I left at the counter."))
 		return amount
 	if(!attend_counter(customer))
@@ -95,6 +94,7 @@
 	if(!dispense_coins_to_hands_or_counter(amount, customer))
 		set_customer_cash(customer, get_customer_cash(customer) + amount)
 		return 0
+	acknowledge_payment()
 	if(!silent)
 		set_reaction(customer, "greeting", custom_en = "Here's your [amount] amna.", custom_ru = "Держите ваши монеты. Возвращено [amount] амнов.")
 	return amount
@@ -114,7 +114,7 @@
 		if(customer)
 			UnregisterSignal(customer, COMSIG_PARENT_QDELETING)
 		if(amount > 0)
-			rmh_trade_dispense_coins(amount, get_turf(customer) || get_counter_turf())
+			rmh_trade_dispense_coins(amount, get_turf(customer) || get_counter_turf(), silent = TRUE)
 	customer_cash.Cut()
 
 /mob/living/simple_animal/silverface_merchant/proc/pack_in_stock(datum/supply_pack/P)
@@ -426,6 +426,7 @@
 		set_trip_deadline(active_order)
 	stop_pathing()
 	duty_state = SILVERFACE_DUTY_FETCHING
+	acknowledge_payment()
 	set_reaction(customer, "order_accepted", speak_in_world = TRUE)
 	SStgui.close_user_uis(customer, src)
 	SStgui.update_uis(src)
@@ -605,7 +606,7 @@
 	sale_in_progress = FALSE
 
 	if(delivered_units > 0)
-		playsound(src, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
+		acknowledge_payment()
 		set_reaction(null, "order_delivered", speak_in_world = TRUE)
 
 	// The global refresh already updates this clerk. Publish only the final state.
@@ -652,7 +653,7 @@
 		return list("ok" = FALSE, "error" = "no_turf")
 
 	shift_earnings = 0
-	if(net > 0 && !rmh_trade_dispense_coins(net, drop))
+	if(net > 0 && !rmh_trade_dispense_coins(net, drop, silent = TRUE))
 		shift_earnings += gross
 		return list("ok" = FALSE, "error" = "dispense_failed")
 
@@ -672,7 +673,7 @@
 		"collector" = merchant.ckey,
 		"status" = "completed",
 	))
-	playsound(src, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
+	acknowledge_payment()
 	set_reaction(merchant, "payout", speak_in_world = TRUE)
 	to_chat(merchant, span_notice("[name] hands over [net] amna from shift earnings ([tax] amna - [shift_treasury_tax_pct]% - paid directly to the City Treasury)."))
 	return list("ok" = TRUE, "gross" = gross, "tax" = tax, "net" = net)

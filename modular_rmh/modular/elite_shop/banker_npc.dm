@@ -10,6 +10,7 @@
 	var/datum/elite_shop_counter/banker/counter
 	/// Dialogue, selected tab and first catalog delivery, cleared when the customer leaves.
 	var/list/customer_sessions = list()
+	var/next_idle_voice
 
 /mob/living/simple_animal/town_banker/brigitta
 	name = "Brigitta"
@@ -26,8 +27,16 @@
 	personality = new personality_type()
 	counter = new(src)
 	assume_persona()
+	next_idle_voice = world.time + rand(45 SECONDS, 90 SECONDS)
 	get_elite_shop_catalog()
 	RegisterSignal(src, COMSIG_ATOM_CLICKEDON, PROC_REF(on_counter_click))
+
+/mob/living/simple_animal/town_banker/Life()
+	. = ..()
+	if(. && world.time >= next_idle_voice)
+		next_idle_voice = world.time + rand(45 SECONDS, 90 SECONDS)
+		if(!length(customer_sessions))
+			idle_voice()
 
 /mob/living/simple_animal/town_banker/Destroy()
 	QDEL_NULL(counter)
@@ -67,7 +76,6 @@
 
 /datum/elite_shop_counter/banker
 	restock_line = "signs off on the delivery and stows the restock crate away!"
-	restock_sound = 'sound/misc/coininsert.ogg'
 
 /datum/elite_shop_counter/banker/get_drop_turf(mob/customer)
 	var/mob/living/simple_animal/town_banker/banker = owner
@@ -262,7 +270,7 @@
 			var/datum/job/job = customer.mind ? SSjob.GetJob(customer.mind.assigned_role) : null
 			if(job?.noble_income)
 				SStreasury.noble_incomes[customer] = job.noble_income
-			playsound(src, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
+			acknowledge_payment()
 			set_reaction(customer, "open_account", speak_in_world = TRUE)
 			return TRUE
 
@@ -273,11 +281,11 @@
 		if("withdraw_cash")
 			var/withdrawn = withdraw(customer, params["amount"], params["denomination"])
 			if(!withdrawn)
-				playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+				play_voice(personality.refusal_voice)
 				to_chat(customer, span_warning("Withdrawal failed. Your account has not been charged."))
 				return TRUE
 			record_round_statistic(STATS_MAMMONS_WITHDRAWN, withdrawn)
-			playsound(src, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
+			acknowledge_payment()
 			set_reaction(customer, "withdraw", speak_in_world = TRUE)
 			to_chat(customer, span_notice("[src] sets [withdrawn] amna in coins onto the counter."))
 			return TRUE
@@ -304,7 +312,7 @@
 		return
 	var/list/result = rmh_city_integer(amount, 1, available) ? SStreasury.generate_money_account(amount, customer) : null
 	if(!islist(result))
-		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+		play_voice(personality.refusal_voice)
 		to_chat(customer, span_warning("Deposit declined. Check the amount and your cash on the counter."))
 		return
 	counter.customer_cash[REF(customer)] = available - amount
@@ -314,7 +322,7 @@
 		record_featured_stat(FEATURED_STATS_TAX_PAYERS, customer, tax)
 		record_round_statistic(STATS_TAXES_COLLECTED, tax)
 	to_chat(customer, span_notice("Deposited [amount] amna into your account ([tax ? "[tax] amna taxed" : "tax-exempt"])."))
-	playsound(src, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
+	acknowledge_payment()
 	set_reaction(customer, "deposit", speak_in_world = TRUE)
 
 /// Pays out a number of coins of one denomination, or a sum in amna in mixed coins. Returns the sum paid.

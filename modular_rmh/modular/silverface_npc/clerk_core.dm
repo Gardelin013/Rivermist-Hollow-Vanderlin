@@ -322,10 +322,14 @@ GLOBAL_LIST_EMPTY(silverface_merchants)
 
 /// Says one of the first few lines for an event aloud.
 /mob/living/simple_animal/silverface_merchant/proc/say_line(event_key, choices = 3)
+	if(event_key == "ambient_rest" || event_key == "ambient_counter")
+		idle_voice()
 	var/index = rand(1, choices)
 	show_overhead_line(get_dialogue_line(event_key, index, "en"), get_dialogue_line(event_key, index, "ru"))
 
 /mob/living/simple_animal/silverface_merchant/proc/set_reaction(mob/user, event_key, speak_in_world = FALSE, custom_en = null, custom_ru = null)
+	if(event_key == "no_cash" || event_key == "outlaw" || event_key == "haggle_refused")
+		play_voice(personality.refusal_voice)
 	var/list/entry = personality.lines[event_key] || strings("guild_npcs/clerk.json", "lines")[event_key]
 	var/idx = rand(1, max(1, length(entry?["en"])))
 	if(user)
@@ -386,7 +390,7 @@ GLOBAL_LIST_EMPTY(silverface_merchants)
 		return FALSE
 	set_customer_cash(customer, available + money)
 	qdel(coin)
-	playsound(src, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
+	play_voice(personality.coin_voice)
 	set_reaction(customer, "coin_given", speak_in_world = FALSE)
 	to_chat(customer, span_info("I hand [money] amna to [src]. Cash on counter: [get_customer_cash(customer)] amna."))
 	// A menu deposit refreshes the caller's existing UI in ui_act.
@@ -430,7 +434,7 @@ GLOBAL_LIST_EMPTY(silverface_merchants)
 		"item_name" = g_name,
 	)
 	qdel(gift)
-	playsound(src, 'sound/misc/coininsert.ogg', 65, FALSE, -1)
+	play_voice(personality.approval_voice)
 	set_reaction(customer, "gift_loved", speak_in_world = TRUE)
 	var/lang = get_preferred_ui_language(customer)
 	to_chat(customer, span_notice((lang == "ru") ? "[name] принимает [g_name]. Шанс лести повышен (+[bonus] на 15 мин)." : "[name] accepts the [g_name]. Charm bonus active (+[bonus] for 15 min)."))

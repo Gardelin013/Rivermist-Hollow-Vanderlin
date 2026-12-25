@@ -52,6 +52,10 @@
 /// Strict, polite, bespectacled half-elf with a wooden clipboard.
 /datum/banker_personality/brigitta
 	id = "brigitta"
+	coin_voice = 'sound/vo/female/dainty/hmm (2).ogg'
+	approval_voice = 'sound/vo/female/dainty/chuckle (2).ogg'
+	refusal_voice = 'sound/vo/female/dainty/huh (2).ogg'
+	idle_voices = list('sound/vo/female/dainty/clearthroat (1).ogg', 'sound/vo/female/dainty/hmm (4).ogg', 'sound/vo/female/dainty/sigh (2).ogg')
 	species_path = /datum/species/human/halfelf
 	outfit_path = /datum/outfit/town_banker_brigitta
 	gender = FEMALE
@@ -66,6 +70,10 @@
 /// Scruffy, perpetually grumpy human clutching an iron mug.
 /datum/banker_personality/dave
 	id = "dave"
+	coin_voice = 'sound/vo/male/gen/hmm.ogg'
+	approval_voice = 'sound/vo/male/gen/chuckle.ogg'
+	refusal_voice = 'sound/vo/male/gen/hmph (2).ogg'
+	idle_voices = list('sound/vo/male/gen/clearthroat (1).ogg', 'sound/vo/male/gen/sigh.ogg', 'sound/vo/male/gen/grumble.ogg')
 	species_path = /datum/species/human/northern
 	outfit_path = /datum/outfit/town_banker_dave
 	skin_tone = SKIN_TONE_TAN

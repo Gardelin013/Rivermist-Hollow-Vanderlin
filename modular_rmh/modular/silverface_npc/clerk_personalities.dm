@@ -144,6 +144,10 @@
 /// Human from the Waterdeep suburbs, a traditionalist and an honest merchant.
 /datum/clerk_personality/albrecht
 	id = "albrecht"
+	coin_voice = 'sound/vo/male/stern/hmm (1).ogg'
+	approval_voice = 'sound/vo/male/stern/chuckle (1).ogg'
+	refusal_voice = 'sound/vo/male/stern/huh (1).ogg'
+	idle_voices = list('sound/vo/male/stern/hmm (2).ogg', 'sound/vo/male/stern/chuckle (3).ogg', 'modular_rmh/sound/vo/speech/mmumble.ogg')
 	appearance_species_path = /datum/species/human/northern
 	hair_style = /datum/sprite_accessory/hair/head/azur/swept
 	hair_color = "#5E4332"
@@ -171,6 +175,10 @@
 /// Halfling from Amn, a warm and gossipy baker and trader.
 /datum/clerk_personality/mirella
 	id = "mirella"
+	coin_voice = 'sound/vo/female/gen/hmm.ogg'
+	approval_voice = 'sound/vo/female/gen/giggle (1).ogg'
+	refusal_voice = 'sound/vo/female/gen/hmph (1).ogg'
+	idle_voices = list('sound/vo/female/gen/chuckle (3).ogg', 'modular_rmh/sound/vo/speech/ftalk.ogg', 'sound/vo/female/gen/yawn (2).ogg')
 	species_path = /datum/species/halfling
 	gender = FEMALE
 	skin_tone = SKIN_TONE_WHITE2
@@ -211,6 +219,10 @@
 /// Dwarf from Neverwinter, grumpy and practical.
 /datum/clerk_personality/dorgar
 	id = "dorgar"
+	coin_voice = 'sound/vo/male/dwarf/hmm.ogg'
+	approval_voice = 'sound/vo/male/dwarf/chuckle.ogg'
+	refusal_voice = 'sound/vo/male/gen/grumble.ogg'
+	idle_voices = list('sound/vo/male/dwarf/hmm.ogg', 'sound/vo/male/gen/clearthroat (2).ogg', 'sound/vo/male/dwarf/chuckle.ogg')
 	species_path = /datum/species/dwarf
 	appearance_species_path = /datum/species/dwarf/mountain
 	skin_tone = SKIN_TONE_TAN
@@ -242,6 +254,10 @@
 /// Half-elf from Cormyr, a calm and mysterious traveler.
 /datum/clerk_personality/seraphina
 	id = "seraphina"
+	coin_voice = 'sound/vo/female/warrior/hmm (1).ogg'
+	approval_voice = 'sound/vo/female/warrior/chuckle (2).ogg'
+	refusal_voice = 'sound/vo/female/warrior/huh (1).ogg'
+	idle_voices = list('sound/vo/female/warrior/sigh (1).ogg', 'sound/vo/female/warrior/hmm (2).ogg', 'modular_rmh/sound/vo/speech/fmumble.ogg')
 	species_path = /datum/species/human/halfelf
 	gender = FEMALE
 	skin_tone = SKIN_TONE_WHITE1
@@ -274,6 +290,10 @@
 /// Kobold, swift and obsessed with anything shiny.
 /datum/clerk_personality/skrix
 	id = "skrix"
+	coin_voice = 'sound/vo/male/foppish/hmm (6).ogg'
+	approval_voice = 'sound/vo/male/foppish/giggle (2).ogg'
+	refusal_voice = 'sound/vo/male/foppish/hmph (3).ogg'
+	idle_voices = list('sound/vo/male/foppish/snort (1).ogg', 'modular_rmh/sound/vo/speech/mtalk.ogg', 'sound/vo/male/foppish/giggle (3).ogg')
 	species_path = /datum/species/kobold
 	skin_tone = SKIN_COLOR_COPPER
 	hair_color = "#B86028"
